@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>4つの見本に共通する作り方｜業務アプリの見本</title>
+<meta content="棚表・現場報告・図面見積台帳・点検記録の4つの見本に共通する、管理する人を置かずに回す作り方の説明です。画面は架空のデータで作った再現です。" name="description"/>
+<meta content="4つの見本に共通する作り方｜業務アプリの見本" property="og:title"/>
+<meta content="棚表・現場報告・図面見積台帳・点検記録の4つの見本に共通する、管理する人を置かずに回す作り方の説明です。画面は架空のデータで作った再現です。" property="og:description"/>
+<meta content="article" property="og:type"/>
+<style>
+:root{--dark:#1E2A33;--light:#F5F3EE;--ink:#1E2A33;--muted:#55616B;--line:#D9D5CC;--accent:#7A8C99;--accent-ink:#3F5363;--accent-soft:#E3E8EC;--twait-bg:#E4E7EA;--twait-fg:#36414A}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#F7F4EE;color:#26323B;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP",sans-serif;font-size:17px;line-height:1.95;letter-spacing:.03em}
+.col{max-width:700px;margin:0 auto;padding:0 22px}
+.wide{max-width:1000px;margin:0 auto;padding:0 22px}
+p{margin:0 0 1.1em}
+header{padding:64px 0 30px}
+.tag{margin:0 0 26px;font-size:13.5px;color:#7A6F62;letter-spacing:.08em}
+.tag b{color:var(--accent-ink);font-weight:700}
+.nb{display:inline-block}
+h1{margin:0 0 22px;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-weight:600;font-size:clamp(29px,6vw,42px);line-height:1.45;letter-spacing:.04em}
+.sub{margin:0;font-size:16px;color:#5B6670}
+.scene{padding-top:18px;padding-bottom:8px}
+.scene .say{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:21px;margin:0 0 1em}
+.sticky{position:relative;max-width:330px;margin:34px auto 38px;background:#FFF6C9;padding:22px 24px 20px;transform:rotate(-2.2deg);
+  font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:17px;line-height:1.75;color:#3F3A2E;box-shadow:0 2px 0 #E9DDA0}
+.sticky:before{content:"";position:absolute;top:-11px;left:50%;width:84px;height:22px;margin-left:-42px;background:rgba(214,204,186,.75);transform:rotate(3deg)}
+.sticky s{color:#9A9077}
+.sticky small{display:block;margin-top:8px;font-size:13px;color:#8A8069;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP",sans-serif}
+.also{margin:8px 0 0;padding:0;list-style:none}
+.also li{position:relative;padding:0 0 0 1.2em;margin:0 0 .5em}
+.also li:before{content:"";position:absolute;left:0;top:.82em;width:.55em;height:2px;background:var(--accent)}
+section{padding:56px 0 8px}
+h2{margin:0 0 22px;font-size:clamp(22px,3.6vw,28px);line-height:1.55;letter-spacing:.03em}
+h2 span{background:linear-gradient(transparent 62%,var(--accent-soft) 62%)}
+.fig{margin:30px 0 30px;background:#ECE7DE;border-radius:14px;padding:26px 18px 16px}
+.fit{display:flex;justify-content:safe center;overflow-x:auto;width:100%;min-width:0}
+.fit .stage{flex-shrink:0}
+.fig-note{margin:12px 0 0;text-align:center;font-size:12.5px;color:#6B7178}
+.aside{border-left:3px solid var(--accent);padding:2px 0 2px 16px;color:#46525B;font-size:16px}
+.day{margin:26px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:12px;overflow:hidden;background:#fff}
+.day > div{padding:20px 22px 10px}
+.day .now{background:#EAE6DE}
+.day h3{margin:0 0 10px;font-size:14px;letter-spacing:.08em;color:#6B6358}
+.day .then h3{color:var(--accent-ink)}
+.day ul{margin:0;padding:0;list-style:none}
+.day li{margin:0 0 .75em;line-height:1.7}
+.small{font-size:14px;color:#6B7178}
+.flow{display:flex;align-items:stretch;gap:10px;margin:26px 0 24px}
+.flow .box{flex:1;background:#fff;border-radius:12px;padding:16px 18px;line-height:1.6}
+.flow .box.mid{background:#2B3842;color:#F1EEE7}
+.flow .box b{display:block;font-size:16px;margin-bottom:4px}
+.flow .box span{font-size:14.5px;color:#5E6870}
+.flow .box.mid span{color:#C9D1D6}
+.flow .ar{width:30px;height:20px;align-self:center;flex-shrink:0;color:var(--accent)}
+.inhouse{font-size:13.5px;color:#6B6358;margin:-8px 0 22px}
+.end{margin:64px 0 0;padding:40px 0 64px;border-top:1px solid #DDD6CA}
+.end p:last-child{margin:0;font-weight:700}
+@media (max-width:760px){
+ body{font-size:16px}
+ header{padding:44px 0 22px}
+ .scene .say{font-size:18.5px;letter-spacing:0}
+ section{padding:44px 0 4px}
+ .day{grid-template-columns:1fr}
+ .flow{flex-direction:column}
+ .flow .ar{transform:rotate(90deg)}
+ .fig{padding:20px 10px 12px;margin-left:-8px;margin-right:-8px}
+}
+
+
+.board{max-width:360px;margin:34px auto 38px;background:#FDFDFB;border:6px solid #C9C4BA;border-radius:6px;padding:18px 22px 14px;
+  font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:16.5px;line-height:1.9;color:#2F4A63}
+.board .q{color:#B5482A}
+.board small,.files small,.sheet small{display:block;margin-top:8px;font-size:13px;color:#8A8069;font-family:inherit}
+.files{max-width:380px;margin:34px auto 38px;background:#fff;border:1px solid #D4CEC3;border-radius:8px;padding:10px 0 12px;font-size:15px;line-height:1.6}
+.files .bar{padding:0 16px 8px;border-bottom:1px solid #E6E1D8;font-size:12.5px;color:#7A7368}
+.files .row{display:flex;gap:10px;padding:6px 16px;border-bottom:1px solid #F0ECE5}
+.files .row i{font-style:normal;width:14px;height:17px;flex-shrink:0;margin-top:3px;border:1.5px solid #9A9184;border-radius:2px}
+.files small{padding:0 16px}
+.sheet{max-width:360px;margin:34px auto 38px;background:#FFFEF8;padding:16px 20px 12px;transform:rotate(1.4deg);border:1px solid #E2DCCB;
+  box-shadow:0 2px 0 #E6DFCC;font-size:15px;line-height:1.6}
+.sheet table{width:100%;border-collapse:collapse}
+.sheet td{border-bottom:1px solid #DDD6C4;padding:7px 4px;vertical-align:top}
+.sheet td.ck{width:42px;text-align:center;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:18px;color:#2F4A63}
+.sheet .hand{display:block;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:13.5px;color:#B5482A}
+.sheet .ttl{font-weight:700;margin:0 0 6px;font-size:14px;color:#5B5346}
+.fig-cap{margin:0 0 12px;text-align:center;font-size:14px;font-weight:700;color:var(--accent-ink)}
+
+.fig-cap{margin:0 0 12px;text-align:center;font-size:14px;font-weight:700;color:var(--accent-ink)}
+.steps3{margin:22px 0 10px;padding:0;list-style:none;counter-reset:s}
+.steps3 li{counter-increment:s;position:relative;padding:0 0 0 46px;margin:0 0 14px;line-height:1.75}
+.steps3 li:before{content:counter(s);position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#26323B;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.steps3 b{font-weight:700}
+.trouble{margin:18px 0 8px;background:#fff;border-radius:12px;padding:6px 22px}
+.trouble div{padding:14px 0;border-bottom:1px solid #ECE6DB}
+.trouble div:last-child{border-bottom:0}
+.trouble dt{font-weight:700;margin:0 0 2px}
+.trouble dd{margin:0;color:#46525B;font-size:16px;line-height:1.75}
+h3.mini{margin:34px 0 4px;font-size:18px}
+.day li b{font-weight:700}
+
+.cut{margin:18px 0 8px;display:grid;gap:10px}
+.cut .r{background:#fff;border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:7.5em 1fr 1.25fr;gap:4px 18px;align-items:start;line-height:1.65}
+.cut .k{font-weight:700}
+.cut .a{color:#6B6358;font-size:15px}
+.cut .b{font-size:15.5px}
+.cut .a:before,.cut .b:before{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#8A8276}
+.cut .a:before{content:"いま"}
+.cut .b:before{content:"取り入れた後";color:var(--accent-ink)}
+.cut .hd{display:none}
+.pipe{list-style:none;margin:22px 0 6px;padding:0;counter-reset:p}
+.pipe>li{counter-increment:p;position:relative;padding:0 0 18px 48px;line-height:1.75}
+.pipe>li:before{content:counter(p);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#26323B;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:1}
+.pipe>li:after{content:"";position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--accent-soft)}
+.pipe>li:last-child:after{display:none}
+.pipe b{display:block;font-weight:700}
+.pipe span{display:block;font-size:15.5px;color:#46525B}
+.fork{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}
+.fork div{background:#fff;border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.6;border-left:4px solid var(--accent)}
+.fork div.ng{border-left-color:#B9B2A6}
+.fork div b{display:inline;margin-right:.4em}
+.grade{margin:14px 0 0;background:#fff;border-radius:12px;padding:4px 20px}
+.grade div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #ECE6DB;font-size:15.5px;line-height:1.6}
+.grade div:last-child{border-bottom:0}
+.grade em{font-style:normal;font-weight:700;white-space:nowrap;padding:2px 10px;border-radius:99px;font-size:13.5px;align-self:center}
+.grade .l1{background:#E3F0E6;color:#2E6A3E}.grade .l2{background:#EEF0E0;color:#5A6420}
+.grade .l3{background:#F6EBD9;color:#8A5A12}.grade .l4{background:#F3E1DE;color:#8E3A2E}
+.escape{margin:12px 0 0;padding:12px 18px;border:2px solid var(--accent);border-radius:12px;font-size:15.5px;line-height:1.7;background:#FFFDF8}
+.escape b{font-weight:700}
+.ai{margin:24px 0 0;padding:16px 20px;border-radius:12px;background:var(--accent-soft);line-height:1.8}
+.ai b{display:block;font-size:13px;letter-spacing:.08em;color:var(--accent-ink)}
+@media (max-width:640px){
+ .cut .r{grid-template-columns:1fr;gap:6px}
+ .fork{grid-template-columns:1fr}
+ .grade div{flex-direction:column;gap:4px}
+ .grade em{align-self:flex-start}
+}
+
+.comic{list-style:none;margin:22px 0 6px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.comic li{grid-column:span 2}.comic li:nth-child(n+4){grid-column:span 3}.comic li:nth-child(n+4) svg{max-width:310px;margin:0 auto}
+.comic li{position:relative;background:#fff;border-radius:14px;padding:12px 10px 14px;animation:cm 10s infinite}
+.comic li:nth-child(2){animation-delay:2s}.comic li:nth-child(3){animation-delay:4s}.comic li:nth-child(4){animation-delay:6s}.comic li:nth-child(5){animation-delay:8s}
+@keyframes cm{0%,17%{box-shadow:0 0 0 3px var(--accent)}21%,100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+@media (prefers-reduced-motion:reduce){.comic li{animation:none}}
+.comic svg{display:block;width:100%;height:auto}
+.comic p{margin:8px 4px 0;font-size:15px;line-height:1.55;font-weight:700}
+.comic .cn{position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#26323B;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.comic-note{margin:6px 0 18px;text-align:center;font-size:13px;color:#6B7178}
+@media (max-width:760px){.comic{grid-template-columns:1fr 1fr}.comic li,.comic li:nth-child(n+4){grid-column:auto}.comic li:last-child{grid-column:1/-1}.comic li:last-child svg{max-width:300px;margin:0 auto}}
+.techband{background:#26323B;color:#E9E5DC;margin:64px 0 0;padding:34px 0 44px}
+.techband .kick{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+.techband h2{color:#F4F1EA;margin-top:0}
+.techband h2 span{background:linear-gradient(transparent 62%,rgba(255,255,255,.16) 62%)}
+.techband p{color:#D9DDE0}
+.techband h3.mini{color:#F4F1EA}
+.where{display:flex;gap:10px;align-items:stretch;margin:18px 0 8px}
+.where div{flex:1;border-radius:12px;padding:14px 16px;line-height:1.6;background:#34434E}
+.where div.mid{background:#F4F1EA;color:#26323B}
+.where div.out{background:transparent;border:2px dashed #7E8B94}
+.where b{display:block;font-size:16px;margin-bottom:4px}
+.where span{font-size:14px;color:#C3CBD0}.where div.mid span{color:#4E5A63}
+.where i{align-self:center;font-style:normal;color:var(--accent);font-weight:700}
+.oneline{margin:6px 0 0;padding:10px 14px;border-left:4px solid var(--accent);background:#2F3D47;font-size:15.5px}
+.tk{margin:16px 0 0;padding:0}
+.tk div{padding:14px 0;border-bottom:1px solid #3D4C57}
+.tk dt{font-weight:700;color:#F4F1EA;margin:0 0 4px}
+.tk dt small{font-weight:400;font-size:12.5px;color:#9FB0BA;margin-left:.6em}
+.tk dd{margin:0;font-size:15.5px;line-height:1.8;color:#D9DDE0}
+.tk code,.mono{font-family:Consolas,"BIZ UDGothic",monospace;font-size:.95em;background:#34434E;border-radius:4px;padding:1px 5px;color:#F4F1EA}
+.match{display:block;margin:12px 0 4px;background:#1E2830;border-radius:10px;padding:12px 16px;font-family:Consolas,"BIZ UDGothic",monospace;font-size:14px;line-height:1.9;color:#E9E5DC;overflow-x:auto;white-space:nowrap}
+.match em{font-style:normal;color:var(--accent)}
+@media (max-width:640px){.where{flex-direction:column}.where i{transform:rotate(90deg)}}
+
+.comic.c6 li,.comic.c6 li:nth-child(n+4){grid-column:span 2}
+.comic.c6 li:nth-child(n+4) svg{max-width:none}
+.comic li.first{background:#FFFDF8;border:2px dashed var(--accent)}
+.comic .tagfirst{position:absolute;right:10px;top:10px;font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:99px;padding:2px 10px}
+@media (max-width:760px){.comic.c6 li,.comic.c6 li:nth-child(n+4),.comic.c6 li:last-child{grid-column:auto}.comic.c6 li:last-child svg{max-width:none}.comic .tagfirst{font-size:10.5px;padding:1px 6px}}
+.vs .a:before{content:"エクセルと写真"}
+.vs .b:before{content:"この見本"}
+.need{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+.need div{background:#fff;border-radius:12px;padding:14px 16px;line-height:1.6}
+.need b{display:block;font-size:12.5px;letter-spacing:.06em;color:var(--accent-ink)}
+.need span{font-size:15.5px;font-weight:700}
+.need small{display:block;font-size:13.5px;color:#5E6870;font-weight:400}
+.cost{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 8px}
+.cost div{background:#fff;border-radius:12px;padding:14px 18px;line-height:1.7;font-size:15px;border-top:4px solid var(--accent)}
+.cost div.self{border-top-color:#9AA5AD}
+.cost b{display:block;font-size:16px;margin-bottom:4px}
+.mini-grade{margin:12px 0 0;padding:0;list-style:none;background:#fff;border-radius:12px}
+.mini-grade li{display:flex;justify-content:space-between;gap:12px;padding:10px 18px;border-bottom:1px solid #ECE6DB;font-size:15px}
+.mini-grade li:last-child{border-bottom:0}
+.mini-grade em{font-style:normal;font-weight:700;font-size:13.5px;white-space:nowrap}
+@media (max-width:640px){.need,.cost{grid-template-columns:1fr}}
+
+.lane{margin:22px 0 0}
+.lane-h{display:inline-block;margin:0 0 10px;padding:3px 14px;border-radius:99px;background:#2B3842;color:#F4F1EA;font-size:14px;font-weight:700}
+.lane ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.lane li{position:relative;background:#fff;border-radius:14px;padding:12px 10px 14px}
+.lane li:not(:last-child):after{content:"→";position:absolute;right:-24px;top:42%;font-size:20px;font-weight:700;color:var(--accent)}
+.lane svg{display:block;width:100%;height:auto}
+.lane p{margin:8px 4px 0;font-size:15px;line-height:1.55;font-weight:700}
+.lane .cn{position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#26323B;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.branch{margin:10px 0 0;padding:10px 16px;border:2px dashed var(--accent);border-radius:12px;background:#FFFDF8;font-size:14.5px;line-height:1.7}
+.branch b{color:var(--accent-ink)}
+@media (max-width:760px){.lane ol{grid-template-columns:1fr 1fr;gap:12px}.lane li:after{display:none}.lane li:last-child{grid-column:1/-1}.lane li:last-child svg{max-width:300px;margin:0 auto}}
+.ba .a:before{content:"入れる前"}
+.ba .b:before{content:"入れた後"}
+.grp{margin:16px 0 4px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent-ink)}
+.judge,.market{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 6px}
+.judge div,.market div{background:#fff;border-radius:12px;padding:14px 18px;font-size:15px;line-height:1.7}
+.judge div{border-top:4px solid var(--accent)}.judge div.no{border-top-color:#9AA5AD}
+.market div.big{border-left:4px solid #9AA5AD}.market div.ours{border-left:4px solid var(--accent)}
+.judge b,.market b{display:block;font-size:15.5px;margin-bottom:4px}
+.judge ul{margin:0;padding-left:1.1em}
+.ts{display:flex;gap:8px;align-items:stretch;margin:16px 0 6px}
+.ts div{flex:1;background:#fff;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6}
+.ts div.cloud{border:2px dashed var(--accent);background:#FFFDF8}
+.ts div.home{background:#2B3842;color:#F1EEE7}
+.ts b{display:block;font-size:15.5px;margin-bottom:2px}
+.ts i{align-self:center;font-style:normal;font-weight:700;color:var(--accent);font-size:18px}
+.ts-del{margin:0;text-align:right;font-size:13.5px;color:var(--accent-ink);font-weight:700}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 4px}
+.ops div{background:#fff;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6}
+.ops b{display:block;font-size:14px;color:var(--accent-ink);margin-bottom:2px}
+@media (max-width:640px){.judge,.market,.ops{grid-template-columns:1fr}.ts{flex-direction:column}.ts i{transform:rotate(90deg)}}
+
+
+.stage{--ink:#1E2A33;--muted:#55616B;--line:#D9D5CC;--paper:#FCFBF8;--dark:#1E2A33;color:var(--ink);line-height:1.4;text-align:left}
+.stage p{margin:0}
+.stage .device{width:1000px;box-sizing:border-box;background:var(--paper);border:12px solid #26333D;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;}
+.stage .device.phone{width:500px}
+.stage .device.wide{width:1080px}
+.stage .appbar{background:var(--dark);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.stage .appbar-t{font-size:26px;font-weight:700;color:#F1EEE7}
+.stage .appbar-s{font-size:24px;color:#AEB9C1}
+.stage .screen{padding:22px 26px;display:flex;flex-direction:column;gap:16px}
+.stage .split{display:flex}
+.stage .pane{flex:1;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.stage .pane.side{flex:0 0 400px;box-sizing:border-box;background:#F1EFEA;border-left:2px solid var(--line)}
+.stage .searchbox{display:flex;align-items:center;gap:14px;border:2px solid var(--line);background:#FFFFFE;border-radius:12px;padding:12px 18px}
+.stage .sicon{width:30px;height:30px;color:var(--muted);flex-shrink:0}
+.stage .q{font-size:28px;font-weight:700}
+.stage .hint{font-size:24px;color:var(--muted)}
+.stage .ui-row{display:flex;gap:16px}
+.stage .ui-card{flex:1;background:#FFFFFE;border:2px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.stage .ui-card.pick{border:3px solid var(--accent)}
+.stage .photo{height:120px;background:#E4E1DA;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.stage .photo-t{font-size:24px;color:#5F686F}
+.stage .ui-b{font-size:26px;font-weight:700;line-height:1.4}
+.stage .ui-t{font-size:24px;color:var(--muted);line-height:1.45}
+.stage .loc{background:var(--accent-soft);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.stage .loc-t{font-size:28px;font-weight:700}
+.stage .btn{background:var(--dark);border-radius:12px;padding:14px;display:flex;justify-content:center}
+.stage .btn-t{font-size:26px;font-weight:700;color:#F1EEE7}
+.stage .btn2{background:#FFFFFE;border:2px solid var(--dark);border-radius:12px;padding:12px;display:flex;justify-content:center}
+.stage .btn2-t{font-size:24px;font-weight:700;color:var(--dark)}
+.stage .item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#FFFFFE;border:2px solid var(--line);border-radius:12px;padding:12px 16px}
+.stage .item.on{border:3px solid var(--accent)}
+.stage .item-b{display:flex;flex-direction:column;gap:2px}
+.stage .badge{font-size:24px;font-weight:700;padding:4px 14px;border-radius:40px;white-space:nowrap}
+.stage .b-ok{background:#DCEFE2;color:#1E5E36}
+.stage .b-warn{background:#FBE0CC;color:#8A3B0B}
+.stage .b-none{background:#E4E7EA;color:#36414A}
+.stage .alert{background:#FBE0CC;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.stage .aicon{width:30px;height:30px;color:#8A3B0B;flex-shrink:0}
+.stage .alert-t{font-size:24px;font-weight:700;color:#8A3B0B}
+.stage .tiles{display:flex;gap:12px}
+.stage .tile{flex:1;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column}
+.stage .tile-l{font-size:24px;font-weight:700}
+.stage .tile-n{font-size:40px;font-weight:700;line-height:1.2}
+.stage .t-wait{background:var(--twait-bg);color:var(--twait-fg)}
+.stage .t-warn{background:#FBE0CC;color:#8A3B0B}
+.stage .t-ok{background:#DCEFE2;color:#1E5E36}
+.stage .tbl{font-size:24px;width:100%;border-collapse:collapse;color:var(--ink)}
+.stage .tbl th{text-align:left;font-weight:700;color:var(--muted);padding:10px 8px;border-bottom:2px solid var(--line)}
+.stage .tbl td{padding:12px 8px;border-bottom:1px solid var(--line)}
+.stage .st-warn{color:#8A3B0B;font-weight:700}
+.stage .st-wait{color:#1F6AA5;font-weight:700}
+.stage .st-ok{color:#1E5E36;font-weight:700}
+.stage .hist{display:flex;gap:16px;align-items:center;background:#FFFFFE;border:2px solid var(--line);border-radius:12px;padding:12px 16px}
+.stage .hist.on{border:3px solid var(--accent)}
+.stage .thumb{width:120px;height:72px;flex-shrink:0}
+.stage .hist-b{flex:1;display:flex;flex-direction:column;gap:2px}
+.stage .hist-r{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.stage .case{background:var(--accent-soft);border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:2px}
+.stage .seg{display:flex;gap:10px}
+.stage .seg-b{flex:1;border:2px solid var(--line);background:#FFFFFE;border-radius:10px;padding:10px;display:flex;justify-content:center}
+.stage .seg-b.sel{border:3px solid #8A3B0B;background:#FBE0CC}
+.stage .memo{background:#FFFFFE;border:2px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+
+
+.stage .t-pre{background:#ECEAE4;color:#55616B}
+.stage .st-pre{color:#55616B;font-weight:700}
+
+\n.ops > div,.tk dd,.lane li > p,.lane .branch,.v9-sync{overflow-wrap:anywhere;line-break:strict}\n</style>
+</head>
+<body>
+<header>
+<div class="col">
+<p class="tag"><b>業務アプリの見本</b>　4つの見本に共通する作り方</p>
+<h1><span class="nb">管理する人を置かずに、</span><br/><span class="nb">現場の記録が止まらない・</span><span class="nb">預け先で読まれない・戻せる。</span></h1>
+<p class="sub">棚表・現場報告・図面見積台帳・点検記録の4つの見本は、同じ土台の上に作っています。このページはその土台の説明です。</p>
+<p class="small">見本：<a href="parts-shelf.html">修理部品の棚表</a>／<a href="site-report.html">現場報告</a>／<a href="drawing-ledger.html">図面見積台帳</a>／<a href="inspection.html">点検記録</a></p>
+</div>
+</header>
+<main>
+<section aria-labelledby="h-shape">
+<div class="col">
+<h2 id="h-shape"><span>全体の形</span></h2>
+<div aria-label="スマホが中身に鍵をかけて一時保管に置き、会社のパソコンが取りに行きます。" class="ts" role="img"><div><b>社員のスマホ</b>ブラウザで開く。入れた中身に鍵をかけて送る</div><i aria-hidden="true">→</i><div class="cloud"><b>オンラインの一時保管</b>鍵のかかった中身を一時的に預かるだけ</div><i aria-hidden="true">→</i><div class="home"><b>会社のパソコン1台</b>自分から取りに行き、台帳（正本）に書き込む</div></div>
+<p>会社のパソコンは外から呼び出されません。パソコンのほうから一時保管へ取りに行きます。受け取って台帳に書いたら、一時保管の中身は消します。スマホに戻すのは、その人の担当分の結果だけです。</p>
+<p class="small">出先で入れた記録が事務所の画面に出るまで、ふだんは数分です。電波がないときはスマホに預けておき、つながってから画面を開いた時点で送ります。スマホに配った情報には期限を付け、画面には「何時何分の情報か」を出します。</p>
+<p class="small">社員が最初の日にすること（5分ほど）：ホーム画面に追加する、社長が出した番号を打って登録する、社内の画面のログインを作る（登録を済ませた人だけが作れる）。</p>
+</div>
+</section>
+
+<section aria-labelledby="h-roles">
+<div class="col">
+<h2 id="h-roles"><span>人の役割は2つだけ</span></h2>
+<div class="judge"><div><b>社長（または事務の1人）</b><ul><li>その都度：入社・退職・機種変更のとき、スマホを登録する・外す（1回数分）。確認や確定をする人に印を付ける・外す（1回1分）</li><li>毎朝：「異常なし」の知らせが来たことを見る。来なければパソコンを見る</li><li>毎週：2つ目の控えのUSBを差して、終わったら抜く（5分）</li><li>毎年：作った人と一緒に、予備のパソコンかその日だけ借りる1台に控えを戻し、件数が合うかを見る（作った人の作業と合わせて半日）。ドメインの更新</li><li>持っておくもの：一時保管・DNS・メール送信のアカウントと物理キー（予備も）、控えを開く鍵とディスク暗号化の回復キーを書き出した紙（金庫に）、外のAIの月の上限の設定</li></ul><p class="small"><b>作った人に頼む作業：</b>年に1〜2回の直し（1回1〜2日）と、年1回の戻しの確認（半日）。ほかに、パソコンの入れ替えと控えからの戻し、盗まれたときの鍵の作り直しとアプリの配り直しがあり、こちらは数年に一度あるかないかの作業です。</p><p class="small"><b>作った人がすぐ動けないとき：</b>急いで止めたい鍵（一時保管・DNS・メール）は社長名義のアカウントなので、社長が各サービスの画面で止められます（画面の場所は手順書に）。パソコンが壊れたときは、新しいパソコンの用意も含めて、使い始めるまで3〜5日を見ておきます（作った人は主に夜と週末に動くため）。その間も現場はスマホに記録を続けられます。止まるのは、事務所の画面での確認と一覧、スマホへの新しい配布（照会の一覧や撮り直しの指示など）、棚表の取り置きの付け外しです。作った人が続けられなくなったときに備えて、設計書と原本を会社に渡します。手順書どおりにできる作業（控えの確認、スマホの登録と停止、鍵の停止）は社長が続けられます。画面の直しは、ブラウザで動く業務アプリを作れる開発者なら引き継げる作りにしています（特別な製品は使っていません）。パソコンの入れ替えは、それに加えて証明書の取り方（DNSで取る）やディスク暗号化の設定も扱うので、社内のパソコンとネットワークを設定できる人に手順書と合わせて頼みます。</p></div><div><b>使う人</b><ul><li>自分のスマホのブラウザで、ふだんの仕事をする</li><li>記録は仕事のついでに残る</li><li>社長が印を付けた人だけ、確認や確定をする（各見本の「責任者」「版を決める人」など）</li></ul></div></div>
+<p>誰がいつ何をしたかは自動で残ります。保存年数を決めておけば、期限が来たものをパソコンが一覧に出し、社長が消すかどうかを決めます。</p>
+</div>
+</section>
+
+<section aria-labelledby="h-trouble">
+<div class="col">
+<h2 id="h-trouble"><span>困ったときに起きること</span></h2>
+<dl class="trouble">
+<div><dt>スマホをなくした・社員が辞めた</dt><dd>社長が社内の画面でそのスマホを外し、パソコンが一時保管に伝えた時点から、そのスマホは送れなくなります。会社にいないときは、物理キーで入る「止める専用の画面」で、スマホの名前を選んで押せば止められます。辞めた人は、持っているスマホ全部と社内の画面のパスキーを止めます。会社の台帳はほかの人がそのまま使えます。すでにスマホに配られていた写しは、回収できません。</dd></div>
+<div><dt>会社のパソコンが止まった</dt><dd>現場は記録を続けられ、スマホと一時保管に預けたまま待ちます。パソコンが半日取りに来なければ、一時保管の小さなプログラムが社長にメールし、スマホの画面にも出します。パソコン自身の知らせは止まってしまうためです。パソコンは電源を入れたままにし、スリープしない設定にします。ノートパソコンなら、ふたを閉じても止まらない設定にします。</dd></div>
+<div><dt>パソコンが壊れた</dt><dd>控えは2つです。毎晩、つないだままの媒体へ自動で1つ。週に1回、社長がUSBを差して2つ目を作り、終わったら抜きます。ランサムウェアに両方やられないためです。控えには会社のパソコンの秘密鍵も、鍵をかけて入れます。控えを開く鍵は紙に書き出し、社長が金庫に入れます。新しいパソコンへの戻しは作った人に頼み、件数が合ったら使い始めます。秘密鍵ごと戻るので、全員の登録し直しは要りません。</dd></div>
+<div><dt>パソコンが盗まれた</dt><dd>パソコンのディスクは標準の暗号化機能で鍵をかけておきます。それでも盗まれたら、まず社長が、一時保管・DNSの書き換え・メール送信の鍵を各サービスの画面で止めます。そのあと作った人に頼んで、会社のパソコンの鍵を作り直し、アプリを配り直します。そのあと全員が登録し直します（1人1分ほど×人数）。</dd></div>
+<div><dt>操作を間違えた</dt><dd>記録は上書きせず、取り消しと訂正を書き足します。元の記録も残ります。</dd></div>
+<div><dt>スマホの鍵が消えた</dt><dd>登録し直すまで、そのスマホからは送れません。送れずに残っていた分も消えます。社長から番号をもらえば外からでも登録し直せます。送れない状態が2日続いたら、画面で本人に知らせます。</dd></div>
+</dl>
+</div>
+</section>
+
+<section aria-labelledby="h-limit">
+<div class="col">
+<h2 id="h-limit"><span>守れること、守れないこと</span></h2>
+<p><b>守れること：</b>一時保管が盗み見られても、中身は鍵がかかっていて読めません。読めるのは会社のパソコン（と、鍵をかけた控え）だけです。</p>
+<p><b>守れないこと：</b>一時保管のサービスのアカウントを乗っ取られると、スマホに配る画面そのものを書き換えられ、鍵をかける前の入力を抜き取られるおそれがあります。そのため、このアカウントは社長名義にし、物理キーによる2段階認証で守ります。スマホそのものを開ける人から中身を守るものでもありません。</p>
+</div>
+</section>
+
+<section aria-labelledby="h-cost">
+<div class="col">
+<h2 id="h-cost"><span>ふだんかかるお金</span></h2>
+<ul class="also">
+<li>会社のパソコン：今あるものを使い、電気代だけ</li>
+<li>一時保管：無料枠のあるサービスを使います。例として、記録の受け渡しに使うデータベースは、書き込み1日10万行・保存5GBまでが無料です。20人が30か所を点検しても1日600行ほどで収まります。超えたら翌朝9時まで止まり、続けるなら有料プランに移します。写真は縮めてから別の置き場に一時的に置き、受け取ったら消します</li>
+<li>社内の画面に付ける名前：会社のドメインがあれば追加の費用はなし。なければドメインの取得費がかかります</li>
+<li>外のAI：困ったときに手順書の案内をさせる場合だけ、使った分。月の上限を決め、超えそうなら呼ぶ前に止めます。4つの見本の読み取りには使いません</li>
+</ul>
+</div>
+</section>
+
+<section aria-labelledby="h-vs">
+<div class="col">
+<h2 id="h-vs"><span>既製のサービスで足りる会社、この作り方が合う会社</span></h2>
+<div class="judge"><div class="no"><b>既製のサービスで足りる会社</b>表計算のクラウド版や月額の業務アプリ作成サービスで、手順が回っている会社。人数が少なく、記録を外のサービスに置いてよい会社。</div><div><b>この作り方が合う会社</b>人数で増える月額を払い続けたくない会社。記録の正本を自社のパソコンに置きたい会社。預け先に中身を読まれたくない会社。</div></div>
+<h3 class="mini">作ったあとの直し</h3>
+<p>iPhoneの更新でWebアプリの決まりが変わったとき、無料枠の規約が変わったとき、パソコンを替えるときに直しが要ります。年に1〜2回、1回1〜2日ほどを見込んでいます。外注で多い、毎月の保守契約とサーバー代はありません。設計書と画面の原本は会社に渡し、作った人以外でも読める形で残します。</p>
+</div>
+</section>
+
+<section aria-labelledby="h-tech" class="techband">
+<div class="col">
+<h2 id="h-tech"><span>開発者向けの細目</span></h2>
+<details><summary style="color:#F4F1EA">暗号の組み合わせ</summary>
+<dl class="tk">
+<div><dt>送る中身</dt><dd>ブラウザの暗号機能（Web Crypto API）で、中身を使い捨ての鍵（AES-GCM）で暗号化し、その鍵を会社のパソコンの公開鍵（RSA-OAEP）で包む。読める秘密鍵は会社のパソコンと、鍵をかけた控えにだけある。</dd></div>
+<div><dt>端末の鍵と人の鍵</dt><dd>スマホは「端末ごと」に署名用と受け取り用の2つの鍵を作り、ブラウザの中に取り出せない形で保存する。送るときは署名用の鍵で署名し、パソコンが配る中身は受け取り用の公開鍵で包むので、そのスマホでしか開けない。配る中身には期限を付ける。社内の画面に入るのは「人ごと」のパスキー。パスキーは本人のほかの端末にも同期されうるので、端末の確認には使わない。</dd></div>
+<div><dt>登録の手順</dt><dd>鍵はホーム画面のアプリの中にあるので、登録もアプリの中で済ませる。①社長が社内の画面で使い捨ての番号を出す。②社員がホーム画面のアプリにその番号を打つ。③アプリが署名用と受け取り用の2つの公開鍵を、番号から作った鍵で改ざんできない形（HMAC）にして、一時保管経由で送る。④登録を待っている間はパソコンが数秒おきに取りに行き、届いたら登録して、パソコンの公開鍵とスマホの2つの公開鍵から計算した6桁を、パソコンとスマホの両方に出す。⑤社長と社員が6桁が同じかを目で確かめる（1人1分ほど）。会社のパソコンの公開鍵はアプリに入れて配り、同じ6桁で正しいことも確かめる。外から登録し直すときは、社長が番号を電話で伝え、そのまま6桁を読み合わせる。番号は1回使えば消える。</dd></div>
+<div><dt>受け取りの確認</dt><dd>一時保管に小さなプログラム（サーバーレス）を置き、署名・失効・権限を確かめてから預かる。会社のパソコンでも同じ確認をする。操作ごとの番号で二重の取り込みを防ぎ、同じものに別々の変更が来たら保留して人が選ぶ。</dd></div>
+</dl>
+</details>
+<details><summary style="color:#F4F1EA">ブラウザの保存と、iPhoneの決まり</summary>
+<dl class="tk">
+<div><dt>ホーム画面に追加して使う</dt><dd>iPhoneのSafariには、Safariを使った7日の間に一度もそのサイトを操作しないと、保存データを消すことがある仕組みがある。ホーム画面から開くWebアプリは数え方が別で、毎日使えばまず消えない。ホーム画面のWebアプリとSafariは保存場所も別なので、最初にホーム画面に追加し、そこから開いて登録する。Safariで開いた画面では送れないようにし、その旨を画面に出す。保存を消されにくくする要求（navigator.storage.persist）も出す。</dd></div>
+<div><dt>読み取り</dt><dd>iPhoneのSafariは、標準ではバーコードを読む機能（BarcodeDetector）が使えない。そこで、ブラウザの中で動く読み取り部品（WebAssembly）を画面に入れ、ホーム画面のWebアプリの中で読む。標準カメラのQR読み取りはSafariで開いてしまうので使わない。ホーム画面のWebアプリは画面を移るたびにカメラの許可を聞き直すことがあるため、読み取りの画面は移らずに続けて読む作りにし、機種ごとに確かめる。</dd></div>
+</dl>
+</details>
+<details><summary style="color:#F4F1EA">社内の画面のHTTPS</summary>
+<dl class="tk">
+<div><dt>なぜ要るか</dt><dd>ブラウザの暗号機能はHTTPSの画面でしか動かない。社内の画面は会社のパソコンが自分で出し、外の画面から社内のパソコンを呼び出すことはしない（Chromeはそうした呼び出しに許可の確認を出すようになっている）。</dd></div>
+<div><dt>証明書</dt><dd>会社のドメインの下に社内用の名前を作り、公的な無料の証明書をDNSで確認する方式で取る。スマホに証明書を入れる作業は要らない。証明書の有効期限は短くなる方向（Let's Encryptは90日から45日へ短縮を予定）なので、自動で更新し、毎朝の点検で残り日数を見る。期限切れの知らせのメールはもう来ないので、点検で拾う。</dd></div>
+<div><dt>条件と注意</dt><dd>DNS業者が自動の書き換え（API）に対応していること。多くのDNS業者は鍵の権限をドメイン全体でしか絞れないため、確認用の記録だけを別の場所に任せる設定（CNAMEで委ねる）にして、権限をそこに絞る。その鍵はパソコンの中に鍵をかけて置く。パソコンの社内アドレスは固定する。公開DNSに社内アドレスを書くと、ルーターの保護機能で答えが捨てられてつながらない場合があり、そのときはルーターの設定を変えるか、社内の名前の引き方を変える。社内の名前は証明書の公開記録に載るので、中身を想像させない名前にする。</dd></div>
+</dl>
+</details>
+<details><summary style="color:#F4F1EA">毎朝の点検と、AIに任せる範囲</summary>
+<dl class="tk">
+<div><dt>点検</dt><dd>会社のパソコンが毎朝、控えが取れたか、空き容量、止まった受け取り、証明書の残り日数を見て、異常があれば画面とメールで知らせる。</dd></div>
+<div><dt>AIに任せる範囲</dt><dd>直し方に迷うとき、手順書のどれを使えばよいかを案内させるところまで。手順書にない操作はさせない。送る前に、名前・番号・本文などを自動で外し、外した後の中身を画面に出してから送る。</dd></div>
+</dl>
+</details>
+</div>
+</section>
+<section aria-labelledby="h-who"><div class="col"><h2 id="h-who"><span>この見本を作った人</span></h2>
+<p>たくさんのパソコンを、仕事を止めずに入れ替える段取りや、社外から社内へ安全につなぐ仕組みの設計を、会社員として担ってきました。だから、壊れても戻せること、人が替わっても回ることを先に決めてから作ります。</p><p>このページで示しているのは設計の考え方で、各見本の見積もりも設計の段階での見込みです。修理部品の棚表と点検記録は、ブラウザで触れる見本を自分で組みました（<a href="demo-parts-shelf.html">棚表</a>：探す・出し入れ・取り消し・バーコードの読み取り／<a href="demo-inspection.html">点検記録</a>：札を読む・要確認・電波がないときの預け）。仕事として受けた例はまだありません。</p>
+</div></section>
+<div class="col"><p class="small">見本に戻る：<a href="parts-shelf.html">修理部品の棚表</a>／<a href="site-report.html">現場報告</a>／<a href="drawing-ledger.html">図面見積台帳</a>／<a href="inspection.html">点検記録</a></p></div>
+<div class="col">
+<div class="end">
+<p>このページは見本の紹介です。画面は架空のデータで作った再現です。</p>
+</div>
+</div>
+</main>
+
+</body>
+</html>

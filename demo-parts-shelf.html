@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>修理部品の棚表（動く見本）</title>
+<style>
+/* VOICE: 小さな修理工場の、使い込まれた棚札。落ち着いて、迷わせない
+   IDEA: 棚に貼る札と、作業台のメモ板
+   PICTURE: 部品の一覧そのもの（探して、押して、記録が残る）
+   COLOUR and TYPE: 見本ページと同じ橙の札色と濃紺の文字、角ゴシック
+   LAYOUT: 上に探す欄、下に一覧。部品を開くと札が手前に出る */
+:root{--bg:#F7F4EE;--card:#FFFFFF;--ink:#1E2A33;--muted:#55616B;--line:#D9D5CC;--accent:#E8833A;--accent-ink:#A84E17;--accent-soft:#FBE7D6;--ok:#1E5E36;--okbg:#DCEFE2;--warn:#8A3B0B;--warnbg:#FBE0CC}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#F7F4EE,#171C20);--card:light-dark(#FFFFFF,#222A30);--ink:light-dark(#1E2A33,#ECE8E1);--muted:light-dark(#55616B,#A9B3BA);--line:light-dark(#D9D5CC,#3A444C);--accent:#E8833A;--accent-ink:light-dark(#A84E17,#F2A66B);--accent-soft:light-dark(#FBE7D6,#4A3222);--ok:light-dark(#1E5E36,#8FD3A7);--okbg:light-dark(#DCEFE2,#203A2A);--warn:light-dark(#8A3B0B,#F5B48A);--warnbg:light-dark(#FBE0CC,#4A2A18)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+header h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.3}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--ink);padding:10px 14px;font:inherit;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.tabs button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;font:inherit;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px}
+.search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:80px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.sub{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.btn.acc{background:var(--accent);color:#26323B}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.count{color:var(--muted);font-size:14px;margin:12px 2px 6px}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:88px minmax(0,1fr) 11em 7.5em;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.row:hover{border-color:var(--accent)}
+.thumb{width:88px;height:60px;border-radius:8px;background:#E4E1DA;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);overflow:hidden}
+.thumb svg{width:100%;height:100%}
+.no{font-size:13px;color:var(--muted);font-family:Consolas,"BIZ UDGothic",monospace}
+.name{font-weight:700;overflow-wrap:anywhere}
+.loc span,.loc strong{display:block}.loc strong.tag,.loc .tag{display:inline-block}.loc span{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:4px;white-space:nowrap}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-warn{background:var(--warnbg);color:var(--warn)}
+.qty{font-weight:700;font-size:18px;white-space:nowrap}
+.empty{color:var(--muted);padding:20px;text-align:center}
+.sheet{position:fixed;inset:0;background:rgba(10,14,18,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.card{background:var(--card);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 24px;border-top:6px solid var(--accent)}
+@media(min-width:760px){.sheet{align-items:center}.card{border-radius:18px}}
+.card h2{margin:0 0 4px;font-size:22px;line-height:1.35;overflow-wrap:anywhere}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.big{width:100%;max-width:320px;aspect-ratio:640/430;border-radius:10px;overflow:hidden;background:#E4E1DA;display:flex;align-items:center;justify-content:center;color:#55616B}
+.big svg{width:100%;height:100%}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.note{font-size:13px;color:var(--muted)}
+.msg{margin:10px 0;padding:10px 12px;border-radius:10px;font-weight:700}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.ng{background:var(--warnbg);color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700}.ent{display:grid;gap:2px;padding:10px 2px;border-bottom:1px solid var(--line)}.ent .btn{justify-self:start;margin-top:4px}.ent.undone>div:not(.note){color:var(--muted);text-decoration:line-through}
+.logline.undone td{color:var(--muted);text-decoration:line-through}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+footer p:last-child{font-weight:700}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;display:none;z-index:10;max-width:90vw}
+@media(max-width:640px){.search{grid-template-columns:1fr}.row{grid-template-columns:72px minmax(0,1fr);grid-template-areas:"t n" "t l" "t q"}.row .thumb{grid-area:t;width:72px;height:52px}.row .nm{grid-area:n}.row .loc{grid-area:l}.row .qy{grid-area:q}.grid2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.card{animation:up .18s ease-out}@keyframes up{from{transform:translateY(16px);opacity:.6}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>修理部品の棚表</h1>
+<p>品番・部品名・通称で探し、使う・持ち出す・戻すを押すだけで記録が残る見本です。入れた内容は、この画面を開いている人のブラウザの中にだけ残ります。</p>
+<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">確かめ方（3分）と、この見本で見せていないこと</summary>
+<ol style="margin:8px 0;padding-left:1.3em">
+<li>「細リング」と打つ。通称でも2品が出ます。「ＲＮＧ－０２０」のように全角で打っても当たります。</li>
+<li>部品を開いて「見本のバーコードで読む」を押す。画面のバーコードを、ブラウザの中の読み取り部品で本当に読みます。</li>
+<li>「使う」「持ち出す」「戻した」を押してから「記録」を開く。誰がいつ何をしたかが残り、自分の記録は行ごとに取り消せます。</li>
+<li>同じブラウザで画面をもう1つ開き、同じ部品を両方で直す。後から保存した方が止まります。</li>
+</ol>
+<p class="note" style="margin:0"><b>この見本で見せていないこと：</b>中身に鍵をかけて一時保管へ送る流れ、会社のパソコンでの受け取り、複数の人での共有、数の少ない部品の取り置き。これらは見本ページの設計の説明だけで、ここでは動きません（データはこの画面の中だけで完結します）。</p>
+</details>
+</header>
+
+<div class="bar">
+<span class="note">見本の役割：</span>
+<div class="seg" role="group" aria-label="見本の役割">
+<button type="button" id="r-viewer" aria-pressed="false">閲覧役</button>
+<button type="button" id="r-editor" aria-pressed="true">更新役</button>
+</div>
+<label style="flex-direction:row;align-items:center;gap:6px">記録する人<select id="who" style="width:auto"></select></label>
+<button type="button" class="btn acc" id="b-new">部品を登録</button>
+</div>
+
+<div class="tabs" role="tablist">
+<button type="button" role="tab" id="tab-list" aria-selected="true">部品を探す</button>
+<button type="button" role="tab" id="tab-out" aria-selected="false">持ち出し中 <span id="out-n"></span></button>
+<button type="button" role="tab" id="tab-log" aria-selected="false">記録</button>
+</div>
+
+<section id="v-list">
+<form class="panel search" id="f-search">
+<label>部品を探す<input type="search" id="q" maxlength="160" placeholder="品番・部品名・通称（例：細リング）" autocomplete="off"></label>
+<label>棚・段<select id="shelf-filter"></select></label>
+<button type="button" class="btn sub" id="b-clear">クリア</button>
+<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label class="btn acc" for="scan" id="scan-l" tabindex="0" role="button" style="flex-direction:row;color:#26323B;font-size:16px">バーコードの写真から読む</label><input type="file" id="scan" accept="image/*" hidden><button type="button" class="btn sub" id="b-unknown">初めてのコードの見本で読む</button><span class="note" id="scan-note">写真は外に送らず、ブラウザの中で読みます。</span></div>
+</form>
+<div class="count" id="count"></div>
+<div class="list" id="list"></div>
+</section>
+
+<section id="v-out" hidden>
+<div class="panel"><p class="note" style="margin:0 0 8px">持ち出したまま戻っていない部品です。戻したら、部品を開いて「戻した」を押し、戻した棚と使った数を入れます。</p><div id="outlist"></div></div>
+</section>
+
+<section id="v-log" hidden>
+<div class="panel"><p class="note" style="margin:0 0 8px">誰がいつ何をしたかが自動で残ります。各行の「取り消す」で、その1件を確かめてから取り消せます。自分の記録は閲覧役でも取り消せます（記録は消さず、取り消しを書き足します）。</p>
+<div class="acts"><button type="button" class="btn sub" id="b-csv">棚と在庫の一覧をコピー（CSV）</button></div>
+<div id="logbody"></div></div>
+</section>
+
+<footer>
+<div class="acts">
+<button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button>
+<button type="button" class="btn sub" id="b-export">中身をコピー（JSON）</button>
+</div>
+<p class="note">バーコードはブラウザの中で読み、写真は外に送りません。この確認用の画面ではカメラを直接使えないため、写真のファイルか、画面に出した見本のバーコードから読みます。設計の説明は見本ページ<a href="parts-shelf.html">「修理部品の置き場所が分かる棚表」</a>にあります。</p>
+<p>このページは見本の紹介です。画面は架空のデータで作った再現です。</p>
+</footer>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="d-title"><div class="card" id="dcard"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<canvas id="cv" hidden></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>
+{
+const KEY='tanahyo-demo-v3';
+const PEOPLE=['佐藤（架空）','鈴木（架空）','田中（架空）'];
+const SHELVES=[[1,'A-01','青の作業区画','青い棚','1段',1],[2,'A-02','青の作業区画','青い棚','2段',1],[3,'A-03','青の作業区画','青い棚','3段',1],[4,'B-01','緑の作業区画','緑の棚','1段',1],[5,'B-02','緑の作業区画','緑の棚','2段',1],[6,'B-03','緑の作業区画','緑の棚','3段',0]].map(([id,code,area,label,tier,active])=>({id,code,area,label,tier,active:!!active}));
+const SEED=[['RNG-020','継手リング 20',['細リング','細リング20','径20リング'],1,1,14],['RNG-022','継手リング 22',['細リング','径22リング'],2,2,9],['CLP-009','台座の固定クリップ',['固定クリップ','板ばね'],2,3,22],['BLT-007','低頭の段付きボルト',['段ボルト'],1,4,40],['CAP-012','六角の保護キャップ',['保護フタ'],3,5,18],['BKT-014','帯留めブラケット',['帯留め'],6,6,3],['PAD-004','丸脚の当てパッド',['丸脚パッド'],5,7,12],['PIN-030','抜け止めの平行ピン',['平行ピン'],1,0,30],['SPC-005','角穴の調整スペーサー',['厚み板'],null,0,6],['GDE-028','送り板の位置決めガイド',['送りガイド'],4,0,2],['SLV-016','短軸の保護スリーブ',['短軸カバー'],5,0,8],['BRG-040','背面パネル内側の曲がり部に取り付ける細長い配線保護ガイド用の交換支持金具（長尺・二点固定タイプ）',['長尺支持金具'],4,0,1]];
+const D1='2026-11-02',D2='2026-11-19',UNKNOWN='209876543210';
+const key=s=>String(s).normalize('NFKC').trim().split(/\s+/).join(' ').toLowerCase();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Date().toISOString();
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const jst=t=>new Date(new Date(t).getTime()+9*3600e3).toISOString().slice(0,16).replace('T',' ').replace(/-/g,'/');
+const codeOf=id=>'20'+String(4100000+id*137).padStart(10,'0');
+function seed(){
+  const parts=SEED.map(([no,name,aliases,shelf,pic,qty],i)=>{const id=i+1;return {id,no,name,aliases,code:codeOf(id),qty,ver:1,locs:[{rev:1,shelf,pic,confirmed:shelf?D1:null,at:D1+'T03:00:00Z',by:'更新役'}]}});
+  for(const [id,shelf,pic] of [[1,4,null],[3,5,8],[6,3,null]]){const p=parts[id-1],last=p.locs[0];p.locs.push({rev:2,shelf,pic:pic??last.pic,confirmed:D2,at:D2+'T03:00:00Z',by:'更新役'});p.ver=2}
+  const ops=[[1,4],[3,5],[6,3]].map(([id,sh],i)=>{const sv=SHELVES.find(x=>x.id===sh);return {id:i+1,at:D2+'T03:00:00Z',by:'更新役（見本の初期データ）',kind:'save',part:id,no:parts[id-1].no,text:`置き場所を${sv.label} ${sv.tier}に`,seed:true}});
+  return {parts,ops,seq:4,nextId:parts.length+1,role:'editor',who:PEOPLE[0],gen:1};
+}
+let S,view=null;
+const ss={get:(k,d)=>{try{return sessionStorage.getItem(k)||d}catch(e){return d}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+const read=()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}};
+const write=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+S=read()||seed();S.role=ss.get('role','editor');S.who=ss.get('who',PEOPLE[0]);
+let canSave=true;try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(e){canSave=false}
+/* どの操作も、保存の直前に最新を読み直してから書く（別の画面の操作を消さない） */
+function mutate(fn){const f=read();if(f){const role=S.role,who=S.who;S=f;S.role=role;S.who=who}const r=fn();write();renderAll();return r}
+const $=id=>document.getElementById(id);
+const cur=p=>p.locs[p.locs.length-1];
+const shelf=id=>SHELVES.find(s=>s.id===id);
+const part=id=>S.parts.find(x=>x.id===id);
+const opens=p=>S.ops.filter(o=>o.kind==='out'&&o.part===p.id&&!o.undone&&!S.ops.some(b=>b.kind==='back'&&b.outId===o.id&&!b.undone));
+const outN=p=>opens(p).reduce((a,o)=>a+(o.n||1),0);
+const avail=p=>p.qty-outN(p);
+const out=p=>opens(p)[0]||null;
+const editor=()=>S.role==='editor';
+function pic(n){
+  if(!n)return '<span>写真なし</span>';
+  const m='#475d64',e='#243b42',h='#a4bbb9';let g='';
+  if(n<=2){const r=n===1?150:162;g=`<circle cx="320" cy="205" r="${r}" fill="${m}" stroke="${e}" stroke-width="14"/><circle cx="320" cy="205" r="${r*0.5}" fill="#dce9e4" stroke="${h}" stroke-width="9"/><path d="M${320-r*0.8} ${205-r*0.4} A${r*0.9} ${r*0.9} 0 0 1 ${320+r*0.6} ${205-r*0.7}" stroke="${n===1?'#3fc1a6':'#e5a64f'}" stroke-width="15" fill="none"/>`}
+  else if(n===3||n===8){g=`<polygon points="139,266 178,91 477,91 507,250 441,273 417,159 234,159 219,291" fill="${n===8?'#516f7c':m}" stroke="${e}" stroke-width="8" ${n===8?'transform="rotate(8 320 200)"':''}/>`}
+  else if(n===4){g=`<rect x="136" y="150" width="373" height="116" rx="39" fill="${m}" stroke="${e}" stroke-width="10"/><rect x="132" y="116" width="124" height="182" rx="21" fill="#627d84" stroke="${e}" stroke-width="10"/>`+[283,311,339,367,395,423,451,479].map(x=>`<line x1="${x}" y1="159" x2="${x-10}" y2="254" stroke="${h}" stroke-width="4"/>`).join('')}
+  else if(n===5){g=`<polygon points="313,50 441,124 441,272 313,346 185,272 185,124" fill="${m}" stroke="${e}" stroke-width="6"/><circle cx="313" cy="198" r="74" fill="#667e80" stroke="${h}" stroke-width="8"/><circle cx="313" cy="198" r="48" fill="#dce9e4" stroke="${e}" stroke-width="6"/>`}
+  else if(n===6){g=`<polygon points="150,270 150,128 207,85 210,222 485,222 485,316 211,316" fill="${m}" stroke="${e}" stroke-width="9"/><circle cx="274" cy="265" r="19" fill="#dce9e4" stroke="${h}" stroke-width="4"/><circle cx="419" cy="265" r="19" fill="#dce9e4" stroke="${h}" stroke-width="4"/>`}
+  else{g=`<ellipse cx="322" cy="216" rx="162" ry="118" fill="${m}" stroke="${e}" stroke-width="12"/><ellipse cx="322" cy="192" rx="132" ry="82" fill="#697c79" stroke="${h}" stroke-width="5"/>`}
+  return `<svg viewBox="0 0 640 430" role="img" aria-label="架空の部品の絵"><rect width="640" height="430" fill="#dce9e4"/><ellipse cx="323" cy="338" rx="201" ry="32" fill="#bfceca"/>${g}</svg>`;
+}
+function locHtml(l){
+  if(!l.shelf)return '<strong class="t-warn tag" style="margin:0">置き場未確認</strong>';
+  const s=shelf(l.shelf);return `<span>${esc(s.area)}</span><strong>${esc(s.label)} ${esc(s.tier)}${s.active?'':'<span class="tag t-warn">使っていない棚</span>'}</strong>`;
+}
+const fold=s=>key(s).replace(/[\s\-‐‑‒–—―ーｰ_]/g,'').replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+function lev(a,b){const m=a.length,n=b.length;let d=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){let pr=d[0];d[0]=i;for(let j=1;j<=n;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,pr+(a[i-1]===b[j-1]?0:1));pr=t}}return d[n]}
+const fields=p=>[[fold(p.no),0],[fold(p.name),1],...p.aliases.map(a=>[fold(a),1])];
+function score(p,t){
+  if(p.code===t)return 0;
+  t=fold(t);let sc=null;
+  for(const [k,kind] of fields(p)){if(!k.includes(t))continue;const v=k===t&&kind===0?0:k===t?1:k.startsWith(t)?2:3;sc=sc===null?v:Math.min(sc,v)}
+  return sc;
+}
+function near(p,t){t=fold(t);let best=99;for(const [k] of fields(p)){if(k.includes(t))return 0;const L=t.length;for(let i=0;i<=Math.max(0,k.length-L);i++)best=Math.min(best,lev(t,k.slice(i,i+L)))}return best}
+function search(){
+  const t=key($('q').value),f=$('shelf-filter').value?+$('shelf-filter').value:null,res=[];
+  for(const p of S.parts){const sc=t?score(p,t):9;if(sc===null)continue;if(f!==null&&cur(p).shelf!==f)continue;res.push([sc,key(p.no),p])}
+  res.sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:a[1]>b[1]?1:0));return res.map(r=>r[2]);
+}
+function renderList(){
+  const items=search();$('count').textContent=`${items.length}件`;
+  $('list').innerHTML=items.length?items.map(p=>{const l=cur(p),o=out(p);return `<button type="button" class="row" data-id="${p.id}"><div class="thumb">${pic(l.pic)}</div><div class="nm"><div class="no">${esc(p.no)}</div><div class="name">${esc(p.name)}</div></div><div class="loc">${locHtml(l)}</div><div class="qy"><span class="qty">${p.qty}個</span>${outN(p)?`<span class="tag t-warn">持ち出し中 ${outN(p)}個</span>`:''}<div class="note">確認日 ${esc(l.confirmed||'—')}</div></div></button>`}).join(''):'<p class="empty">条件に合う部品が見つかりません。品番の一部や通称でも探せます。</p>';
+}
+function renderOut(){
+  const rows=S.parts.flatMap(p=>opens(p).map(o=>[p,o]));
+  $('out-n').textContent=rows.length?`（${rows.length}）`:'';
+  $('outlist').innerHTML=rows.length?rows.map(([p,o])=>`<div class="ent"><div class="note">${esc(o.by)}・${jst(o.at)}・行き先 ${esc(o.note||'—')}</div><div><span class="no">${esc(p.no)}</span> <b>${esc(p.name)}</b>　${o.n||1}個</div><button type="button" class="btn sub" data-open="${p.id}">開く</button></div>`).join(''):'<p class="empty">持ち出し中の部品はありません。</p>';
+}
+const KIND={use:'使った',in:'入荷した',out:'持ち出した',back:'戻した',save:'直した',add:'登録した',count:'数え直した',link:'コードをひも付けた',undo:'取り消した'};
+function blocker(o){
+  const later=S.ops.filter(x=>x.id>o.id&&x.part===o.part&&!x.undone&&x.kind!=='undo');
+  const f=t=>later.find(t)||null;
+  switch(o.kind){
+    case 'use':case 'in':return f(x=>x.kind==='count');
+    case 'count':return f(x=>x.kind==='use'||x.kind==='in'||x.kind==='count'||(x.kind==='back'&&x.used));
+    case 'out':return f(x=>(x.kind==='back'&&x.outId===o.id)||x.kind==='count');
+    case 'back':return f(x=>(o.rev&&x.rev)||x.kind==='count');
+    case 'save':return f(x=>x.kind==='save'||(o.rev&&x.rev));
+    case 'link':return f(x=>x.kind==='link');
+    case 'add':return later[0]||null;
+  }return null;
+}
+function canUndo(o){
+  if(o.undone||o.seed||o.kind==='undo')return [false,''];
+  if(!editor()&&o.by!==S.who)return [false,'ほかの人の記録は更新役が取り消します'];
+  const b=blocker(o);
+  return b?[false,`あとの記録（${b.by}・${jst(b.at)}・${KIND[b.kind]}）を先に取り消します`]:[true,''];
+}
+function renderLog(){
+  const ops=[...S.ops].reverse();
+  $('logbody').innerHTML=ops.length?ops.map(o=>{const p=part(o.part);const [ok,why]=canUndo(o);return `<div class="ent logline${o.undone?' undone':''}"><div class="note">${jst(o.at)}・${esc(o.by)}</div><div><span class="no">${esc(o.no||'')}</span> ${esc(p?p.name:'')}</div><div>${esc(KIND[o.kind])}${o.text?'：'+esc(o.text):''}${o.undone?'（取り消し済み）':''}</div>${ok?`<button type="button" class="btn sub" data-undo="${o.id}">取り消す</button>`:(why&&!o.undone&&o.kind!=='undo'&&!o.seed?`<div class="note">${esc(why)}</div>`:'')}</div>`}).join(''):'<p class="empty">まだ記録はありません。部品を開いて「使う」などを押すと、ここに残ります。</p>';
+}
+function renderAll(){
+  renderList();renderOut();renderLog();
+  $('r-viewer').setAttribute('aria-pressed',String(!editor()));$('r-editor').setAttribute('aria-pressed',String(editor()));$('b-new').hidden=!editor();$('who').value=S.who;
+}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
+function log(kind,p,text,extra={}){S.ops.push({id:S.seq++,at:now(),by:S.who,kind,part:p.id,no:p.no,text,...extra})}
+function askUndo(id){
+  const o=S.ops.find(x=>x.id===id);if(!o)return;
+  sheet(`<h2 id="d-title">この記録を取り消しますか</h2><p><b>${esc(o.by)}</b>　${jst(o.at)}<br>${esc(o.no||'')}　${esc(KIND[o.kind])}${o.text?'：'+esc(o.text):''}</p><p class="note">記録は消さず、「取り消した」を書き足します。</p><div class="acts"><button type="button" class="btn" id="u-ok">取り消す</button><button type="button" class="btn sub" id="u-no">やめる</button></div>`,{type:'form'});
+  $('u-no').onclick=close;
+  $('u-ok').onclick=()=>{let res='ng';mutate(()=>{const x=S.ops.find(y=>y.id===id);if(!x)return;const [ok]=canUndo(x);if(!ok)return;const p=part(x.part);const snap=JSON.stringify(S);
+    if(p){if(x.kind==='use')p.qty+=x.n;
+      if(x.kind==='in'){if(avail(p)<x.n){res='short';return}p.qty-=x.n}
+      if(x.kind==='back'&&x.used)p.qty+=x.used;
+      if(x.kind==='back'&&x.rev)p.locs=p.locs.filter(l=>l.rev!==x.rev);
+      if(x.kind==='count')p.qty=x.prevQty;
+      if(x.kind==='save'){if(x.prev)Object.assign(p,x.prev);if(x.rev)p.locs=p.locs.filter(l=>l.rev!==x.rev)}
+      if(x.kind==='link')p.code=x.prevCode;
+      if(x.kind==='add')S.parts=S.parts.filter(y=>y.id!==p.id);
+      p.ver++}
+    x.undone=true;
+    if(S.parts.some(q=>avail(q)<0)){S=JSON.parse(snap);res='neg';return}
+    if(x.kind==='save'&&x.prev&&p&&S.parts.some(q=>q.id!==p.id&&key(q.no)===key(p.no))){S=JSON.parse(snap);res='dup';return}
+    S.ops.push({id:S.seq++,at:now(),by:S.who,kind:'undo',part:x.part,no:x.no,text:`${KIND[x.kind]}（${x.by}・${jst(x.at)}）`});res='ok'});
+    close();toast(res==='ok'?'取り消しました。':res==='short'?'在庫が足りないので、入荷の取り消しはできません。':res==='neg'?'取り消すと棚にある数が足りなくなるため、取り消しませんでした。あとの「使った」などを先に取り消します。':res==='dup'?'同じ品番の部品がほかにあるため、取り消しませんでした。':'別の画面で記録が変わったため、取り消しませんでした。')};
+}
+function sheet(html,v){view=v||null;const c=$('dcard');c.innerHTML=html;$('sheet').classList.add('on');c.scrollTop=0;const f=c.querySelector('h2');if(f){f.tabIndex=-1;f.focus({preventScroll:true})}}
+function close(){view=null;$('sheet').classList.remove('on')}
+function shelfOptions(sel,activeOnly,none='置き場未確認'){return `<option value="">${none}</option>`+SHELVES.filter(s=>!activeOnly||s.active||s.id===sel).map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${esc(s.area)}・${esc(s.label)} ${esc(s.tier)}${s.active?'':'（使っていない棚）'}</option>`).join('')}
+async function decodeCanvas(){const url=$('cv').toDataURL('image/png');return (await new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(url)).getText()}
+async function scanCode(code,from){
+  if(!window.JsBarcode||!window.ZXing){toast('読み取りの部品を読み込めませんでした。品番か品名で探します。');return}
+  try{JsBarcode($('cv'),code,{format:'CODE128',width:2,height:70,margin:12,displayValue:false});const got=await decodeCanvas();handleCode(got,from)}catch(e){toast('読めませんでした。')}
+}
+function handleCode(code,from){const p=S.parts.find(x=>x.code===code);$('scan-note').textContent=`読めました：${code}`;if(p)openPart(p.id,['ok',`${from}で読み、開きました（コード ${code}）。`]);else linkCode(code)}
+function openPart(id,msg){
+  const p=part(id);if(!p)return close();
+  const l=cur(p),prev=p.locs.length>1?p.locs[p.locs.length-2]:null,o=out(p),ed=editor();
+  sheet(`<h2 id="d-title">${esc(p.name)}</h2><div class="no">${esc(p.no)}　コード ${esc(p.code)}</div>
+  ${msg?`<div class="msg ${msg[0]}" role="status">${esc(msg[1])}</div>`:''}
+  <div class="acts">
+   <button type="button" class="btn" id="a-use" ${avail(p)<1?'disabled':''}>使う</button>
+   <button type="button" class="btn sub" id="a-out" ${avail(p)<1?'disabled':''}>持ち出す</button>
+   <button type="button" class="btn sub" id="a-in">入荷</button><button type="button" class="btn sub" id="a-count">数え直し</button>
+   ${ed?'<button type="button" class="btn sub" id="a-edit">直す</button>':''}
+   <button type="button" class="btn sub" id="a-close">閉じる</button></div>
+  ${opens(p).map(c=>`<div class="ent" style="background:var(--accent-soft);border-radius:10px;padding:8px 10px;margin-bottom:6px"><div class="note">持ち出し中：${esc(c.by)}・${jst(c.at)}・行き先 ${esc(c.note||'—')}</div><div>${c.n||1}個</div><button type="button" class="btn acc" data-back="${c.id}">戻した</button></div>`).join('')}
+  <div class="grid2"><div class="big">${pic(l.pic)}</div><div>
+   <p style="margin:0 0 6px" class="loc"><span>今の置き場</span>${locHtml(l)}<span>確認日 ${esc(l.confirmed||'—')}</span></p>
+   <p style="margin:0 0 6px" class="loc"><span>直前の置き場</span>${prev?locHtml(prev):'<strong>—</strong>'}</p>
+   <p style="margin:0"><span class="note">在庫</span><br><span class="qty">${p.qty}個</span>${outN(p)?`<span class="note">（うち持ち出し中 ${outN(p)}個、棚に ${avail(p)}個）</span>`:''}</p></div></div>
+
+  <p class="note">通称：${p.aliases.map(esc).join('、')||'—'}</p>
+  <div style="background:#fff;border-radius:8px;padding:4px;max-width:280px"><svg id="bc" aria-label="見本用のバーコード"></svg></div>
+  <div class="acts"><button type="button" class="btn sub" id="a-scan">見本のバーコードで読む</button></div>
+  <p class="note">見本用の架空のコードです。「見本のバーコードで読む」は、この絵をブラウザの中の読み取り部品に渡して本当に読みます。使う・持ち出す・戻す・数え直しは閲覧役でも押せます（仕事のついでの記録）。品番・名前・置き場所を直せるのは更新役だけです。</p>`,{type:'part',id});
+  try{if(window.JsBarcode)JsBarcode('#bc',p.code,{format:'CODE128',height:56,width:2,fontSize:14,margin:6,background:'#ffffff',lineColor:'#000000'});else $('bc').outerHTML='<span class="note">バーコードを描く部品を読み込めませんでした。</span>'}catch(e){}
+  $('a-close').onclick=close;
+  $('a-scan').onclick=()=>scanCode(p.code,'見本のバーコード');
+  $('a-use').onclick=()=>qtySheet(p,'使う','使った数',1,avail(p),n=>mutate(()=>{const q=part(id);if(!q||avail(q)<n)return toast('棚にある数より多くは使えません。');q.qty-=n;log('use',q,`${n}個（残り${q.qty}個）`,{n});return 1})&&openPart(id,['ok',`${n}個使いました。`]));
+  $('a-in').onclick=()=>qtySheet(p,'入荷','入った数',1,9999,n=>{mutate(()=>{const q=part(id);if(!q)return;q.qty+=n;log('in',q,`${n}個（${q.qty}個に）`,{n})});openPart(id,['ok',`${n}個入れました。`])});
+  $('a-count').onclick=()=>{const expect=p.qty,expOut=outN(p);qtySheet(p,'数え直し',`棚で数えた数${outN(p)?`（持ち出し中の${outN(p)}個は別に数えます）`:''}`,avail(p),9999,n=>{let ok=false,nowq=null;mutate(()=>{const q=part(id);if(!q)return;nowq=avail(q);if(q.qty!==expect||outN(q)!==expOut)return;const nq=n+outN(q);log('count',q,`棚 ${avail(q)}個 → ${n}個（在庫 ${nq}個）`,{prevQty:q.qty});q.qty=nq;ok=true});openPart(id,ok?['ok',`棚の数を${n}個に合わせました（持ち出し中を含めた在庫は${n+expOut}個）。`]:['ng',`数えている間に別の画面で数や持ち出しが変わりました（今、棚に${nowq}個）。もう一度数えてから入れます。`])},0)};
+  $('a-out').onclick=()=>{sheet(`<h2 id="d-title">持ち出す：${esc(p.no)}</h2><label>持ち出す数<input type="number" id="o-n" min="1" max="${avail(p)}" value="1" inputmode="numeric"></label><label style="margin-top:10px">行き先（なくてもよい）<input id="o-note" maxlength="60" placeholder="例：2号車、客先"></label><div class="acts"><button type="button" class="btn" id="o-ok">持ち出す</button><button type="button" class="btn sub" id="o-cancel">やめる</button></div>`,{type:'form',id});
+    $('o-ok').onclick=()=>{const note=$('o-note').value.trim(),n=parseInt($('o-n').value,10);if(!Number.isInteger(n)||n<1)return toast('1以上の数を入れます。');const ok=mutate(()=>{const q=part(id);if(!q||avail(q)<n)return false;log('out',q,`${n}個${note?' 行き先 '+note:''}`,{note,n});return true});openPart(id,ok?['ok','持ち出しを記録しました。持ち出し中の一覧に出ます。']:['ng','棚にある数より多くは持ち出せません。'])};$('o-cancel').onclick=()=>openPart(id)};
+  $('dcard').querySelectorAll('[data-back]').forEach(btn=>btn.onclick=()=>{const oid=+btn.dataset.back,c=S.ops.find(x=>x.id===oid);
+    sheet(`<h2 id="d-title">戻した：${esc(p.no)}</h2><p class="note">${esc(c.by)}・${jst(c.at)}に持ち出した${c.n||1}個</p><label>戻した棚・段<select id="b-shelf">${shelfOptions(l.shelf,true,'今の置き場のまま')}</select></label><label style="margin-top:10px">持ち出し先で使った数<input type="number" id="b-used" min="0" max="${c.n||1}" value="0" inputmode="numeric"></label><div class="acts"><button type="button" class="btn" id="b-ok">戻した</button><button type="button" class="btn sub" id="b-cancel">やめる</button></div>`,{type:'form',id});
+    $('b-ok').onclick=()=>{const sh=$('b-shelf').value?+$('b-shelf').value:null,used=Math.max(0,parseInt($('b-used').value||'0',10)||0);let res;mutate(()=>{const q=part(id),co=S.ops.find(x=>x.id===oid);if(!q||!co||!opens(q).some(x=>x.id===oid)){res='ng';return}if(used>(co.n||1)){res='over';return}const lq=cur(q);let rev=null;if(sh&&sh!==lq.shelf){rev=lq.rev+1;q.locs.push({rev,shelf:sh,pic:lq.pic,confirmed:today(),at:now(),by:S.who});q.ver++}q.qty-=used;log('back',q,`${co.by}の持ち出し`+(sh&&sh!==lq.shelf?` ${shelf(sh).label} ${shelf(sh).tier}へ`:'')+(used?` 使った${used}個`:''),{used,rev,outId:oid});res='ok'});
+      openPart(id,res==='ok'?['ok','戻したことを記録しました。']:res==='over'?['ng','持ち出した数より多くは使えません。']:['ng','別の画面で先に「戻した」が記録されていました。'])};$('b-cancel').onclick=()=>openPart(id)});
+  if($('a-edit'))$('a-edit').onclick=()=>editPart(p);
+}
+function qtySheet(p,title,label,val,max,done,min=1){
+  sheet(`<h2 id="d-title">${esc(title)}：${esc(p.no)}</h2><label>${esc(label)}<input type="number" id="n-v" min="${min}" max="${max}" value="${val}" inputmode="numeric"></label><div class="acts"><button type="button" class="btn" id="n-ok">記録する</button><button type="button" class="btn sub" id="n-no">やめる</button></div>`,{type:'form',id:p.id});
+  $('n-no').onclick=()=>openPart(p.id);
+  $('n-ok').onclick=()=>{const n=parseInt($('n-v').value,10);if(!Number.isInteger(n)||n<min||n>max)return toast(`${min}から${max}までの数を入れます。`);done(n)};
+}
+function editPart(p,errs={},vals){
+  const isNew=!p;const l=p?cur(p):{shelf:null,confirmed:null};
+  const v=vals||{no:p?p.no:'',name:p?p.name:'',aliases:p?p.aliases.join('\n'):'',shelf:l.shelf||'',confirmed:'',qty:'0',ver:p?p.ver:0,code:''};
+  sheet(`<h2 id="d-title">${isNew?'部品を登録':'直す：'+esc(p.no)}</h2>
+  ${errs._?`<div class="msg ng">${esc(errs._)}</div>`:''}
+  <form id="e-form"><div class="grid2"><label>品番<input id="e-no" maxlength="64" value="${esc(v.no)}" required></label><label>部品名<input id="e-name" maxlength="160" value="${esc(v.name)}" required></label></div>
+  ${errs.no?`<div class="msg ng">${esc(errs.no)}</div>`:''}${errs.name?`<div class="msg ng">${esc(errs.name)}</div>`:''}
+  <label style="margin-top:10px">通称（1行に1つ、16件まで）<textarea id="e-al">${esc(v.aliases)}</textarea></label>
+  <div class="grid2" style="margin-top:10px"><label>棚・段<select id="e-shelf">${shelfOptions(v.shelf?+v.shelf:null,true)}</select></label><label>棚を確かめた日<input type="date" id="e-day" max="${today()}" value="${esc(v.confirmed)}"></label></div>
+  ${errs.day?`<div class="msg ng">${esc(errs.day)}</div>`:''}
+  ${isNew?`<label style="margin-top:10px">今の数<input type="number" id="e-qty" min="0" max="9999" value="${esc(v.qty)}" inputmode="numeric"></label>`:''}
+  <p class="note">置き場所を変えても、前の置き場所は消えずに履歴として残ります。</p>
+  <div class="acts"><button type="submit" class="btn">保存</button><button type="button" class="btn sub" id="e-cancel">やめる</button></div></form>`,{type:'form',id:p?p.id:null});
+  $('e-cancel').onclick=()=>isNew?close():openPart(p.id);
+  $('e-form').onsubmit=ev=>{ev.preventDefault();
+    const nv={no:$('e-no').value.trim(),name:$('e-name').value.trim(),aliases:$('e-al').value,shelf:$('e-shelf').value,confirmed:$('e-day').value,qty:isNew?$('e-qty').value:'0',ver:v.ver,code:v.code};
+    const er={};const al=[...new Set(nv.aliases.split('\n').map(x=>x.trim()).filter(Boolean))];
+    if(!nv.no)er.no='品番を64文字以内で入れます。';if(!nv.name)er.name='部品名を160文字以内で入れます。';if(al.length>16)er._='通称は16件までです。';
+    const sh=nv.shelf?+nv.shelf:null;let day=nv.confirmed||null;
+    if(sh&&!day&&p&&sh===l.shelf)day=l.confirmed;
+    if(sh&&!day)er.day='棚・段を確かめた日を入れます。';if(day&&day>today())er.day='先の日付は入れられません。';if(!sh&&nv.confirmed)er.day='置き場未確認なら、日付は空にします。';
+    const qty=parseInt(nv.qty,10);if(isNew&&(!Number.isInteger(qty)||qty<0||qty>9999))er._='今の数は0から9999までで入れます。';
+    let result=null;
+    mutate(()=>{
+      if(S.parts.find(x=>key(x.no)===key(nv.no)&&(!p||x.id!==p.id)))er.no='この品番は登録済みです。一覧から開いて直します。';
+      const fp=p&&part(p.id);if(p&&(!fp||fp.ver!==v.ver))er._='別の画面で先に変更されました。最新を開き直してから直します。';
+      if(Object.keys(er).length)return;
+      if(isNew){const id=S.nextId++;const np={id,no:nv.no,name:nv.name,aliases:al,code:nv.code||codeOf(id),qty,ver:1,locs:[{rev:1,shelf:sh,pic:0,confirmed:sh?day:null,at:now(),by:S.who}]};S.parts.push(np);log('add',np,nv.code?`コード ${nv.code} とひも付け`:'');result=['new',id];return}
+      const lq=cur(fp);const labels=fp.no!==nv.no||fp.name!==nv.name||fp.aliases.join('\n')!==al.join('\n');const moved=sh!==lq.shelf||(sh&&day!==lq.confirmed);
+      if(!labels&&!moved){result=['same',fp.id];return}
+      const prev=labels?{no:fp.no,name:fp.name,aliases:fp.aliases}:null;let rev=null;
+      if(labels)Object.assign(fp,{no:nv.no,name:nv.name,aliases:al});
+      if(moved){rev=lq.rev+1;fp.locs.push({rev,shelf:sh,pic:lq.pic,confirmed:sh?day:null,at:now(),by:S.who})}
+      fp.ver++;const s=sh&&shelf(sh);log('save',fp,[labels?'品番・名前・通称':'',moved?(s?`置き場所を${s.label} ${s.tier}に`:'置き場未確認に'):''].filter(Boolean).join('、'),{prev,rev});result=['saved',fp.id];
+    });
+    if(Object.keys(er).length)return editPart(p&&part(p.id),er,er._&&er._.startsWith('別の画面')?null:nv);
+    if(result[0]==='new')return openPart(result[1],['ok','登録しました。']);
+    openPart(result[1],['ok',result[0]==='saved'?'保存しました。':'変更はありません。']);
+  };
+}
+function linkCode(code){
+  const draw=()=>{const t=key($('lk-q').value);const c=(t?S.parts.map(p=>[near(p,t),score(p,t)??9,p]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(r=>r[2]):S.parts).slice(0,8);
+    $('lk-list').innerHTML=c.map(p=>`<button type="button" class="row" data-lk="${p.id}" style="grid-template-columns:minmax(0,1fr)"><div><div class="no">${esc(p.no)}</div><div class="name">${esc(p.name)}</div></div></button>`).join('')||'<p class="empty">見つかりません。下の「仮登録する」で新しい部品として残せます。</p>'};
+  sheet(`<h2 id="d-title">初めてのコードです</h2><p>コード <b>${esc(code)}</b> は、まだどの部品ともひも付いていません。品番か品名を打って選ぶと、次からはこのコードで開けます（候補は打った文字に近い順）。</p><label>品番・部品名・通称<input id="lk-q" autocomplete="off"></label><div class="list" id="lk-list" style="margin-top:8px"></div><div class="acts"><button type="button" class="btn sub" id="lk-new">見つからないので仮登録する</button><button type="button" class="btn sub" id="lk-no">やめる</button></div>`,{type:'form'});
+  draw();$('lk-q').oninput=draw;$('lk-no').onclick=close;
+  if(!editor()){$('lk-q').insertAdjacentHTML('beforebegin','<div class="msg ng">ひも付けと仮登録は更新役だけができます。上の「見本の役割」で更新役に切り替えます。</div>');$('lk-new').disabled=true}
+  $('lk-new').onclick=()=>{if(!editor())return toast('仮登録は更新役だけができます。');editPart(null,{},{no:'仮-'+code.slice(-6),name:'仮登録の部品（あとで名前を直す）',aliases:'',shelf:'',confirmed:'',qty:'0',ver:0,code})};
+  $('lk-list').onclick=e=>{const b=e.target.closest('[data-lk]');if(!b)return;if(!editor())return toast('ひも付けは更新役だけができます。');const id=+b.dataset.lk;mutate(()=>{const q=part(id);if(!q)return;log('link',q,code,{prevCode:q.code});q.code=code;q.ver++});openPart(id,['ok','コードをひも付けました。'])};
+}
+$('who').innerHTML=PEOPLE.map(p=>`<option>${esc(p)}</option>`).join('');
+$('who').onchange=()=>{S.who=$('who').value;ss.set('who',S.who)};
+$('shelf-filter').innerHTML='<option value="">すべての棚</option>'+SHELVES.map(s=>`<option value="${s.id}">${esc(s.area)}・${esc(s.label)} ${esc(s.tier)}${s.active?'':'（使っていない棚）'}</option>`).join('');
+$('q').addEventListener('input',renderList);$('shelf-filter').addEventListener('change',renderList);
+$('f-search').addEventListener('submit',e=>e.preventDefault());
+$('b-clear').onclick=()=>{$('q').value='';$('shelf-filter').value='';renderList()};
+$('list').addEventListener('click',e=>{const b=e.target.closest('.row');b&&openPart(+b.dataset.id)});
+$('outlist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');b&&openPart(+b.dataset.open)});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('r-viewer').onclick=()=>{S.role='viewer';ss.set('role','viewer');renderAll();view&&view.type==='part'&&openPart(view.id)};$('r-editor').onclick=()=>{S.role='editor';ss.set('role','editor');renderAll();view&&view.type==='part'&&openPart(view.id)};
+$('b-new').onclick=()=>editPart(null);
+$('logbody').addEventListener('click',e=>{const b=e.target.closest('[data-undo]');b&&askUndo(+b.dataset.undo)});
+$('b-unknown').onclick=()=>scanCode(UNKNOWN,'見本のバーコード');
+$('b-reset').onclick=()=>{sheet(`<h2 id="d-title">最初の状態に戻しますか</h2><p>入れた記録はすべて消え、架空の12品の状態に戻ります。同じブラウザで開いているほかの画面も戻ります。</p><div class="acts"><button type="button" class="btn" id="z-ok">戻す</button><button type="button" class="btn sub" id="z-no">やめる</button></div>`,{type:'form'});$('z-ok').onclick=()=>{const role=S.role,who=S.who;S=seed();S.role=role;S.who=who;write();close();renderAll();toast('最初の状態に戻しました。')};$('z-no').onclick=close};
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('この画面ではコピーできませんでした。')}}
+$('b-export').onclick=()=>copy(JSON.stringify(S,null,1),'中身をコピーしました。');
+$('b-csv').onclick=()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const rows=[['品番','部品名','通称','棚','段','確認日','在庫','コード']].concat(S.parts.map(p=>{const l=cur(p),s=l.shelf&&shelf(l.shelf);return [p.no,p.name,p.aliases.join(' / '),s?s.label:'置き場未確認',s?s.tier:'',l.confirmed||'',p.qty,p.code]}));copy(rows.map(r=>r.map(q).join(',')).join('\r\n'),'一覧をCSVの形でコピーしました。表計算に貼り付けられます。')};
+$('scan').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  if(!window.ZXing){$('scan-note').textContent='読み取りの部品を読み込めませんでした。品番か品名で探します。';return}
+  $('scan-note').textContent='読んでいます…';const url=URL.createObjectURL(f);
+  try{const r=await new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(url);handleCode(r.getText(),'写真')}
+  catch(err){$('scan-note').textContent='読めませんでした。明るい場所で、バーコードを大きめに撮るか、品番か品名を打って探します。'}
+  finally{URL.revokeObjectURL(url)}
+});
+const tabs=[['tab-list','v-list'],['tab-out','v-out'],['tab-log','v-log']];
+tabs.forEach(([t,v])=>$(t).onclick=()=>{tabs.forEach(([t2,v2])=>{$(t2).setAttribute('aria-selected',String(t2===t));$(v2).hidden=t2!==t});renderAll()});
+/* 別の画面で変わったら、すぐ最新を読み込む。部品を開いていたら、その札も最新にする（入力中の画面はそのまま） */
+window.addEventListener('storage',e=>{if(e.key!==KEY)return;const f=read();if(!f)return;const role=S.role,who=S.who;S=f;S.role=role;S.who=who;renderAll();if(view&&view.type==='part'){part(view.id)?openPart(view.id,['ok','別の画面で変更があったので、最新を表示しています。']):close()}});
+$('scan-l').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('scan').click()}});
+if(!canSave)document.querySelector('header').insertAdjacentHTML('beforeend','<div class="msg ng">この画面では保存が使えないため、入れた内容は閉じると消えます。</div>');
+renderAll();
+}
+</script>
+</body>
+</html>

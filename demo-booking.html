@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>予約が入ると当日の準備がそろう（動く見本）</title>
+<style>
+/* VOICE: 出張修理の朝。次の現場の準備を1枚で
+   IDEA: 作業車のダッシュボードに置く当日カード
+   PICTURE: 今日の予約の一覧と、開くと出る当日カード
+   COLOUR and TYPE: 落ち着いた青緑の札色と濃紺の文字、角ゴシック
+   LAYOUT: 上に予約の受け口（見本の操作）、下に今日の一覧 */
+:root{--bg:#F5F6F3;--card:#FFFFFF;--ink:#1E2A33;--muted:#55616B;--line:#D5DAD6;--accent:#2B7A6E;--accent-soft:#D9EFEB;--ok:#1E5E36;--okbg:#DCEFE2;--warn:#8E3A2E;--warnbg:#F3E1DE;--wait:#8A5A12;--waitbg:#F6EBD9}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#F5F6F3,#161C1E);--card:light-dark(#FFFFFF,#20292C);--ink:light-dark(#1E2A33,#E9EDEA);--muted:light-dark(#55616B,#A6B2B4);--line:light-dark(#D5DAD6,#38464A);--accent-soft:light-dark(#D9EFEB,#1D3A36);--ok:light-dark(#1E5E36,#8FD3A7);--okbg:light-dark(#DCEFE2,#203A2A);--warn:light-dark(#8E3A2E,#F2A89C);--warnbg:light-dark(#F3E1DE,#4A2622);--wait:light-dark(#8A5A12,#F0C77E);--waitbg:light-dark(#F6EBD9,#45361C)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+header h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.3}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.sub{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.btn.acc{background:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:70px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.row:hover{border-color:var(--accent)}
+.time{font-size:22px;font-weight:700;white-space:nowrap}
+.name{font-weight:700;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-ng{background:var(--warnbg);color:var(--warn)}.t-wait{background:var(--waitbg);color:var(--wait)}.t-new{background:var(--accent-soft);color:var(--ink)}
+.row.cancel{opacity:.6}.row.cancel .name{text-decoration:line-through}
+.empty{color:var(--muted);padding:20px;text-align:center}
+.sheet{position:fixed;inset:0;background:rgba(10,14,18,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.card{background:var(--card);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 24px;border-top:6px solid var(--accent)}
+@media(min-width:760px){.sheet{align-items:center}.card{border-radius:18px}}
+.card h2{margin:0 0 4px;font-size:22px;line-height:1.35}
+.box{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.box h3{margin:0 0 6px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700;font-size:13px}
+td.n{text-align:right;white-space:nowrap}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:16px;flex-direction:row}
+.chk input{width:24px;height:24px;min-height:0}
+.msg{margin:10px 0;padding:10px 12px;border-radius:10px;font-weight:700}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.ng{background:var(--warnbg);color:var(--warn)}
+.mail{white-space:pre-wrap;font-family:Consolas,"BIZ UDGothic",monospace;font-size:14px;background:var(--bg);border-radius:10px;padding:10px}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+footer p:last-child{font-weight:700}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;display:none;z-index:10;max-width:90vw}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>予約が入ると、当日の準備が1枚にそろう</h1>
+<p class="panel" style="margin:8px 0"><b>これまで：</b>前回の作業は伝票、お客さんとのやり取りはLINE、部品は倉庫の棚と、3か所をさかのぼって準備していた。<br><b>この形：</b>予約を開くと、前回の作業・その機種で使った部品が画面1枚に出る（過去の伝票は入れ直さないので、前回が出るのはそのお客さんの2回目の訪問から）。棚表とつなぐ形なら、棚の在庫も並ぶ。誰が行っても同じ準備ができる。</p>
+<p>架空の出張修理店（エアコン・給湯器）の見本です。予約の受け口は既存の予約サービスに任せ、ここではカレンダーに入った予約から「当日の画面」ができる部分を動かします。入れた内容は、この画面を開いている人のブラウザの中にだけ残ります。</p>
+<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">確かめ方（3分）と、この見本で見せていないこと</summary>
+<ol style="margin:8px 0;padding-left:1.3em">
+<li>「Webの予約が入った（見本）」を押す。今日の一覧に予約が増えます。</li>
+<li>その予約を開く。前回の作業、その機種で過去に使った部品（回数の多い順）、棚の在庫、持ち出しの確認欄が1枚に並びます。</li>
+<li>「終わった」を押して結果と使った部品を入れる。続けてカードの「このお客さんの次の予約が入ったことにする」を押すと、次の予約のカードで今の記録が「前回の作業」に出ます。</li>
+<li>「電話の予約を入れる」でも同じ当日の画面ができます（見本の番号 000-0000-0202 など）。「取り消しが届いた（見本）」で取り消す予約を選ぶと、一覧に取り消しの印が付きます。</li>
+</ol>
+<p class="note" style="margin:0"><b>この見本で見せていないこと：</b>実際の予約サービスとGoogleカレンダーへのつなぎ、Apps Scriptによる取り込み、会社のパソコンでの受け取り、メールの送信。予約の時刻の変更と、その都度の知らせ。電話番号が合わないときに名前の近い候補から前回の記録を選ぶ欄。持ち出しの確認から棚表の「持ち出す」を付ける流れと、使った部品を棚表の「戻した」の候補に出す流れ。ここでは見本のボタンで、予約が届いたことにしています。</p>
+<p class="note" style="margin:6px 0 0"><b>前提：</b>過去の伝票は入れ直しません。前回の作業が出るのは、そのお客さんの2回目の訪問からです。この見本では動きを見せるため、過去の記録を最初から入れています。部品の置き場と在庫は、棚表の見本と同じ架空のデータ（初期状態）です。<b>在庫の列は、予約を棚表とつなぐ形（会社のパソコンに当日の画面を置く形）でだけ出ます。</b>在庫の正本は棚表で、在庫を引くのは棚表で部品を戻すときの1回だけです（同じ1個を2回引かない）。ここで付けた「使った部品」を棚表の「戻した」の使った数の候補として出すことは考えている形で、この見本では見せていません。軽い形では、カレンダーを共有した人は全部のお客さんの予約を見られます。見られる人を絞りたい店は、棚表とつなぐ形にします。在庫を使わない店の軽い形では、前回の作業と使った部品の回数だけが出ます。</p>
+</details>
+</header>
+
+<div class="panel" style="margin-top:14px">
+<p class="note" style="margin:0 0 6px"><b>予約の受け口</b>（本番では予約サービスとカレンダーから自動で届く。見本ではボタンで）</p>
+<div class="acts" style="margin:0"><button type="button" class="btn acc" id="b-web">Webの予約が入った（見本）</button><button type="button" class="btn sub" id="b-phone">電話の予約を入れる</button><button type="button" class="btn sub" id="b-cancel">取り消しが届いた（見本）</button><button type="button" class="btn sub" id="b-mail">朝の知らせを見る</button></div>
+</div>
+<h2 style="font-size:17px;margin:12px 2px 2px">今日の予約</h2>
+<p class="note" id="sync" style="margin:4px 2px 6px"></p>
+<div class="list" id="list"></div>
+
+<footer>
+<div class="acts"><button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button></div>
+<p class="note">お客さんと前回の記録は電話番号で結び付けます（名前は表記の揺れがあるため決め手にしません）。電話番号はすべて架空です。部品の棚と在庫の考え方は<a href="demo-parts-shelf.html">修理部品の棚表の触れる見本</a>、棚表とつなぐ形で使う共通の作り方（端末の鍵、控え、取り消し）は<a href="common.html">共通の作り方</a>にあります。</p>
+<p>このページは見本の紹介です。画面は架空のデータで作った再現です。</p>
+</footer>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="d-title"><div class="card" id="dcard"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const KEY='yoyaku-demo-v1';
+const PARTS={'RNG-020':['継手リング 20','緑の棚 1段',14],'RNG-022':['継手リング 22','青い棚 2段',9],'CLP-009':['台座の固定クリップ','緑の棚 2段',22],'PAD-004':['丸脚の当てパッド','緑の棚 2段',12],'GDE-028':['送り板の位置決めガイド','緑の棚 1段',2],'SLV-016':['短軸の保護スリーブ','緑の棚 2段',8],'BKT-014':['帯留めブラケット','青い棚 3段',3]};
+const PAST=[['000-0000-0101','南町の山本さま（架空）','AC-210（エアコン）','2026-06-12','室外機の異音。台座の固定クリップを交換',['CLP-009','PAD-004']],['000-0000-0101','南町の山本さま（架空）','AC-210（エアコン）','2025-08-03','冷えが弱い。継手リングを交換',['RNG-020']],['000-0000-0202','北台の佐々木さま（架空）','WH-35（給湯器）','2026-02-20','お湯がぬるい。保護スリーブを交換',['SLV-016']],['000-0000-0303','東坂の井上さま（架空）','AC-210（エアコン）','2026-07-30','水漏れ。継手リング 20と固定クリップを交換',['RNG-020','CLP-009']]].map(([tel,name,model,date,work,parts],i)=>({id:i+1,tel,name,model,date,work,parts}));
+const WEB=[['000-0000-0101','南町の山本さま（架空）','AC-210（エアコン）','室外機からまた音がする','10:00'],['000-0000-0404','西浜の小林さま（架空）','WH-35（給湯器）','点火しないことがある','13:30'],['000-0000-0303','東坂の井上さま（架空）','AC-210（エアコン）','リモコンの表示が消える','15:30']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tel=s=>String(s).normalize('NFKC').replace(/[^0-9]/g,'');
+const now=()=>new Date().toISOString();
+const hm=t=>new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+function seed(){return {books:[{id:1,via:'Web',tel:'000-0000-0202',name:'北台の佐々木さま（架空）',model:'WH-35（給湯器）',issue:'お湯の温度が安定しない',time:'09:00',status:'new',got:now()}],history:PAST.slice(),seq:2,webIdx:0,lastSync:now(),stock:Object.fromEntries(Object.entries(PARTS).map(([k,v])=>[k,v[2]]))}}
+const read=()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}};
+let S=read()||seed(),view=null;
+const write=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function mutate(fn){const f=read();if(f)S=f;const r=fn();write();render();return r}
+const $=id=>document.getElementById(id);
+const stockOf=no=>S.stock&&S.stock[no]!=null?S.stock[no]:PARTS[no][2];
+const before=(h,ex)=>{if(ex==null||h.bookId==null)return true;const cur=S.books.find(x=>x.id===ex),hb=S.books.find(x=>x.id===h.bookId);if(!cur)return true;const ht=h.time||(hb&&hb.time);return ht?(ht<cur.time||(ht===cur.time&&h.bookId<ex)):h.bookId<ex};
+const hist=(t,ex)=>S.history.filter(h=>tel(h.tel)===tel(t)&&before(h,ex)).sort((a,b)=>a.date<b.date?1:-1);
+function partsFor(model,ex){const c={};for(const h of S.history)if(h.model===model&&before(h,ex))for(const p of h.parts)c[p]=(c[p]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1])}
+function render(){
+  $('sync').textContent=`最後に予約を取り込めた時刻 ${Date.now()-new Date(S.lastSync)>864e5?new Date(S.lastSync).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):hm(S.lastSync)}（本番では、これが1日より古いと朝の知らせの件名で止まっていることを知らせます）`;
+  const bs=[...S.books].sort((a,b)=>a.time<b.time?-1:1);
+  $('list').innerHTML=bs.length?bs.map(b=>{const t=b.status==='cancel'?['t-ng','取り消し']:b.status==='done'?['t-ok','終わった']:hist(b.tel,b.id).length?['t-new','前回の記録あり']:['t-wait','初めてのお客さん'];
+    return `<button type="button" class="row${b.status==='cancel'?' cancel':''}" data-id="${b.id}"><span class="time">${esc(b.time)}</span><div><div class="name">${esc(b.name)}</div><div class="note">${esc(b.model)}・${esc(b.issue)}・${esc(b.via)}</div></div><span class="tag ${t[0]}">${t[1]}</span></button>`}).join(''):'<p class="empty">今日の予約はまだありません。</p>';
+}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
+function sheet(html,v){view=v||null;const c=$('dcard');c.innerHTML=html;$('sheet').classList.add('on');c.scrollTop=0;const h=c.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+function close(){view=null;$('sheet').classList.remove('on')}
+function openBook(id,msg){
+  const b=S.books.find(x=>x.id===id);if(!b)return close();
+  const hs=hist(b.tel,b.id),last=hs[0],ps=partsFor(b.model,b.id);
+  sheet(`<div class="note">${esc(b.time)}・${esc(b.via)}の予約・取り込み ${hm(b.got)}</div><h2 id="d-title">${esc(b.name)}</h2>
+  ${msg?`<div class="msg ${msg[0]}" role="status">${esc(msg[1])}</div>`:''}
+  ${b.status==='cancel'?'<div class="msg ng">この予約は取り消されました。記録としては残します。</div>':''}
+  <p style="margin:4px 0"><b>${esc(b.model)}</b>　${esc(b.issue)}<br><span class="note">電話 ${esc(b.tel)}（架空）</span></p>
+  <div class="box"><h3>前回の作業</h3>${last?`<p style="margin:0">${esc(last.date)}　${esc(last.work)}</p>${hs.length>1?`<p class="note" style="margin:4px 0 0">その前：${hs.slice(1).map(h=>`${esc(h.date)} ${esc(h.work)}`).join('／')}</p>`:''}`:'<p class="note" style="margin:0">初めてのお客さんです。今日の記録が、次回の「前回の作業」になります。</p>'}</div>
+  <div class="box"><h3>${esc(b.model)}で過去に使った部品と、棚の在庫</h3>${ps.length?`<table><thead><tr><th>部品</th><th>置き場</th><th class="n">使った回数</th><th class="n">棚にある数</th></tr></thead><tbody>${ps.map(([no,c])=>{const p=PARTS[no];return `<tr><td>${esc(p[0])}<br><span class="note">${esc(no)}</span></td><td>${esc(p[1])}</td><td class="n">${c}回</td><td class="n">${stockOf(no)}個${stockOf(no)<=3?' <span class="tag t-wait">残り少ない</span>':''}</td></tr>`}).join('')}</tbody></table><p class="note" style="margin:6px 0 0">棚にある数は棚表の見本の初期状態で、棚表とつなぐ形でだけ出ます。症状から推測はしません。この機種で過去に使った部品を、回数の多い順に並べています。</p>`:'<p class="note" style="margin:0">この機種の記録はまだありません。</p>'}</div>
+  <div class="box"><h3>持ち出しの確認</h3>${['基本の工具一式','養生シート'].concat(ps.map(([no])=>PARTS[no][0])).map((n,i)=>`<label class="chk"><input type="checkbox" data-chk="${i}"> ${esc(n)}</label>`).join('')}</div>
+  ${b.status==='new'?`<div class="acts"><button type="button" class="btn" id="k-done">終わった</button><button type="button" class="btn sub" id="k-close">閉じる</button></div>`:`${b.result?`<div class="box"><h3>今日の結果</h3><p style="margin:0">${esc(b.result)}</p><p class="note" style="margin:4px 0 0">次の一手：${esc(b.next||'—')}</p></div>`:''}<div class="acts">${b.status==='done'&&!b.nextMade?'<button type="button" class="btn" id="k-next">このお客さんの次の予約が入ったことにする（見本）</button>':''}<button type="button" class="btn sub" id="k-close">閉じる</button></div>`}`,{type:'book',id});
+  $('k-close').onclick=close;
+  if($('k-next'))$('k-next').onclick=()=>{let nid=null;mutate(()=>{const x=S.books.find(y=>y.id===b.id);if(!x||x.nextMade)return;x.nextMade=true;nid=S.seq++;S.books.push({id:nid,via:'Web',tel:b.tel,name:b.name,model:b.model,issue:'次回の予約（見本。本番では別の日の予約として届きます）',time:'16:30',status:'new',got:now(),next:true});S.lastSync=now()});if(nid==null)return openBook(b.id);openBook(nid,['ok','次の予約のカードです。さっきの記録が「前回の作業」に出ています。'])};
+  if($('k-done'))$('k-done').onclick=()=>{
+    sheet(`<h2 id="d-title">終わった：${esc(b.name)}</h2><label>結果（何をしたか）<textarea id="r-work" maxlength="160" placeholder="例：台座の固定クリップを交換"></textarea></label>
+    <p class="note" style="margin:10px 0 4px">使った部品</p>${Object.entries(PARTS).map(([no,p])=>`<label class="chk"><input type="checkbox" value="${no}" class="r-part"> ${esc(p[0])}</label>`).join('')}
+    <label style="margin-top:10px">次の一手（なくてもよい）<input id="r-next" maxlength="80" placeholder="例：冬前にもう一度見る"></label>
+    <div class="acts"><button type="button" class="btn" id="r-ok">記録する</button><button type="button" class="btn sub" id="r-no">やめる</button></div>`,{type:'form'});
+    $('r-no').onclick=()=>openBook(id);
+    $('r-ok').onclick=()=>{const w=$('r-work').value.trim();if(!w)return toast('何をしたかを書きます。');const parts=[...document.querySelectorAll('.r-part:checked')].map(x=>x.value),nx=$('r-next').value.trim();
+      let ok=false;mutate(()=>{const x=S.books.find(y=>y.id===id);if(!x||x.status!=='new')return;x.status='done';x.result=w;x.next=nx;S.history.push({id:S.seq++,bookId:x.id,time:x.time,tel:x.tel,name:x.name,model:x.model,date:new Date().toLocaleDateString('sv-SE'),work:w,parts});ok=true});
+      openBook(id,ok?['ok','記録しました。次にこのお客さんの予約が入ると「前回の作業」に出ます。使った部品の印は、この見本では記録に残すだけで、在庫は引きません。']:['ng','別の画面で先に記録か取り消しが入っていました。下の内容が今の状態です。'])};
+  };
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');b&&openBook(+b.dataset.id)});
+$('b-web').onclick=()=>{if(S.webIdx>=WEB.length)return toast('見本のWebの予約は3件までです。電話の予約か、終わった予約の「次の予約」で増やせます。');let added=null;mutate(()=>{if(S.webIdx>=WEB.length)return;const w=WEB[S.webIdx];S.webIdx++;const id=S.seq++;S.books.push({id,via:'Web',tel:w[0],name:w[1],model:w[2],issue:w[3],time:w[4],status:'new',got:now()});S.lastSync=now();added=id});if(added)openBook(added,['ok','Webの予約を取り込みました。当日の画面ができています。'])};
+$('b-cancel').onclick=()=>{const c=S.books.filter(x=>x.status==='new').sort((a,b)=>a.time<b.time?-1:1);if(!c.length)return toast('取り消せる予約がありません。');sheet(`<h2 id="d-title">取り消しが届いた（見本）</h2><p class="note">本番では、予約サービスでお客さんが取り消すと自動で届きます。見本では、どの予約に届いたかを選びます。</p>${c.map(b=>`<button type="button" class="row" data-cx="${b.id}"><span class="time">${esc(b.time)}</span><div><div class="name">${esc(b.name)}</div></div></button>`).join('')}<div class="acts"><button type="button" class="btn sub" id="c-no">やめる</button></div>`,{type:'form'});$('c-no').onclick=close;$('dcard').querySelectorAll('[data-cx]').forEach(el=>el.onclick=()=>{const id=+el.dataset.cx;let n=null;mutate(()=>{const b=S.books.find(x=>x.id===id);if(!b||b.status!=='new')return;b.status='cancel';S.lastSync=now();n=b.name});close();toast(n?`${n}の予約に取り消しの印を付けました（行は消しません）。`:'すでに変わっていました。')})};
+$('b-phone').onclick=()=>{sheet(`<h2 id="d-title">電話の予約を入れる</h2><p class="note">空きはカレンダーで見てから入れます（このフォームは空きを確かめません）。</p><div class="grid2"><label>時刻<input type="time" id="p-time" value="11:00"></label><label>電話番号<input id="p-tel" inputmode="tel" placeholder="000-0000-0202"></label></div><label style="margin-top:10px">お名前<input id="p-name" maxlength="40"></label><div class="grid2" style="margin-top:10px"><label>機種<select id="p-model"><option>AC-210（エアコン）</option><option>WH-35（給湯器）</option></select></label><label>症状<input id="p-issue" maxlength="60"></label></div>
+  <p class="note" id="p-hit" role="status"></p><p class="note">番号が前回と合えば、名前と機種が入り、前回の記録が自動で出ます（見本の番号：000-0000-0202 など）。番号を直すと、自動で入った名前も入れ替わります。</p><div class="acts"><button type="button" class="btn" id="p-ok">予約を入れる</button><button type="button" class="btn sub" id="p-no">やめる</button></div>`,{type:'form'});
+  $('p-no').onclick=close;let auto='';$('p-name').oninput=()=>{auto=''};$('p-tel').oninput=()=>{const h=hist($('p-tel').value);const nm=$('p-name');if(h[0]){if(!nm.value||nm.value===auto){nm.value=h[0].name;auto=h[0].name}$('p-model').value=h[0].model;$('p-hit').textContent=`前回の記録あり：${h[0].date} ${h[0].work}`}else{if(auto&&nm.value===auto){nm.value='';auto=''}$('p-hit').textContent=tel($('p-tel').value).length>=10?'この番号の記録はありません（初めてのお客さん）。':''}};
+  $('p-ok').onclick=()=>{const t=$('p-tel').value.trim(),nm=$('p-name').value.trim(),tm=$('p-time').value;if(tel(t).length<10||!nm||!tm)return toast('時刻・電話番号・お名前を入れます。');let id=null;mutate(()=>{id=S.seq++;S.books.push({id,via:'電話',tel:t,name:nm,model:$('p-model').value,issue:$('p-issue').value.trim()||'—',time:tm,status:'new',got:now()})});openBook(id,['ok','電話の予約を入れました。Webの予約と同じ当日の画面ができます。'])};
+};
+$('b-mail').onclick=()=>{const bs=S.books.filter(b=>b.status==='new').sort((a,b)=>a.time<b.time?-1:1);const old=Date.now()-new Date(S.lastSync).getTime()>864e5;
+  sheet(`<h2 id="d-title">朝の知らせ（見本）</h2><div class="mail">件名：${old?'【取り込みが止まっています】':''}今日の予約 ${bs.length}件\n\n${bs.map(b=>`${b.time}　${b.name}　${b.model}`).join('\n')||'予約はありません'}\n\n最後に予約を取り込めた時刻：${new Date(S.lastSync).toLocaleString('ja-JP')}\n中身はいつも最新の当日の画面で見ます。</div><p class="note">予約が0件の日も送ります。このメールが来なければ、仕組みが止まっていると分かります。見本では送らず、文面だけを見せています。</p><div class="acts"><button type="button" class="btn sub" id="m-no">閉じる</button></div>`,{type:'form'});$('m-no').onclick=close};
+$('b-reset').onclick=()=>{sheet(`<h2 id="d-title">最初の状態に戻しますか</h2><p>入れた予約と記録はすべて消え、見本の状態に戻ります。</p><div class="acts"><button type="button" class="btn" id="z-ok">戻す</button><button type="button" class="btn sub" id="z-no">やめる</button></div>`,{type:'form'});$('z-ok').onclick=()=>{S=seed();write();close();render();toast('最初の状態に戻しました。')};$('z-no').onclick=close};
+const dirty=()=>[...$('dcard').querySelectorAll('input:not([type=checkbox]),textarea')].some(x=>x.value&&x.type!=='time'&&!x.readOnly);
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&!dirty())close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!dirty()||confirm('入力した内容を消して閉じますか')))close()});
+const sig=id=>{const b=S.books.find(x=>x.id===id);return JSON.stringify([b,b?hist(b.tel,b.id).length:0])};
+window.addEventListener('storage',e=>{if(e.key!==KEY)return;const f=read();if(!f)return;const before=view&&view.type==='book'?sig(view.id):null;S=f;render();if(before!==null&&sig(view.id)!==before){const c=$('dcard'),top=c.scrollTop,ck=[...c.querySelectorAll('[data-chk]')].filter(x=>x.checked).map(x=>x.parentNode.textContent.trim());openBook(view.id,['ok','別の画面でこの予約が変わったので、最新を表示しています。']);c.querySelectorAll('[data-chk]').forEach(x=>{if(ck.includes(x.parentNode.textContent.trim()))x.checked=true});c.scrollTop=top}});
+render();
+}
+</script>
+</body>
+</html>
