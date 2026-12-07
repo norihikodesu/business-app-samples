@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>「前と同じので」にすぐ答える図面・見積台帳（動く見本）</title>
-<meta name="description" content="型式から前回の図面と見積を探し、版の違いを確かめる流れを架空データで試せる操作デモです。">
-<meta property="og:title" content="「前と同じので」にすぐ答える図面・見積台帳（動く見本）">
-<meta property="og:description" content="型式から前回の図面と見積を探し、版の違いを確かめる流れを架空データで試せる操作デモです。">
+<title>図面と見積の操作デモ</title>
+<meta name="description" content="型式で過去の図面の版や見積を調べ、届いた見積書を図面と組にして台帳に入れる流れを試せます。データはこのブラウザ内だけで扱います。">
+<meta property="og:title" content="図面と見積の操作デモ">
+<meta property="og:description" content="型式で過去の図面の版や見積を調べ、届いた見積書を図面と組にして台帳に入れる流れを試せます。データはこのブラウザ内だけで扱います。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="個人サイト">
 <meta property="og:locale" content="ja_JP">
@@ -111,15 +111,43 @@ h2 span{background:transparent!important}.fig{background:#e8eeea!important}.day 
 @supports(color:light-dark(#000,#fff)){:root{color-scheme:light dark}}
 .techband h2 span{background:transparent!important}
 </style>
-</head>
+<style id="plain-v3">:root{color-scheme:light;--plain-ink:#202124;--plain-link:#155f91}
+html{scroll-behavior:auto!important;background:#fff!important}
+body{margin:0!important;background:#fff!important;color:var(--plain-ink)!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;font-size:16px!important;line-height:1.65!important}
+body *{box-shadow:none!important;text-shadow:none!important;border-radius:0!important;background-image:none!important;transition:none!important;animation:none!important;color:var(--plain-ink)!important}
+body *:not(input):not(select):not(textarea):not(button):not(svg):not(svg *){background-color:transparent!important}
+a,a:visited{color:var(--plain-link)!important;text-decoration:underline!important}
+a:hover,a:focus-visible{color:#10496e!important;transform:none!important}
+h1{font-size:clamp(1.65rem,3vw,2.2rem)!important;line-height:1.3!important;font-weight:650!important}
+h2{font-size:1.4rem!important;line-height:1.4!important;font-weight:620!important}
+h3{font-size:1.1rem!important;line-height:1.4!important;font-weight:600!important}
+button,.btn,.button,[role=tab],input[type=button],input[type=submit]{background:#fff!important;color:var(--plain-ink)!important;border:1px solid #777!important;box-shadow:none!important;font:inherit!important}
+input,select,textarea{background:#fff!important;color:var(--plain-ink)!important;border:1px solid #777!important;box-shadow:none!important;font:inherit!important}
+header,footer,nav,main,section,article,aside,form,details,summary,.wrap,.col,.wide,.hero,.current-work,.approach,.contact,.project,.project-grid,.panel,.card,.lane,.judge,.ts,.bar,.tabs,.seg,.tile,.tiles,.tri>div,.sheet,.common-note,.callout,.note-box,.scene,.flow-card,.step,.table-wrap,.stat{background-color:transparent!important;border-color:transparent!important;box-shadow:none!important}
+section{border-top:0!important;border-bottom:0!important}
+svg{filter:grayscale(1)!important;max-width:100%!important}
+img,canvas,video{max-width:100%!important}
+pre{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+table{max-width:100%!important}
+.tag,.eyebrow,.location,.project-kind{display:none!important}
+.site-nav{display:flex!important;flex-wrap:wrap!important;gap:.8rem 1.2rem!important}
+.site-header{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:1rem!important;padding:1rem 0!important}
+body>nav{max-width:72rem!important;margin:0 auto!important;padding:.75rem 1.25rem!important}
+.wrap{max-width:72rem!important;margin:0 auto!important;padding:1rem 1.25rem!important}
+.col{max-width:68ch!important;margin-inline:auto!important}
+.wide{max-width:72rem!important;margin-inline:auto!important;padding-inline:1.25rem!important}
+button:hover,.btn:hover,.button:hover{transform:none!important}
+@media(max-width:640px){.wrap{padding:.75rem 1rem!important}.wide{padding-inline:1rem!important}.site-header{align-items:flex-start!important}.site-nav{width:100%!important}.site-nav a{white-space:nowrap}.lane,.grid,.grid2,.grid3{display:block!important}.lane+.lane{margin-top:1.5rem!important}}
+.projects{margin:1rem 0}.projects>div{display:grid;grid-template-columns:minmax(12rem,18rem) 1fr;gap:.3rem 1rem;padding:.55rem 0}.projects dt{font-weight:600}.projects dd{margin:0}@media(max-width:640px){.projects>div{display:block}.projects dd{margin-top:.2rem}}
+.home main{max-width:74ch!important;margin-inline:auto!important}</style></head>
 <body>
-<nav aria-label="&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;"><a href="index.html">&#20491;&#20154;&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;</a></nav>
+<nav class="site-nav" aria-label="サイトナビゲーション"><a href="index.html">個人サイト</a></nav>
 
 <div class="wrap">
 <header>
-<h1>「前と同じので」と言われたら、10秒で前回の組を出す</h1>
-<p>見積書を決まったフォルダに置くと型式の候補が出て、図面の版と組にして台帳に入る見本です。型式を打てば、前回の図面の版・見積番号・数量・単価・受注か見送りかが並んで出ます。入れた内容は、この画面を開いている人のブラウザの中にだけ残ります。</p>
-<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">確かめ方（3分）と、この見本で見せていないこと</summary>
+<h1>型式から図面と見積の履歴を検索する</h1>
+<p>型式で過去の図面の版や見積を調べ、届いた見積書を図面と組にして台帳に入れる流れを試せます。データはこのブラウザ内だけで扱います。</p>
+<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">操作の手順と、この画面にない機能</summary>
 <ol style="margin:8px 0;padding-left:1.3em">
 <li>「社内の画面」の検索に <b>kb220</b> と打つ（ハイフンや大文字小文字は気にしません）。前回の組（図面の版と見積）が出て、「前回の見積はB版、今の最新はC版」と図面が変わったことも出ます。</li>
 <li>「決まったフォルダ」に届いている見積書を開く。読み取った型式の候補と図面の版が一覧で出るので、選んで「この組で残す」を押す。見積書の版と最新の版が食い違うと、社長の確定待ちになります。</li>
@@ -199,7 +227,7 @@ h2 span{background:transparent!important}.fig{background:#e8eeea!important}.day 
 <footer>
 <div class="acts"><button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button></div>
 <p class="note">取引先・型式・図面・金額はすべて架空です。版は取引先の版番号と発行日で決め、ファイル名の「最新」や保存した時刻では決めません。仕組みの説明は<a href="drawing-ledger.html">図面・見積台帳の見本の紹介</a>、鍵のかけ方・控え・取り消しは<a href="common.html">共通の作り方</a>にあります。</p>
-<p>このページは見本の紹介です。画面は架空のデータで作った再現です。</p>
+<p></p>
 </footer>
 </div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="d-title"><div class="card" id="dcard"></div></div>

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>前回の図面・見積もりを探す台帳｜業務アプリの見本</title>
+<title>図面と見積の台帳 | 個人サイト</title>
 <meta content="前回の図面と見積書がすぐ出てこない、という小さな加工会社のための台帳の見本です。画面は架空のデータで作った再現です。" name="description"/>
 <meta content="前回の図面・見積もりを探す台帳｜業務アプリの見本" property="og:title"/>
 <meta content="前回の図面と見積書がすぐ出てこない、という小さな加工会社のための台帳の見本です。画面は架空のデータで作った再現です。" property="og:description"/>
@@ -330,18 +330,39 @@ p{margin-bottom:var(--space-2)!important}
 @supports(color:light-dark(#000,#fff)){:root{color-scheme:light dark}}
 .techband h2 span{background:transparent!important}
 </style>
-</head>
+<style id="plain-v3">:root{color-scheme:light;--plain-ink:#202124;--plain-link:#155f91}
+html{scroll-behavior:auto!important;background:#fff!important}
+body{margin:0!important;background:#fff!important;color:var(--plain-ink)!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;font-size:16px!important;line-height:1.65!important}
+body *{box-shadow:none!important;text-shadow:none!important;border-radius:0!important;background-image:none!important;transition:none!important;animation:none!important;color:var(--plain-ink)!important}
+body *:not(input):not(select):not(textarea):not(button):not(svg):not(svg *){background-color:transparent!important}
+a,a:visited{color:var(--plain-link)!important;text-decoration:underline!important}
+a:hover,a:focus-visible{color:#10496e!important;transform:none!important}
+h1{font-size:clamp(1.65rem,3vw,2.2rem)!important;line-height:1.3!important;font-weight:650!important}
+h2{font-size:1.4rem!important;line-height:1.4!important;font-weight:620!important}
+h3{font-size:1.1rem!important;line-height:1.4!important;font-weight:600!important}
+button,.btn,.button,[role=tab],input[type=button],input[type=submit]{background:#fff!important;color:var(--plain-ink)!important;border:1px solid #777!important;box-shadow:none!important;font:inherit!important}
+input,select,textarea{background:#fff!important;color:var(--plain-ink)!important;border:1px solid #777!important;box-shadow:none!important;font:inherit!important}
+header,footer,nav,main,section,article,aside,form,details,summary,.wrap,.col,.wide,.hero,.current-work,.approach,.contact,.project,.project-grid,.panel,.card,.lane,.judge,.ts,.bar,.tabs,.seg,.tile,.tiles,.tri>div,.sheet,.common-note,.callout,.note-box,.scene,.flow-card,.step,.table-wrap,.stat{background-color:transparent!important;border-color:transparent!important;box-shadow:none!important}
+section{border-top:0!important;border-bottom:0!important}
+svg{filter:grayscale(1)!important;max-width:100%!important}
+img,canvas,video{max-width:100%!important}
+pre{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+table{max-width:100%!important}
+.tag,.eyebrow,.location,.project-kind{display:none!important}
+.site-nav{display:flex!important;flex-wrap:wrap!important;gap:.8rem 1.2rem!important}
+.site-header{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:1rem!important;padding:1rem 0!important}
+body>nav{max-width:72rem!important;margin:0 auto!important;padding:.75rem 1.25rem!important}
+.wrap{max-width:72rem!important;margin:0 auto!important;padding:1rem 1.25rem!important}
+.col{max-width:68ch!important;margin-inline:auto!important}
+.wide{max-width:72rem!important;margin-inline:auto!important;padding-inline:1.25rem!important}
+button:hover,.btn:hover,.button:hover{transform:none!important}
+@media(max-width:640px){.wrap{padding:.75rem 1rem!important}.wide{padding-inline:1rem!important}.site-header{align-items:flex-start!important}.site-nav{width:100%!important}.site-nav a{white-space:nowrap}.lane,.grid,.grid2,.grid3{display:block!important}.lane+.lane{margin-top:1.5rem!important}}
+.projects{margin:1rem 0}.projects>div{display:grid;grid-template-columns:minmax(12rem,18rem) 1fr;gap:.3rem 1rem;padding:.55rem 0}.projects dt{font-weight:600}.projects dd{margin:0}@media(max-width:640px){.projects>div{display:block}.projects dd{margin-top:.2rem}}
+.home main{max-width:74ch!important;margin-inline:auto!important}</style></head>
 <body>
-<nav aria-label="&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;"><a href="index.html">&#20491;&#20154;&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;</a></nav>
+<nav class="site-nav" aria-label="サイトナビゲーション"><a href="index.html">個人サイト</a></nav>
 
-<header>
-<div class="col">
-<p class="tag"><b>業務アプリの見本</b>　小さな加工会社の、図面と見積もりの話</p>
-<h1><span class="nb">「前と同じので」と</span><br/><span class="nb">言われたときに、</span><span class="nb">すぐ出せるように。</span></h1>
-<p class="sub">前回の図面と見積書を探すのに、時間がかかっている会社のための台帳です。</p>
-<p class="small" style="margin-top:14px"><a href="demo-drawing-ledger.html"><b>ブラウザで触れる見本を開く</b></a>　型式で前回の組を出す・見積書を図面の版と組にする・版の食い違いを社長が確定する・出先のスマホ（金額なし）・作業場（図面だけ）まで、架空のデータでその場で動きます。</p>
-</div>
-</header>
+<header><div class="col"><h1>型式から図面と見積の履歴を調べる</h1><p class="sub">型式から図面の版、見積番号、数量、単価、受注か見送りかを確認する台帳の見本です。</p><p><a href="demo-drawing-ledger.html">動くデモでは、型式検索、見積の取込、図面の版の確定などを操作できます。</a></p></div></header>
 <main>
 <div class="col scene">
 <p class="say">「去年のKB-220、同じのでもう一回見積もってもらえる？」</p>
@@ -424,7 +445,7 @@ p{margin-bottom:var(--space-2)!important}
 <div class="judge"><div><b>変える意味がある会社</b>同じ型式の見積が月に何件もある／図面が年に何度も改訂される</div><div class="no"><b>今のままで十分な会社</b>リピートの見積が月数件以下で、図面の改訂がほとんどない</div></div>
 <div class="market">
 <div class="big"><b>開発を一から頼む場合</b>外注の公開目安は小規模（Excel置換など、画面10程度）<span class="nb">100万〜300万円</span>、中規模<span class="nb">300万〜1,000万円</span>、大規模<span class="nb">1,000万円以上</span>。期間は、何を作るか決める作業から使い始めるまで<span class="nb">1〜3か月</span>、発注先選びから数えると<span class="nb">3〜6か月</span>が目安です（金額は税別、2026年10月時点の掲載）。条件で変わります。 <a href="https://overx.co.jp/cost-guide/">出典</a></div>
-<div class="ours"><b>この見本の作り方だと</b>画面を必要な数枚に絞り、既製の部品を組み合わせ、正本は会社にある1台のパソコンに置きます。外との受け渡しは無料枠のある一時保管で、画面はブラウザなのでアプリの配布も要りません。設計の段階での見込みは、画面5〜6枚で、作る手間は1人で5〜7週間分（鍵の登録・止める画面・見張りなど共通の土台を含む）。外注の期間は専任の人が作る場合で、こちらは1人が平日の夜と週末に作るので、暦の上では4〜5か月かかります。違いは作ったあとで、外注では年に開発費の10〜15％ほどの保守費が毎年決まってかかるのが目安とされます。この作り方は毎月決まった支払いがなく、ふだんかかるのは電気代だけです。そのかわり、年に1〜2回の直し（1回1〜2日）と年1回の戻しの確認（半日）は、そのつど作った人に頼む作業として残ります。作った例はまだありません。</div>
+<div class="ours"><b>この見本の作り方だと</b>画面を必要な数枚に絞り、既製の部品を組み合わせ、正本は会社にある1台のパソコンに置きます。外との受け渡しは無料枠のある一時保管で、画面はブラウザなのでアプリの配布も要りません。設計の段階での見込みは、画面5〜6枚で、作る手間は1人で5〜7週間分（鍵の登録・止める画面・見張りなど共通の土台を含む）。外注の期間は専任の人が作る場合で、こちらは1人が平日の夜と週末に作るので、暦の上では4〜5か月かかります。違いは作ったあとで、外注では年に開発費の10〜15％ほどの保守費が毎年決まってかかるのが目安とされます。この作り方は毎月決まった支払いがなく、ふだんかかるのは電気代だけです。そのかわり、年に1〜2回の直し（1回1〜2日）と年1回の戻しの確認（半日）は、そのつど作った人に頼む作業として残ります。</div>
 </div>
 </div>
 </section>
@@ -435,7 +456,7 @@ p{margin-bottom:var(--space-2)!important}
 <div class="col">
 <div class="end">
 
-<p>このページは見本の紹介です。画面は架空のデータで作った再現です。</p>
+<p></p>
 </div>
 </div>
 </main>

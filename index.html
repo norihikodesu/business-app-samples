@@ -3,59 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f2f4f1">
-<meta name="description" content="製造業とITサービスで業務システムの開発・運用に約20年。川越で小さな会社向けの業務見本5点を作り、家族の見守りアプリ「Kinia」を個人開発しています。">
-<meta property="og:title" content="製造業とITサービスで約20年｜川越の個人サイト">
-<meta property="og:description" content="川越で小さな会社向けの業務見本5点と、個人開発の見守りアプリKiniaを紹介します。見本とデモは架空データです。">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="個人サイト">
-<meta property="og:locale" content="ja_JP">
-<meta name="twitter:card" content="summary">
-<title>製造業とITサービスで約20年｜川越の個人サイト</title>
-<style>
-:root{color-scheme:light;--page:#f2f4f1;--surface:#fff;--ink:#14221b;--muted:#405248;--line:#c4cec7;--accent:#155f43;--accent-soft:#dce9df;--dark:#172b22;--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--page);font:16px/1.7 var(--font);letter-spacing:0}a{color:inherit}a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
-.wrap{width:min(1180px,calc(100% - 48px));margin:auto}.site-header{min-height:76px;display:flex;align-items:center;justify-content:space-between}.wordmark{font-size:14px;font-weight:700;text-decoration:none}.site-nav{display:flex;gap:clamp(18px,3vw,36px)}.site-nav a{font-size:14px;font-weight:700;text-underline-offset:5px}.site-nav a:hover{color:var(--accent)}
-.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.75fr);gap:clamp(32px,6vw,80px);align-items:center;padding-block:clamp(56px,8vw,96px) clamp(64px,9vw,112px)}
-.location,.eyebrow{margin:0 0 var(--s2);color:var(--accent);font-size:14px;font-weight:700}h1,h2,h3,p{margin-top:0}h1{max-width:820px;margin-bottom:var(--s3);font-size:clamp(38px,6vw,70px);font-weight:750;line-height:1.2;letter-spacing:-.04em}h1 span{color:var(--accent)}
-.intro{max-width:750px;margin-bottom:var(--s2);font-size:clamp(17px,1.8vw,20px);line-height:1.8}.scope-note{max-width:740px;margin:0;color:var(--muted);font-size:14px}.personal-note{margin:var(--s3) 0 0;color:var(--muted);font-size:14px}
-.hero-actions{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s4)}.button{display:inline-flex;min-height:48px;align-items:center;justify-content:center;padding:10px 18px;border:2px solid var(--accent);border-radius:3px;color:var(--accent);font-size:14px;font-weight:700;text-decoration:none}.button-primary{color:#fff;background:var(--accent)}.button-primary:hover{background:#104b35}.button-quiet:hover{background:#e4ebe6}
-.current-work{padding:clamp(24px,3vw,36px);border-left:8px solid var(--accent);color:#fff;background:var(--dark)}.current-work h2{margin:0 0 var(--s3);font-size:20px;line-height:1.4}.current-work dl{margin:0}.current-work dl div{padding-block:var(--s2);border-top:2px solid #587065}.current-work dt{margin-bottom:4px;color:#b5d6c3;font-size:13px;font-weight:700}.current-work dd{margin:0;font-size:16px;line-height:1.6}.current-work p{margin:var(--s3) 0 0;color:#e0e8e2;font-size:13px}
-.section{padding-block:clamp(52px,7vw,88px)}.approach,.work,.contact{border-top:3px solid var(--ink)}.approach{display:grid;grid-template-columns:minmax(250px,.75fr) minmax(0,1.25fr);gap:clamp(30px,7vw,88px)}h2{margin-bottom:var(--s3);font-size:clamp(27px,3.5vw,42px);font-weight:700;line-height:1.35;letter-spacing:-.025em}.approach-copy{max-width:700px;font-size:17px}.approach-copy p:last-child{margin:0}
-.work-heading{display:flex;align-items:end;justify-content:space-between;gap:32px;margin-bottom:var(--s4)}.work-heading h2{margin:0}.work-heading>p{max-width:430px;margin:0;color:var(--muted);font-size:14px}
-.project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,64px)}.project{min-width:0;padding:var(--s3) 0 var(--s4);border-top:2px solid var(--line)}.project:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(180px,.45fr) minmax(0,1.55fr);gap:12px 32px;align-items:start;margin-bottom:var(--s3);padding:clamp(24px,4vw,40px);border:0;border-left:8px solid var(--accent);color:#fff;background:var(--dark)}.project-kind{display:inline-block;color:var(--accent);font-size:13px;font-weight:700}.project:first-child .project-kind{color:#b5d6c3}.project h3{margin:0 0 var(--s2);font-size:clamp(20px,2.4vw,27px);font-weight:700;line-height:1.45}.project p{margin:0 0 var(--s3);color:var(--muted);font-size:15px}.project:first-child p{color:#e0e8e2}.project-links{display:flex;flex-wrap:wrap;gap:var(--s3)}.project-links a,.common-link{color:var(--accent);font-size:14px;font-weight:700;text-underline-offset:5px}.project:first-child .project-links a{color:#fff}.project:first-child .project-links a:hover{color:#b5d6c3}.common-note{margin:var(--s3) 0 0;color:var(--muted);font-size:14px}
-.contact{display:grid;grid-template-columns:minmax(250px,.75fr) minmax(0,1.25fr);gap:clamp(30px,7vw,88px)}.contact h2{margin:0}.contact-copy{max-width:620px}.contact-copy>p{color:var(--muted)}.contact-links{display:grid;gap:var(--s2)}.note-link{width:fit-content;color:var(--accent);font-weight:700;text-underline-offset:5px}.form-link-frame{display:block;max-width:470px;padding:16px;border:2px solid var(--accent);border-radius:3px;background:#fff}.form-link-frame a{color:var(--accent);font-weight:700;text-underline-offset:5px}.form-link-frame p{margin:6px 0 0;color:var(--muted);font-size:13px}
-footer{padding-block:20px 28px;border-top:2px solid var(--line);color:var(--muted);font-size:12px}footer .footer-row{display:flex;justify-content:space-between;gap:16px}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.approach,.contact{grid-template-columns:1fr;gap:var(--s3)}.work-heading{align-items:start;flex-direction:column;gap:var(--s2)}.project:first-child{grid-template-columns:1fr;gap:var(--s2)}}
-@media(max-width:560px){.wrap{width:min(100% - 32px,1180px)}.site-header{min-height:66px}.wordmark,.site-nav a{font-size:12px}.site-nav{gap:12px}.hero{padding-block:48px 56px}h1{font-size:clamp(36px,10vw,48px)}.project-grid{grid-template-columns:1fr}.project:first-child{grid-column:auto}footer .footer-row{flex-direction:column;gap:2px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
+<title>個人サイト | 川越</title>
+<meta name="description" content="製造業とITサービスで業務システムの開発・運用に携わってきた個人のサイトです。業務アプリの見本と個人開発についてまとめています。">
+<style id="plain-v3">:root{color-scheme:light;--plain-ink:#202124;--plain-link:#155f91}
+html{scroll-behavior:auto!important;background:#fff!important}
+body{margin:0!important;background:#fff!important;color:var(--plain-ink)!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;font-size:16px!important;line-height:1.65!important}
+body *{box-shadow:none!important;text-shadow:none!important;border-radius:0!important;background-image:none!important;transition:none!important;animation:none!important;color:var(--plain-ink)!important}
+body *:not(input):not(select):not(textarea):not(button):not(svg):not(svg *){background-color:transparent!important}
+a,a:visited{color:var(--plain-link)!important;text-decoration:underline!important}
+a:hover,a:focus-visible{color:#10496e!important;transform:none!important}
+h1{font-size:clamp(1.65rem,3vw,2.2rem)!important;line-height:1.3!important;font-weight:650!important}
+h2{font-size:1.4rem!important;line-height:1.4!important;font-weight:620!important}
+h3{font-size:1.1rem!important;line-height:1.4!important;font-weight:600!important}
+button,.btn,.button,[role=tab],input[type=button],input[type=submit]{background:#fff!important;color:var(--plain-ink)!important;border:1px solid #777!important;box-shadow:none!important;font:inherit!important}
+input,select,textarea{background:#fff!important;color:var(--plain-ink)!important;border:1px solid #777!important;box-shadow:none!important;font:inherit!important}
+header,footer,nav,main,section,article,aside,form,details,summary,.wrap,.col,.wide,.hero,.current-work,.approach,.contact,.project,.project-grid,.panel,.card,.lane,.judge,.ts,.bar,.tabs,.seg,.tile,.tiles,.tri>div,.sheet,.common-note,.callout,.note-box,.scene,.flow-card,.step,.table-wrap,.stat{background-color:transparent!important;border-color:transparent!important;box-shadow:none!important}
+section{border-top:0!important;border-bottom:0!important}
+svg{filter:grayscale(1)!important;max-width:100%!important}
+img,canvas,video{max-width:100%!important}
+pre{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+table{max-width:100%!important}
+.tag,.eyebrow,.location,.project-kind{display:none!important}
+.site-nav{display:flex!important;flex-wrap:wrap!important;gap:.8rem 1.2rem!important}
+.site-header{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:1rem!important;padding:1rem 0!important}
+body>nav{max-width:72rem!important;margin:0 auto!important;padding:.75rem 1.25rem!important}
+.wrap{max-width:72rem!important;margin:0 auto!important;padding:1rem 1.25rem!important}
+.col{max-width:68ch!important;margin-inline:auto!important}
+.wide{max-width:72rem!important;margin-inline:auto!important;padding-inline:1.25rem!important}
+button:hover,.btn:hover,.button:hover{transform:none!important}
+@media(max-width:640px){.wrap{padding:.75rem 1rem!important}.wide{padding-inline:1rem!important}.site-header{align-items:flex-start!important}.site-nav{width:100%!important}.site-nav a{white-space:nowrap}.lane,.grid,.grid2,.grid3{display:block!important}.lane+.lane{margin-top:1.5rem!important}}
+.projects{margin:1rem 0}.projects>div{display:grid;grid-template-columns:minmax(12rem,18rem) 1fr;gap:.3rem 1rem;padding:.55rem 0}.projects dt{font-weight:600}.projects dd{margin:0}@media(max-width:640px){.projects>div{display:block}.projects dd{margin-top:.2rem}}
+.home main{max-width:74ch!important;margin-inline:auto!important}</style>
 </head>
-<body id="top"><div class="wrap">
-<header class="site-header"><a class="wordmark" href="#top">個人サイト</a><nav class="site-nav" aria-label="ページ内ナビゲーション"><a href="#approach">考え方</a><a href="#work">作ったもの</a><a href="#contact">連絡先</a></nav></header>
+<body id="top" class="home">
+<div class="wrap">
+<header class="site-header"><a class="wordmark" href="#top">個人サイト</a>
+<nav class="site-nav" aria-label="ページ内ナビゲーション"><a href="#approach">考え方</a><a href="#work">作ったもの</a><a href="#kinia">個人開発</a><a href="#contact">連絡先</a></nav></header>
 <main>
-<section class="hero" aria-labelledby="hero-title"><div>
-<p class="location">川越｜製造業・ITサービス</p><h1 id="hero-title">製造業とITサービス、<br><span>約20年。</span></h1>
-<p class="intro">業務システムの開発・運用に約20年携わってきました。今は川越で、小さな会社向けの業務見本を5つ作っています。家族の見守りアプリ「Kinia」は個人で開発しています。</p>
-<p class="scope-note">見本の題材は予約、図面・見積、点検、修理部品、現場報告です。画面とデモは架空データを使っており、導入実績としては扱っていません。</p>
-
-<div class="hero-actions"><a class="button button-primary" href="#work">5つの見本を見る</a><a class="button button-quiet" href="#contact">連絡先を見る</a></div>
-</div><aside class="current-work" aria-labelledby="current-work-title"><h2 id="current-work-title">いま取り組んでいること</h2><dl>
-<div><dt>小さな会社向け</dt><dd>5つの業務見本と、それぞれの操作デモ</dd></div><div><dt>個人開発</dt><dd>家族の見守りアプリ「Kinia」</dd></div>
-</dl><p>使う人の手順と、記録を置く場所が分かる形でまとめています。</p></aside></section>
-<section class="approach section" id="approach" aria-labelledby="approach-title"><div><p class="eyebrow">考え方</p><h2 id="approach-title">入力した記録の行き先を、<br>画面ごとに示す。</h2></div><div class="approach-copy">
-<p>見本ページでは、誰がどの画面を使うか、入力した情報をどこで扱うか、使う前に確認することを説明しています。</p>
-<p>業務の見本5点とデモは、実在する会社の導入事例ではありません。確認できる根拠のない効果や顧客の声は載せず、架空データを使った動作例として紹介しています。</p>
-</div></section>
-<section class="work section" id="work" aria-labelledby="work-title"><div class="work-heading"><div><p class="eyebrow">業務の見本</p><h2 id="work-title">作ったもの</h2></div><p>説明ページで想定する使い方を読み、動くデモで操作を試せます。</p></div><div class="project-grid">
-<article class="project"><div class="project-top"><span class="project-kind">予約・名簿</span></div><div><h3>予約はWebで受けて、名簿はお店の中だけに。</h3><p>予約を受ける画面と、店内で予約一覧を読む画面を分けた見本です。</p><div class="project-links"><a href="booking.html" aria-label="予約・名簿の見本を読む">見本を読む</a><a href="demo-booking.html" aria-label="予約・名簿の動くデモを見る">動くデモを見る</a></div></div></article>
-<article class="project"><div class="project-top"><span class="project-kind">図面・見積もり</span></div><div><h3>「前と同じので」と言われたときに、すぐ出せるように。</h3><p>型式から図面の版と過去の見積を探す台帳の見本です。</p><div class="project-links"><a href="drawing-ledger.html" aria-label="図面・見積もりの見本を読む">見本を読む</a><a href="demo-drawing-ledger.html" aria-label="図面・見積もりの動くデモを見る">動くデモを見る</a></div></div></article>
-<article class="project"><div class="project-top"><span class="project-kind">点検</span></div><div><h3>今日の点検、どれがまだか、すぐ分かるように。</h3><p>持ち場の記録と、事務所で見る未記録・要確認を扱う見本です。</p><div class="project-links"><a href="inspection.html" aria-label="点検の見本を読む">見本を読む</a><a href="demo-inspection.html" aria-label="点検の動くデモを見る">動くデモを見る</a></div></div></article>
-<article class="project"><div class="project-top"><span class="project-kind">修理部品</span></div><div><h3>「あの部品、どこだっけ」を人に聞かずに済むように。</h3><p>部品名や通称から、置き場所と使用記録を探す見本です。</p><div class="project-links"><a href="parts-shelf.html" aria-label="修理部品の見本を読む">見本を読む</a><a href="demo-parts-shelf.html" aria-label="修理部品の動くデモを見る">動くデモを見る</a></div></div></article>
-<article class="project"><div class="project-top"><span class="project-kind">現場報告</span></div><div><h3>撮り忘れに、現場にいるうちに気づけるように。</h3><p>写真の欄の空きと、事務所からの撮り直し依頼を扱う見本です。</p><div class="project-links"><a href="site-report.html" aria-label="現場報告の見本を読む">見本を読む</a><a href="demo-site-report.html" aria-label="現場報告の動くデモを見る">動くデモを見る</a></div></div></article>
-</div><p class="common-note">棚表・現場報告・図面見積台帳・点検記録の共通部分は、<a class="common-link" href="common.html">共通の作り方</a>にまとめています。</p></section>
-<section class="contact section" id="contact" aria-labelledby="contact-title"><div><p class="eyebrow">連絡</p><h2 id="contact-title">連絡はこちらから。</h2></div><div class="contact-copy">
-<p>作ったもののことや、仕組みづくりについて連絡できます。</p><div class="contact-links"><a class="note-link" href="https://note.com/yamada_nori">note.com / yamada_nori</a>
-<div class="form-link-frame"><a href="https://forms.gle/SvCxXuPGNGoWQB7j7" target="_blank" rel="noopener">問い合わせフォーム</a></div></div></div></section>
-</main><footer><div class="footer-row"><span>個人サイト</span><span>川越</span></div></footer></div></body></html>
+<section aria-labelledby="intro-title"><h1 id="intro-title">自己紹介</h1>
+<p>製造業とITサービスで、業務システムの開発・運用に約20年携わってきました。今は川越で業務アプリの見本を作り、家族の見守りアプリ「Kinia」を個人で開発しています。</p>
+<p class="scope-note">業務アプリの見本5つは架空データを使った動作例で、導入実績ではありません。</p></section>
+<section id="work" aria-labelledby="work-title"><h2 id="work-title">作ったもの</h2><dl class="projects">
+<div><dt><a href="booking.html">予約の受付</a></dt><dd>お客さんの予約を暗号化し、お店のパソコンで一覧を開く見本です。</dd></div>
+<div><dt><a href="drawing-ledger.html">図面と見積の台帳</a></dt><dd>型式から図面の版や過去の見積を調べる見本です。</dd></div>
+<div><dt><a href="inspection.html">毎日の点検</a></dt><dd>持ち場ごとの点検を記録し、未記録や要確認を事務所で見る見本です。</dd></div>
+<div><dt><a href="parts-shelf.html">修理部品の棚表</a></dt><dd>品番や通称で棚の場所を探し、部品の出し入れを記録する見本です。</dd></div>
+<div><dt><a href="site-report.html">現場写真の報告</a></dt><dd>案件ごとに写真を記録し、空欄や撮り直しを確認する見本です。</dd></div>
+</dl><p>4つの見本に共通する構成は<a href="common.html">共通する作り方</a>にまとめています。各見本のページから操作デモを開けます。</p></section>
+<section id="approach" aria-labelledby="approach-title"><h2 id="approach-title">考え方</h2><p>誰がどの画面を使うか、入力した記録をどこで扱うか、使う前に確認することを見本のページに書いています。</p></section>
+<section id="kinia" aria-labelledby="kinia-title"><h2 id="kinia-title">個人開発</h2><p>家族の見守りアプリ「Kinia」を個人で開発しています。</p></section>
+<section id="contact" aria-labelledby="contact-title"><h2 id="contact-title">連絡先</h2>
+<p>note: <a href="https://note.com/yamada_nori">note.com / yamada_nori</a></p>
+<p>問い合わせフォーム: <a href="https://forms.gle/SvCxXuPGNGoWQB7j7" target="_blank" rel="noopener">フォームを開く</a></p></section>
+</main><footer><p>個人サイト　川越</p></footer></div>
+</body></html>
