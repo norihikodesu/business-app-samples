@@ -3,169 +3,635 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>予約が入ると当日の準備がそろう（動く見本）</title>
+<title>予約の受け付けと、お店だけが読める予約一覧（動く見本）</title>
+<meta name="description" content="予約内容の氏名と電話番号を暗号化し、店内のパソコンで開く流れを架空データで試せる操作デモです。">
+<meta property="og:title" content="予約の受け付けと、お店だけが読める予約一覧（動く見本）">
+<meta property="og:description" content="予約内容の氏名と電話番号を暗号化し、店内のパソコンで開く流れを架空データで試せる操作デモです。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="個人サイト">
+<meta property="og:locale" content="ja_JP">
+<meta name="theme-color" content="#f1f4f2">
+
 <style>
-/* VOICE: 出張修理の朝。次の現場の準備を1枚で
-   IDEA: 作業車のダッシュボードに置く当日カード
-   PICTURE: 今日の予約の一覧と、開くと出る当日カード
-   COLOUR and TYPE: 落ち着いた青緑の札色と濃紺の文字、角ゴシック
-   LAYOUT: 上に予約の受け口（見本の操作）、下に今日の一覧 */
-:root{--bg:#F5F6F3;--card:#FFFFFF;--ink:#1E2A33;--muted:#55616B;--line:#D5DAD6;--accent:#2B7A6E;--accent-soft:#D9EFEB;--ok:#1E5E36;--okbg:#DCEFE2;--warn:#8E3A2E;--warnbg:#F3E1DE;--wait:#8A5A12;--waitbg:#F6EBD9}
-@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#F5F6F3,#161C1E);--card:light-dark(#FFFFFF,#20292C);--ink:light-dark(#1E2A33,#E9EDEA);--muted:light-dark(#55616B,#A6B2B4);--line:light-dark(#D5DAD6,#38464A);--accent-soft:light-dark(#D9EFEB,#1D3A36);--ok:light-dark(#1E5E36,#8FD3A7);--okbg:light-dark(#DCEFE2,#203A2A);--warn:light-dark(#8E3A2E,#F2A89C);--warnbg:light-dark(#F3E1DE,#4A2622);--wait:light-dark(#8A5A12,#F0C77E);--waitbg:light-dark(#F6EBD9,#45361C)}}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: 小さな店の予約。Web側には公開設定・空き・暗号文、中身は店の中だけ
+   IDEA: 鍵のかかった投函箱。Webは箱を預かるだけで、開ける鍵は店にある
+   PICTURE: 3つの画面（お客さんの予約／Web側の置き場／社内のパソコン）
+   COLOUR and TYPE: 落ち着いた青緑と濃紺、角ゴシック。他の見本と同じ
+   LAYOUT: 上に手順、タブで3つの立場を切り替える */
+:root{--bg:#F5F6F3;--card:#FFFFFF;--ink:#1E2A33;--muted:#55616B;--line:#D5DAD6;--accent:#2B7A6E;--accent-soft:#D9EFEB;--ok:#1E5E36;--okbg:#DCEFE2;--warn:#8E3A2E;--warnbg:#F3E1DE;--wait:#8A5A12;--waitbg:#F6EBD9;--web:#3B5B8C;--webbg:#E1E8F3;--shop:#6B4A1E;--shopbg:#F3E9D9}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#F5F6F3,#161C1E);--card:light-dark(#FFFFFF,#20292C);--ink:light-dark(#1E2A33,#E9EDEA);--muted:light-dark(#55616B,#A6B2B4);--line:light-dark(#D5DAD6,#38464A);--accent-soft:light-dark(#D9EFEB,#1D3A36);--ok:light-dark(#1E5E36,#8FD3A7);--okbg:light-dark(#DCEFE2,#203A2A);--warn:light-dark(#8E3A2E,#F2A89C);--warnbg:light-dark(#F3E1DE,#4A2622);--wait:light-dark(#8A5A12,#F0C77E);--waitbg:light-dark(#F6EBD9,#45361C);--web:light-dark(#3B5B8C,#A9C2E8);--webbg:light-dark(#E1E8F3,#22304A);--shop:light-dark(#6B4A1E,#E8C99A);--shopbg:light-dark(#F3E9D9,#3D3020)}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif;overflow-x:clip}
 .wrap{max-width:980px;margin:0 auto;padding:20px max(4vw,14px) 40px}
 header h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.3}
 header p{margin:6px 0 0;color:var(--muted);font-size:14px}
-.panel{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:20px;margin:18px 0 6px;line-height:1.35}
+h3{font-size:16px;margin:14px 0 6px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.panel.web{border-color:var(--web)}.panel.shop{border-color:var(--shop)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer;background:var(--ink);color:var(--bg)}
 .btn.sub{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
 .btn.acc{background:var(--accent);color:#fff}
+.btn.small{min-height:36px;padding:4px 10px;font-size:14px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 textarea{min-height:70px}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;flex:0 0 auto}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-@media(max-width:640px){.grid2{grid-template-columns:1fr}}
-.list{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
-.row:hover{border-color:var(--accent)}
-.time{font-size:22px;font-weight:700;white-space:nowrap}
-.name{font-weight:700;overflow-wrap:anywhere}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
 .note{font-size:13px;color:var(--muted)}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
 .t-ok{background:var(--okbg);color:var(--ok)}.t-ng{background:var(--warnbg);color:var(--warn)}.t-wait{background:var(--waitbg);color:var(--wait)}.t-new{background:var(--accent-soft);color:var(--ink)}
-.row.cancel{opacity:.6}.row.cancel .name{text-decoration:line-through}
-.empty{color:var(--muted);padding:20px;text-align:center}
-.sheet{position:fixed;inset:0;background:rgba(10,14,18,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
-.sheet.on{display:flex}
-.card{background:var(--card);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 24px;border-top:6px solid var(--accent)}
-@media(min-width:760px){.sheet{align-items:center}.card{border-radius:18px}}
-.card h2{margin:0 0 4px;font-size:22px;line-height:1.35}
-.box{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
-.box h3{margin:0 0 6px;font-size:15px}
-table{border-collapse:collapse;width:100%;font-size:15px}
+.t-web{background:var(--webbg);color:var(--web)}.t-shop{background:var(--shopbg);color:var(--shop)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+.tab{flex:1 1 0;min-width:0;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 10px;font:inherit;font-weight:700;cursor:pointer;min-height:48px;line-height:1.3}
+.tab small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+@media(max-width:480px){.tab{font-size:14px;padding:6px 4px}.tab small{font-size:11px}}
+.tab[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.tab[aria-selected=true] small{color:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.chip{flex:0 0 auto;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 10px;font:inherit;cursor:pointer;min-width:64px;text-align:center;line-height:1.3}
+.chip b{display:block;font-size:17px}
+.chip[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.slot{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 4px;font:inherit;font-weight:700;cursor:pointer;min-height:48px;line-height:1.25}
+.slot small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.slot[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}
+.slot[aria-pressed=true] small{color:#fff}
+.slot:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.menus{display:grid;gap:8px}
+.menu{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font-size:16px;cursor:pointer;flex-direction:row}
+.menu:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+table{border-collapse:collapse;width:100%;font-size:14px}
 td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:700;font-size:13px}
-td.n{text-align:right;white-space:nowrap}
-.chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:16px;flex-direction:row}
-.chk input{width:24px;height:24px;min-height:0}
+.mono{font-family:Consolas,"BIZ UDGothic",monospace;font-size:13px;overflow-wrap:anywhere;word-break:break-all}
+.cipher{font-family:Consolas,"BIZ UDGothic",monospace;font-size:12px;overflow-wrap:anywhere;word-break:break-all;background:var(--bg);border-radius:8px;padding:6px 8px;color:var(--muted)}
 .msg{margin:10px 0;padding:10px 12px;border-radius:10px;font-weight:700}
-.msg.ok{background:var(--okbg);color:var(--ok)}.msg.ng{background:var(--warnbg);color:var(--warn)}
-.mail{white-space:pre-wrap;font-family:Consolas,"BIZ UDGothic",monospace;font-size:14px;background:var(--bg);border-radius:10px;padding:10px}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.ng{background:var(--warnbg);color:var(--warn)}.msg.wait{background:var(--waitbg);color:var(--wait)}
+.steps{margin:10px 0 0;padding-left:1.4em}.steps li{margin:4px 0}
+.fp{font-family:Consolas,"BIZ UDGothic",monospace;font-weight:700;letter-spacing:.04em}
+.bk{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.bk.cancel{opacity:.6}.bk.cancel .who{text-decoration:line-through}
+.bk .when{font-weight:700;line-height:1.3}
+.who{font-weight:700;overflow-wrap:anywhere}
+.bk-acts{display:flex;flex-direction:column;gap:6px}
+@media(max-width:560px){.bk{grid-template-columns:1fr}.bk-acts{flex-direction:row;flex-wrap:wrap}}
+.menu-row{display:grid;grid-template-columns:minmax(0,2fr) 6em minmax(0,2fr) auto;gap:8px;align-items:end;margin:6px 0}
+@media(max-width:640px){.menu-row{grid-template-columns:minmax(0,1fr) 6em;}.menu-row .wide{grid-column:1/-1}}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days label{flex-direction:row;align-items:center;gap:4px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--ink);font-size:15px}
+.hol{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.hol span{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 10px;font-size:14px}
+.hol button{border:0;background:none;color:var(--warn);font:inherit;font-weight:700;cursor:pointer;min-height:32px;min-width:32px}
+details{margin:8px 0}summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
 footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
 footer p:last-child{font-weight:700}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;display:none;z-index:10;max-width:90vw}
+.hidden{display:none!important}
+
+/* Shared visual layer: neutral palette, sans type scale, 8px spacing units. */
+:root{color-scheme:light dark;--bg:#f1f4f2;--card:#fff;--ink:#14231c;--muted:#46554d;--line:#c7d2ca;--accent:#176a49;--accent-ink:#144a33;--accent-soft:#deedd8;--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-5:48px;--space-6:64px;--site-font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}
+@supports(color:light-dark(#000,#fff)){:root{--bg:light-dark(#f1f4f2,#141c17);--card:light-dark(#fff,#202b24);--ink:light-dark(#14231c,#e9efe9);--muted:light-dark(#46554d,#b6c2b8);--line:light-dark(#c7d2ca,#3c4b41);--accent:#176a49;--accent-ink:light-dark(#144a33,#c4e8d2);--accent-soft:light-dark(#deedd8,#263a2e)}}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{color:var(--ink)!important;background:var(--bg)!important;font-family:var(--site-font)!important;font-size:16px!important;line-height:1.7!important;letter-spacing:0!important}
+h1,h2,h3,h4,.scene .say,.sticky,.board{color:var(--ink);font-family:var(--site-font)!important;letter-spacing:0!important}
+h1{font-size:clamp(2rem,4.4vw,3.35rem)!important;font-weight:750!important;line-height:1.22!important}
+h2{font-size:clamp(1.5rem,3vw,2.1rem)!important;font-weight:700!important;line-height:1.35!important}
+h3{font-size:clamp(1.125rem,2.1vw,1.4rem)!important;font-weight:700!important;line-height:1.45!important}
+.sub,.small,.note,.inhouse,.fig-note{color:var(--muted)!important;line-height:1.6!important}
+a{ text-underline-offset:4px }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #176a49!important;outline-offset:3px!important}
+button,input,select,textarea,.btn,.tab,.chip,.tag{font-family:var(--site-font)!important;border-radius:3px!important}
+input,select,textarea{color:var(--ink)!important;background:var(--bg)!important;border-color:var(--line)!important}
+.panel,.card,.row,.fig,.day,.flow .box,.files,.board,.sticky,.tile{border-radius:4px!important;box-shadow:none!important}
+h2 span{background:transparent!important}.fig{background:#e8eeea!important}.day .now{background:#e8eeea!important}
+.sticky,.board{transform:none!important;background:#e1ecd9!important}.sticky:before{display:none!important}.end{border-top-width:2px!important}
+.wrap,.col,.wide{padding-left:clamp(var(--space-2),4vw,var(--space-5))!important;padding-right:clamp(var(--space-2),4vw,var(--space-5))!important}
+.acts,.bar{gap:var(--space-1)!important}.grid2,.grid3,.tiles,.list{gap:var(--space-2)!important}
+@media(max-width:600px){body{font-size:16px!important}h1{font-size:clamp(1.9rem,8vw,2.7rem)!important}h2{font-size:clamp(1.4rem,6vw,1.8rem)!important}.wrap,.col,.wide{padding-left:16px!important;padding-right:16px!important}}
+
+:root{color-scheme:light}
+@supports(color:light-dark(#000,#fff)){:root{color-scheme:light dark}}
+.techband h2 span{background:transparent!important}
 </style>
 </head>
 <body>
+<nav aria-label="&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;"><a href="index.html">&#20491;&#20154;&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;</a></nav>
+
 <div class="wrap">
 <header>
-<h1>予約が入ると、当日の準備が1枚にそろう</h1>
-<p class="panel" style="margin:8px 0"><b>これまで：</b>前回の作業は伝票、お客さんとのやり取りはLINE、部品は倉庫の棚と、3か所をさかのぼって準備していた。<br><b>この形：</b>予約を開くと、前回の作業・その機種で使った部品が画面1枚に出る（過去の伝票は入れ直さないので、前回が出るのはそのお客さんの2回目の訪問から）。棚表とつなぐ形なら、棚の在庫も並ぶ。誰が行っても同じ準備ができる。</p>
-<p>架空の出張修理店（エアコン・給湯器）の見本です。予約の受け口は既存の予約サービスに任せ、ここではカレンダーに入った予約から「当日の画面」ができる部分を動かします。入れた内容は、この画面を開いている人のブラウザの中にだけ残ります。</p>
-<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">確かめ方（3分）と、この見本で見せていないこと</summary>
-<ol style="margin:8px 0;padding-left:1.3em">
-<li>「Webの予約が入った（見本）」を押す。今日の一覧に予約が増えます。</li>
-<li>その予約を開く。前回の作業、その機種で過去に使った部品（回数の多い順）、棚の在庫、持ち出しの確認欄が1枚に並びます。</li>
-<li>「終わった」を押して結果と使った部品を入れる。続けてカードの「このお客さんの次の予約が入ったことにする」を押すと、次の予約のカードで今の記録が「前回の作業」に出ます。</li>
-<li>「電話の予約を入れる」でも同じ当日の画面ができます（見本の番号 000-0000-0202 など）。「取り消しが届いた（見本）」で取り消す予約を選ぶと、一覧に取り消しの印が付きます。</li>
-</ol>
-<p class="note" style="margin:0"><b>この見本で見せていないこと：</b>実際の予約サービスとGoogleカレンダーへのつなぎ、Apps Scriptによる取り込み、会社のパソコンでの受け取り、メールの送信。予約の時刻の変更と、その都度の知らせ。電話番号が合わないときに名前の近い候補から前回の記録を選ぶ欄。持ち出しの確認から棚表の「持ち出す」を付ける流れと、使った部品を棚表の「戻した」の候補に出す流れ。ここでは見本のボタンで、予約が届いたことにしています。</p>
-<p class="note" style="margin:6px 0 0"><b>前提：</b>過去の伝票は入れ直しません。前回の作業が出るのは、そのお客さんの2回目の訪問からです。この見本では動きを見せるため、過去の記録を最初から入れています。部品の置き場と在庫は、棚表の見本と同じ架空のデータ（初期状態）です。<b>在庫の列は、予約を棚表とつなぐ形（会社のパソコンに当日の画面を置く形）でだけ出ます。</b>在庫の正本は棚表で、在庫を引くのは棚表で部品を戻すときの1回だけです（同じ1個を2回引かない）。ここで付けた「使った部品」を棚表の「戻した」の使った数の候補として出すことは考えている形で、この見本では見せていません。軽い形では、カレンダーを共有した人は全部のお客さんの予約を見られます。見られる人を絞りたい店は、棚表とつなぐ形にします。在庫を使わない店の軽い形では、前回の作業と使った部品の回数だけが出ます。</p>
-</details>
+<h1>名前や電話番号をWeb側に読める形で残さない設計</h1>
+<p>お客さんの名前や電話番号は、お客さんのスマホの中で「お店の鍵でしか開かない形」に変えてから送ります。Webが預かるのは空き具合と、読めない文字列だけ。開ける鍵はお店の社内のパソコンにだけあります。</p>
 </header>
 
-<div class="panel" style="margin-top:14px">
-<p class="note" style="margin:0 0 6px"><b>予約の受け口</b>（本番では予約サービスとカレンダーから自動で届く。見本ではボタンで）</p>
-<div class="acts" style="margin:0"><button type="button" class="btn acc" id="b-web">Webの予約が入った（見本）</button><button type="button" class="btn sub" id="b-phone">電話の予約を入れる</button><button type="button" class="btn sub" id="b-cancel">取り消しが届いた（見本）</button><button type="button" class="btn sub" id="b-mail">朝の知らせを見る</button></div>
+<details class="panel" open>
+<summary>この見本の動かし方（4つの手順）</summary>
+<ol class="steps">
+<li><b>社内のパソコン</b>で「鍵を作る」を押す。お店の鍵が2つでき、開けるための鍵は社内に残り、閉じるための鍵（公開鍵）だけがWeb側に置かれます。</li>
+<li><b>お客さんの予約</b>で、メニュー・日・時刻を選んで名前と電話番号を入れ、「予約する」を押す。入れた内容はこの画面の中で暗号にしてから送ります。</li>
+<li><b>Web側の置き場</b>を開く。埋まった枠と、読めない文字列しかないことが見られます。「まとめてコピー」か「ファイルに書き出す」で、暗号のまま持ち出せます。</li>
+<li><b>社内のパソコン</b>で「Web側から引き上げる」（または貼り付けて取り込む）を押す。社内の鍵で開いて、予約一覧に名前と電話番号が出ます。取り消すと、Web側の枠が空きます。</li>
+</ol>
+<p class="note">営業日・時間・枠の長さ・定員・メニュー・休みの日・店名・案内文は、社内のパソコンの「お店の設定」1か所で直せます。保存すると、お客さんの予約画面にすぐ出ます。</p>
+<p class="note">この見本は、Web側と社内側の役割を1つのブラウザの保存領域でまねています。データはこの端末内にとどまり、外部には送信しません。予約一覧と秘密鍵もこの端末のlocalStorageに平文で残り、Web側と社内側の安全な分離や、会社PCへの引き取り、別端末との共有は実装していません。実データを入れず、架空の内容で操作してください。</p>
+</details>
+
+<div class="tabs" role="tablist" aria-label="立場の切り替え">
+<button type="button" class="tab" role="tab" id="tab-cust" aria-controls="v-cust">お客さんの予約<small>スマホのブラウザ</small></button>
+<button type="button" class="tab" role="tab" id="tab-web" aria-controls="v-web">Web側の置き場<small>空きと暗号文だけ</small></button>
+<button type="button" class="tab" role="tab" id="tab-shop" aria-controls="v-shop">社内のパソコン<small>鍵・予約一覧・設定</small></button>
 </div>
-<h2 style="font-size:17px;margin:12px 2px 2px">今日の予約</h2>
-<p class="note" id="sync" style="margin:4px 2px 6px"></p>
-<div class="list" id="list"></div>
+
+<!-- お客さんの予約 -->
+<section id="v-cust" role="tabpanel" aria-labelledby="tab-cust">
+<div class="panel">
+<h2 id="c-shop" style="margin-top:0"></h2>
+<p id="c-lead" style="margin:4px 0 0;white-space:pre-wrap"></p>
+<p id="c-info" class="note" style="margin:6px 0 0"></p>
+</div>
+<div id="c-notready" class="msg wait hidden">お店の準備がまだです（社内のパソコンで「鍵を作る」を押すと、予約を受け付けられるようになります）。</div>
+<div id="c-form">
+<h3>1. メニューを選ぶ</h3>
+<div class="menus" id="c-menus" role="radiogroup" aria-label="メニュー"></div>
+<h3>2. 日を選ぶ</h3>
+<div class="chips" id="c-days"></div>
+<h3>3. 時刻を選ぶ</h3>
+<div class="slots" id="c-slots"></div>
+<p class="note" id="c-slotnote"></p>
+<h3>4. お名前と電話番号</h3>
+<div class="panel">
+<div class="grid2">
+<label>お名前<input id="c-name" maxlength="40" autocomplete="name"></label>
+<label>電話番号<input id="c-tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="例：000-0000-0000"></label>
+</div>
+<label id="c-mail-l" style="margin-top:10px">メール（任意）<input id="c-mail" maxlength="80" inputmode="email" autocomplete="email"></label>
+<label style="margin-top:10px">ご要望（任意）<textarea id="c-req" maxlength="300" placeholder="例：前輪から音がする"></textarea></label>
+<p class="note" id="c-guard" style="margin:10px 0 0"></p>
+<p class="note" style="margin:4px 0 0">お店の鍵の印：<span class="fp" id="c-fp"></span>（お店の店頭や紙の案内に同じ印があれば、正しいお店の鍵です）</p>
+<div class="acts"><button type="button" class="btn acc" id="c-go">予約する</button></div>
+<div id="c-msg" role="status"></div>
+</div>
+</div>
+</section>
+
+<!-- Web側の置き場 -->
+<section id="v-web" role="tabpanel" aria-labelledby="tab-web" class="hidden">
+<div class="panel web">
+<p style="margin:0"><span class="tag t-web">Web側</span> 本番のWeb側に置く想定は、お店の公開設定・公開鍵・埋まった枠・暗号文です。秘密鍵と復号後の予約一覧は社内側に置く設計です。この見本では同じブラウザ内に両方があり、この分離は実現していません。</p>
+</div>
+<h3>お店の公開鍵</h3>
+<div class="panel web" id="w-key"></div>
+<h3>埋まった枠（空きの計算に使う）</h3>
+<div class="panel web" id="w-holds"></div>
+<h3>届いた暗号文（社内のパソコンが引き上げるまで預かる）</h3>
+<div class="panel web">
+<div id="w-boxes"></div>
+<div class="acts">
+<button type="button" class="btn sub" id="w-copy">まとめてコピー</button>
+<button type="button" class="btn sub" id="w-file">ファイルに書き出す</button>
+</div>
+<div id="w-out"></div>
+</div>
+<h3>お店の設定（公開してよいもの）</h3>
+<div class="panel web"><pre class="cipher" id="w-cfg" style="white-space:pre-wrap;margin:0"></pre><p class="note" id="w-cfgsig" style="margin:6px 0 0"></p></div>
+</section>
+
+<!-- 社内のパソコン -->
+<section id="v-shop" role="tabpanel" aria-labelledby="tab-shop" class="hidden">
+<div class="panel shop">
+<p style="margin:0"><span class="tag t-shop">社内</span> お店の鍵（開けるための鍵）と、開いたあとの予約一覧は、ここにだけあります。Web側には置きません。</p>
+</div>
+
+<h2>お店の鍵</h2>
+<div class="panel shop" id="s-keys"></div>
+
+<h2>予約一覧</h2>
+<div class="panel shop">
+<div class="acts">
+<button type="button" class="btn acc" id="s-pull">Web側から引き上げる</button>
+<button type="button" class="btn sub" id="s-paste-open">貼り付けて取り込む</button>
+<label class="btn sub" for="s-file" style="flex-direction:row;align-items:center;color:var(--ink)">ファイルから取り込む</label>
+<input type="file" id="s-file" accept=".json,application/json,text/plain" class="hidden">
+</div>
+<div id="s-paste" class="hidden">
+<label>Web側の「まとめてコピー」で写した文字列<textarea id="s-paste-t" style="min-height:120px" class="mono"></textarea></label>
+<div class="acts"><button type="button" class="btn" id="s-paste-go">取り込む</button><button type="button" class="btn sub" id="s-paste-no">やめる</button></div>
+</div>
+<div id="s-pullmsg" role="status"></div>
+<div class="acts" style="margin-top:0"><label class="chk" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="s-showall">取り消しと終わったものも出す</label></div>
+<div id="s-list" style="display:grid;gap:8px"></div>
+</div>
+
+<h2>お店の設定</h2>
+<div class="panel shop">
+<p class="note" style="margin-top:0">ここを直して「保存してWebに出す」を押すと、お客さんの予約画面にすぐ出ます。プログラムは触りません。保存するときは、お店の鍵で印（署名）を付けて送り、Web側は印が合うときだけ受け取ります。</p>
+<div class="grid2">
+<label>店名<input id="f-shop" maxlength="40"></label>
+<label>何日先まで受け付けるか<input id="f-ahead" type="number" min="1" max="90"></label>
+</div>
+<label style="margin-top:10px">案内文（予約画面の上に出ます）<textarea id="f-lead" maxlength="400"></textarea></label>
+<label style="margin-top:10px">予約のあとに出す一言<input id="f-thanks" maxlength="120"></label>
+<h3>営業日と時間</h3>
+<div class="days" id="f-days"></div>
+<div class="grid3" style="margin-top:10px">
+<label>開店<input id="f-open" type="time" step="300"></label>
+<label>閉店<input id="f-close" type="time" step="300"></label>
+<label>1枠の長さ（分）<select id="f-slot"><option>10</option><option>15</option><option>20</option><option>30</option><option>60</option></select></label>
+<label>休憩の始まり（なしは空欄）<input id="f-bs" type="time" step="300"></label>
+<label>休憩の終わり<input id="f-be" type="time" step="300"></label>
+<label>同じ時刻に受けられる数（定員）<input id="f-cap" type="number" min="1" max="20"></label>
+<label>当日は何分前まで受け付けるか<input id="f-cut" type="number" min="0" max="1440" step="5"></label>
+<label>メールの欄を出すか<select id="f-mail"><option value="1">出す（任意）</option><option value="0">出さない</option></select></label>
+</div>
+<h3>休みの日（臨時休業・年末年始など）</h3>
+<div class="hol" id="f-hol"></div>
+<div class="grid2"><label>日付<input id="f-hol-d" type="date"></label><div class="acts" style="align-items:end;margin:0"><button type="button" class="btn sub" id="f-hol-add">休みに加える</button></div></div>
+<h3>メニュー</h3>
+<div id="f-menus"></div>
+<div class="acts"><button type="button" class="btn sub" id="f-menu-add">メニューを加える</button></div>
+<div id="f-msg" role="status"></div>
+<div class="acts"><button type="button" class="btn acc" id="f-save">保存してWebに出す</button><button type="button" class="btn sub" id="f-load">Webに出ている設定に戻す</button></div>
+<details>
+<summary>設定をまとめて見る・写す（1つの文字列）</summary>
+<p class="note">設定はこの1つにまとまっています。別の店に写すときや控えを取るときは、ここをコピーします。書き換えて「この内容を読み込む」を押すと、上の欄に入ります（保存はまだされません）。</p>
+<textarea id="f-json" class="mono" style="min-height:220px"></textarea>
+<div class="acts"><button type="button" class="btn sub" id="f-json-load">この内容を読み込む</button><button type="button" class="btn sub" id="f-json-copy">コピーする</button></div>
+</details>
+</div>
+</section>
 
 <footer>
 <div class="acts"><button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button></div>
-<p class="note">お客さんと前回の記録は電話番号で結び付けます（名前は表記の揺れがあるため決め手にしません）。電話番号はすべて架空です。部品の棚と在庫の考え方は<a href="demo-parts-shelf.html">修理部品の棚表の触れる見本</a>、棚表とつなぐ形で使う共通の作り方（端末の鍵、控え、取り消し）は<a href="common.html">共通の作り方</a>にあります。</p>
+<p class="note">暗号の中身：予約ごとに使い捨ての鍵（AES-GCM 256ビット）で中身を閉じ、その使い捨ての鍵をお店の公開鍵（RSA-OAEP 3072ビット、SHA-256）で閉じます。枠の日時と受付番号を、閉じた中身と結び付けてあるので、暗号文を別の枠に付け替えると開けません。設定の保存・枠の取り消し・引き上げ済みの暗号文の削除には、お店の鍵の署名（ECDSA P-256）が要ります。どれもブラウザに入っている暗号の部品（Web Crypto）だけで動き、外からプログラムを読み込みません。</p>
+<p class="note">店名・メニュー・名前・電話番号はすべて架空です。Webに置くもの・社内にだけ置くもの、入れる前と後の違いは<a href="booking.html">予約の見本の紹介</a>、共通の作り方（端末の鍵、控え、取り消し）は<a href="common.html">共通の作り方</a>にあります。</p>
 <p>このページは見本の紹介です。画面は架空のデータで作った再現です。</p>
 </footer>
 </div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="d-title"><div class="card" id="dcard"></div></div>
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-{
-const KEY='yoyaku-demo-v1';
-const PARTS={'RNG-020':['継手リング 20','緑の棚 1段',14],'RNG-022':['継手リング 22','青い棚 2段',9],'CLP-009':['台座の固定クリップ','緑の棚 2段',22],'PAD-004':['丸脚の当てパッド','緑の棚 2段',12],'GDE-028':['送り板の位置決めガイド','緑の棚 1段',2],'SLV-016':['短軸の保護スリーブ','緑の棚 2段',8],'BKT-014':['帯留めブラケット','青い棚 3段',3]};
-const PAST=[['000-0000-0101','南町の山本さま（架空）','AC-210（エアコン）','2026-06-12','室外機の異音。台座の固定クリップを交換',['CLP-009','PAD-004']],['000-0000-0101','南町の山本さま（架空）','AC-210（エアコン）','2025-08-03','冷えが弱い。継手リングを交換',['RNG-020']],['000-0000-0202','北台の佐々木さま（架空）','WH-35（給湯器）','2026-02-20','お湯がぬるい。保護スリーブを交換',['SLV-016']],['000-0000-0303','東坂の井上さま（架空）','AC-210（エアコン）','2026-07-30','水漏れ。継手リング 20と固定クリップを交換',['RNG-020','CLP-009']]].map(([tel,name,model,date,work,parts],i)=>({id:i+1,tel,name,model,date,work,parts}));
-const WEB=[['000-0000-0101','南町の山本さま（架空）','AC-210（エアコン）','室外機からまた音がする','10:00'],['000-0000-0404','西浜の小林さま（架空）','WH-35（給湯器）','点火しないことがある','13:30'],['000-0000-0303','東坂の井上さま（架空）','AC-210（エアコン）','リモコンの表示が消える','15:30']];
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tel=s=>String(s).normalize('NFKC').replace(/[^0-9]/g,'');
-const now=()=>new Date().toISOString();
-const hm=t=>new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
-function seed(){return {books:[{id:1,via:'Web',tel:'000-0000-0202',name:'北台の佐々木さま（架空）',model:'WH-35（給湯器）',issue:'お湯の温度が安定しない',time:'09:00',status:'new',got:now()}],history:PAST.slice(),seq:2,webIdx:0,lastSync:now(),stock:Object.fromEntries(Object.entries(PARTS).map(([k,v])=>[k,v[2]]))}}
-const read=()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}};
-let S=read()||seed(),view=null;
-const write=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-function mutate(fn){const f=read();if(f)S=f;const r=fn();write();render();return r}
+'use strict';
 const $=id=>document.getElementById(id);
-const stockOf=no=>S.stock&&S.stock[no]!=null?S.stock[no]:PARTS[no][2];
-const before=(h,ex)=>{if(ex==null||h.bookId==null)return true;const cur=S.books.find(x=>x.id===ex),hb=S.books.find(x=>x.id===h.bookId);if(!cur)return true;const ht=h.time||(hb&&hb.time);return ht?(ht<cur.time||(ht===cur.time&&h.bookId<ex)):h.bookId<ex};
-const hist=(t,ex)=>S.history.filter(h=>tel(h.tel)===tel(t)&&before(h,ex)).sort((a,b)=>a.date<b.date?1:-1);
-function partsFor(model,ex){const c={};for(const h of S.history)if(h.model===model&&before(h,ex))for(const p of h.parts)c[p]=(c[p]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1])}
-function render(){
-  $('sync').textContent=`最後に予約を取り込めた時刻 ${Date.now()-new Date(S.lastSync)>864e5?new Date(S.lastSync).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):hm(S.lastSync)}（本番では、これが1日より古いと朝の知らせの件名で止まっていることを知らせます）`;
-  const bs=[...S.books].sort((a,b)=>a.time<b.time?-1:1);
-  $('list').innerHTML=bs.length?bs.map(b=>{const t=b.status==='cancel'?['t-ng','取り消し']:b.status==='done'?['t-ok','終わった']:hist(b.tel,b.id).length?['t-new','前回の記録あり']:['t-wait','初めてのお客さん'];
-    return `<button type="button" class="row${b.status==='cancel'?' cancel':''}" data-id="${b.id}"><span class="time">${esc(b.time)}</span><div><div class="name">${esc(b.name)}</div><div class="note">${esc(b.model)}・${esc(b.issue)}・${esc(b.via)}</div></div><span class="tag ${t[0]}">${t[1]}</span></button>`}).join(''):'<p class="empty">今日の予約はまだありません。</p>';
-}
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
-function sheet(html,v){view=v||null;const c=$('dcard');c.innerHTML=html;$('sheet').classList.add('on');c.scrollTop=0;const h=c.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
-function close(){view=null;$('sheet').classList.remove('on')}
-function openBook(id,msg){
-  const b=S.books.find(x=>x.id===id);if(!b)return close();
-  const hs=hist(b.tel,b.id),last=hs[0],ps=partsFor(b.model,b.id);
-  sheet(`<div class="note">${esc(b.time)}・${esc(b.via)}の予約・取り込み ${hm(b.got)}</div><h2 id="d-title">${esc(b.name)}</h2>
-  ${msg?`<div class="msg ${msg[0]}" role="status">${esc(msg[1])}</div>`:''}
-  ${b.status==='cancel'?'<div class="msg ng">この予約は取り消されました。記録としては残します。</div>':''}
-  <p style="margin:4px 0"><b>${esc(b.model)}</b>　${esc(b.issue)}<br><span class="note">電話 ${esc(b.tel)}（架空）</span></p>
-  <div class="box"><h3>前回の作業</h3>${last?`<p style="margin:0">${esc(last.date)}　${esc(last.work)}</p>${hs.length>1?`<p class="note" style="margin:4px 0 0">その前：${hs.slice(1).map(h=>`${esc(h.date)} ${esc(h.work)}`).join('／')}</p>`:''}`:'<p class="note" style="margin:0">初めてのお客さんです。今日の記録が、次回の「前回の作業」になります。</p>'}</div>
-  <div class="box"><h3>${esc(b.model)}で過去に使った部品と、棚の在庫</h3>${ps.length?`<table><thead><tr><th>部品</th><th>置き場</th><th class="n">使った回数</th><th class="n">棚にある数</th></tr></thead><tbody>${ps.map(([no,c])=>{const p=PARTS[no];return `<tr><td>${esc(p[0])}<br><span class="note">${esc(no)}</span></td><td>${esc(p[1])}</td><td class="n">${c}回</td><td class="n">${stockOf(no)}個${stockOf(no)<=3?' <span class="tag t-wait">残り少ない</span>':''}</td></tr>`}).join('')}</tbody></table><p class="note" style="margin:6px 0 0">棚にある数は棚表の見本の初期状態で、棚表とつなぐ形でだけ出ます。症状から推測はしません。この機種で過去に使った部品を、回数の多い順に並べています。</p>`:'<p class="note" style="margin:0">この機種の記録はまだありません。</p>'}</div>
-  <div class="box"><h3>持ち出しの確認</h3>${['基本の工具一式','養生シート'].concat(ps.map(([no])=>PARTS[no][0])).map((n,i)=>`<label class="chk"><input type="checkbox" data-chk="${i}"> ${esc(n)}</label>`).join('')}</div>
-  ${b.status==='new'?`<div class="acts"><button type="button" class="btn" id="k-done">終わった</button><button type="button" class="btn sub" id="k-close">閉じる</button></div>`:`${b.result?`<div class="box"><h3>今日の結果</h3><p style="margin:0">${esc(b.result)}</p><p class="note" style="margin:4px 0 0">次の一手：${esc(b.next||'—')}</p></div>`:''}<div class="acts">${b.status==='done'&&!b.nextMade?'<button type="button" class="btn" id="k-next">このお客さんの次の予約が入ったことにする（見本）</button>':''}<button type="button" class="btn sub" id="k-close">閉じる</button></div>`}`,{type:'book',id});
-  $('k-close').onclick=close;
-  if($('k-next'))$('k-next').onclick=()=>{let nid=null;mutate(()=>{const x=S.books.find(y=>y.id===b.id);if(!x||x.nextMade)return;x.nextMade=true;nid=S.seq++;S.books.push({id:nid,via:'Web',tel:b.tel,name:b.name,model:b.model,issue:'次回の予約（見本。本番では別の日の予約として届きます）',time:'16:30',status:'new',got:now(),next:true});S.lastSync=now()});if(nid==null)return openBook(b.id);openBook(nid,['ok','次の予約のカードです。さっきの記録が「前回の作業」に出ています。'])};
-  if($('k-done'))$('k-done').onclick=()=>{
-    sheet(`<h2 id="d-title">終わった：${esc(b.name)}</h2><label>結果（何をしたか）<textarea id="r-work" maxlength="160" placeholder="例：台座の固定クリップを交換"></textarea></label>
-    <p class="note" style="margin:10px 0 4px">使った部品</p>${Object.entries(PARTS).map(([no,p])=>`<label class="chk"><input type="checkbox" value="${no}" class="r-part"> ${esc(p[0])}</label>`).join('')}
-    <label style="margin-top:10px">次の一手（なくてもよい）<input id="r-next" maxlength="80" placeholder="例：冬前にもう一度見る"></label>
-    <div class="acts"><button type="button" class="btn" id="r-ok">記録する</button><button type="button" class="btn sub" id="r-no">やめる</button></div>`,{type:'form'});
-    $('r-no').onclick=()=>openBook(id);
-    $('r-ok').onclick=()=>{const w=$('r-work').value.trim();if(!w)return toast('何をしたかを書きます。');const parts=[...document.querySelectorAll('.r-part:checked')].map(x=>x.value),nx=$('r-next').value.trim();
-      let ok=false;mutate(()=>{const x=S.books.find(y=>y.id===id);if(!x||x.status!=='new')return;x.status='done';x.result=w;x.next=nx;S.history.push({id:S.seq++,bookId:x.id,time:x.time,tel:x.tel,name:x.name,model:x.model,date:new Date().toLocaleDateString('sv-SE'),work:w,parts});ok=true});
-      openBook(id,ok?['ok','記録しました。次にこのお客さんの予約が入ると「前回の作業」に出ます。使った部品の印は、この見本では記録に残すだけで、在庫は引きません。']:['ng','別の画面で先に記録か取り消しが入っていました。下の内容が今の状態です。'])};
-  };
-}
-$('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');b&&openBook(+b.dataset.id)});
-$('b-web').onclick=()=>{if(S.webIdx>=WEB.length)return toast('見本のWebの予約は3件までです。電話の予約か、終わった予約の「次の予約」で増やせます。');let added=null;mutate(()=>{if(S.webIdx>=WEB.length)return;const w=WEB[S.webIdx];S.webIdx++;const id=S.seq++;S.books.push({id,via:'Web',tel:w[0],name:w[1],model:w[2],issue:w[3],time:w[4],status:'new',got:now()});S.lastSync=now();added=id});if(added)openBook(added,['ok','Webの予約を取り込みました。当日の画面ができています。'])};
-$('b-cancel').onclick=()=>{const c=S.books.filter(x=>x.status==='new').sort((a,b)=>a.time<b.time?-1:1);if(!c.length)return toast('取り消せる予約がありません。');sheet(`<h2 id="d-title">取り消しが届いた（見本）</h2><p class="note">本番では、予約サービスでお客さんが取り消すと自動で届きます。見本では、どの予約に届いたかを選びます。</p>${c.map(b=>`<button type="button" class="row" data-cx="${b.id}"><span class="time">${esc(b.time)}</span><div><div class="name">${esc(b.name)}</div></div></button>`).join('')}<div class="acts"><button type="button" class="btn sub" id="c-no">やめる</button></div>`,{type:'form'});$('c-no').onclick=close;$('dcard').querySelectorAll('[data-cx]').forEach(el=>el.onclick=()=>{const id=+el.dataset.cx;let n=null;mutate(()=>{const b=S.books.find(x=>x.id===id);if(!b||b.status!=='new')return;b.status='cancel';S.lastSync=now();n=b.name});close();toast(n?`${n}の予約に取り消しの印を付けました（行は消しません）。`:'すでに変わっていました。')})};
-$('b-phone').onclick=()=>{sheet(`<h2 id="d-title">電話の予約を入れる</h2><p class="note">空きはカレンダーで見てから入れます（このフォームは空きを確かめません）。</p><div class="grid2"><label>時刻<input type="time" id="p-time" value="11:00"></label><label>電話番号<input id="p-tel" inputmode="tel" placeholder="000-0000-0202"></label></div><label style="margin-top:10px">お名前<input id="p-name" maxlength="40"></label><div class="grid2" style="margin-top:10px"><label>機種<select id="p-model"><option>AC-210（エアコン）</option><option>WH-35（給湯器）</option></select></label><label>症状<input id="p-issue" maxlength="60"></label></div>
-  <p class="note" id="p-hit" role="status"></p><p class="note">番号が前回と合えば、名前と機種が入り、前回の記録が自動で出ます（見本の番号：000-0000-0202 など）。番号を直すと、自動で入った名前も入れ替わります。</p><div class="acts"><button type="button" class="btn" id="p-ok">予約を入れる</button><button type="button" class="btn sub" id="p-no">やめる</button></div>`,{type:'form'});
-  $('p-no').onclick=close;let auto='';$('p-name').oninput=()=>{auto=''};$('p-tel').oninput=()=>{const h=hist($('p-tel').value);const nm=$('p-name');if(h[0]){if(!nm.value||nm.value===auto){nm.value=h[0].name;auto=h[0].name}$('p-model').value=h[0].model;$('p-hit').textContent=`前回の記録あり：${h[0].date} ${h[0].work}`}else{if(auto&&nm.value===auto){nm.value='';auto=''}$('p-hit').textContent=tel($('p-tel').value).length>=10?'この番号の記録はありません（初めてのお客さん）。':''}};
-  $('p-ok').onclick=()=>{const t=$('p-tel').value.trim(),nm=$('p-name').value.trim(),tm=$('p-time').value;if(tel(t).length<10||!nm||!tm)return toast('時刻・電話番号・お名前を入れます。');let id=null;mutate(()=>{id=S.seq++;S.books.push({id,via:'電話',tel:t,name:nm,model:$('p-model').value,issue:$('p-issue').value.trim()||'—',time:tm,status:'new',got:now()})});openBook(id,['ok','電話の予約を入れました。Webの予約と同じ当日の画面ができます。'])};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WEB_KEY='yoyaku-web-v2', SHOP_KEY='yoyaku-shop-v2';
+const WD=['日','月','火','水','木','金','土'];
+const enc=new TextEncoder(), dec=new TextDecoder();
+const b64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const toMin=t=>{if(!t)return null;const [h,m]=t.split(':').map(Number);return h*60+m};
+const hm=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+const today=()=>ymd(new Date());
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const dayLabel=s=>{const d=new Date(s+'T00:00');return `${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`};
+const rid=n=>{const a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')};
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3200)}
+const canon=o=>{if(Array.isArray(o))return '['+o.map(canon).join(',')+']';if(o&&typeof o==='object')return '{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}';return JSON.stringify(o)};
+
+const DEFAULT_CFG={
+  shop:'まちの自転車店（架空）',
+  lead:'修理と点検の予約をここで受け付けます。\n当日の飛び込みも受けますが、予約の方を先にご案内します。',
+  thanks:'当日はそのまま店頭へお越しを。',
+  ahead:14, open:'10:00', close:'18:00', slot:30, brkStart:'13:00', brkEnd:'14:00', cap:2, cutoff:60, mail:true,
+  days:[false,true,true,false,true,true,true],
+  holidays:[],
+  menus:[
+    {id:'m1',name:'点検と調整',mins:30,note:'ブレーキ・変速・空気圧をひと通り'},
+    {id:'m2',name:'パンク修理',mins:30,note:'チューブ交換になる場合はその場で確かめます'},
+    {id:'m3',name:'ブレーキの交換',mins:60,note:'前後どちらか'},
+  ]
 };
-$('b-mail').onclick=()=>{const bs=S.books.filter(b=>b.status==='new').sort((a,b)=>a.time<b.time?-1:1);const old=Date.now()-new Date(S.lastSync).getTime()>864e5;
-  sheet(`<h2 id="d-title">朝の知らせ（見本）</h2><div class="mail">件名：${old?'【取り込みが止まっています】':''}今日の予約 ${bs.length}件\n\n${bs.map(b=>`${b.time}　${b.name}　${b.model}`).join('\n')||'予約はありません'}\n\n最後に予約を取り込めた時刻：${new Date(S.lastSync).toLocaleString('ja-JP')}\n中身はいつも最新の当日の画面で見ます。</div><p class="note">予約が0件の日も送ります。このメールが来なければ、仕組みが止まっていると分かります。見本では送らず、文面だけを見せています。</p><div class="acts"><button type="button" class="btn sub" id="m-no">閉じる</button></div>`,{type:'form'});$('m-no').onclick=close};
-$('b-reset').onclick=()=>{sheet(`<h2 id="d-title">最初の状態に戻しますか</h2><p>入れた予約と記録はすべて消え、見本の状態に戻ります。</p><div class="acts"><button type="button" class="btn" id="z-ok">戻す</button><button type="button" class="btn sub" id="z-no">やめる</button></div>`,{type:'form'});$('z-ok').onclick=()=>{S=seed();write();close();render();toast('最初の状態に戻しました。')};$('z-no').onclick=close};
-const dirty=()=>[...$('dcard').querySelectorAll('input:not([type=checkbox]),textarea')].some(x=>x.value&&x.type!=='time'&&!x.readOnly);
-$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&!dirty())close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!dirty()||confirm('入力した内容を消して閉じますか')))close()});
-const sig=id=>{const b=S.books.find(x=>x.id===id);return JSON.stringify([b,b?hist(b.tel,b.id).length:0])};
-window.addEventListener('storage',e=>{if(e.key!==KEY)return;const f=read();if(!f)return;const before=view&&view.type==='book'?sig(view.id):null;S=f;render();if(before!==null&&sig(view.id)!==before){const c=$('dcard'),top=c.scrollTop,ck=[...c.querySelectorAll('[data-chk]')].filter(x=>x.checked).map(x=>x.parentNode.textContent.trim());openBook(view.id,['ok','別の画面でこの予約が変わったので、最新を表示しています。']);c.querySelectorAll('[data-chk]').forEach(x=>{if(ck.includes(x.parentNode.textContent.trim()))x.checked=true});c.scrollTop=top}});
-render();
+
+/* ===== 保存（見立て） ===== */
+function readJSON(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function writeJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('この画面では保存ができませんでした。');return false}}
+
+/* ===== ここから下は「Web側の役目」の見立て =====
+   本番では小さなWebの置き場（サーバー）がこの役目をします。
+   Web側が持つのは、設定・公開鍵・埋まった枠・暗号文だけ。開ける鍵は持ちません。 */
+const Web=(()=>{
+  const empty=()=>({cfg:null,cfgSig:null,pub:null,holds:[],boxes:[],nonces:[]});
+  function load(){const w=readJSON(WEB_KEY)||empty();const t=today();const before=w.holds.length;w.holds=w.holds.filter(h=>h.date>=t);if(w.holds.length!==before)writeJSON(WEB_KEY,w);return w}
+  function mutate(fn){const w=load();const r=fn(w);if(r===false)return false;return writeJSON(WEB_KEY,w)}
+  async function sigKey(pub){return crypto.subtle.importKey('jwk',pub.sig,{name:'ECDSA',namedCurve:'P-256'},false,['verify'])}
+  async function verifyPub(pub,data,sig){if(!pub)return false;try{return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},await sigKey(pub),unb64(sig),enc.encode(data))}catch(e){return false}}
+  async function verify(w,data,sig){return verifyPub(w.pub,data,sig)}
+  function publicView(){const w=load();return {cfg:w.cfg||DEFAULT_CFG,pub:w.pub?{enc:w.pub.enc,fp:w.pub.fp}:null,holds:w.holds.map(h=>({date:h.date,start:h.start,mins:h.mins}))}}
+  async function setKeys(pub,sigByOld,cfg,cfgSig){const w=load();
+    if(w.pub){const ok=await verify(w,canon(pub),sigByOld||'');if(!ok)return {ok:false,why:'いまWebに置いてある鍵の署名がないため、鍵の置き換えを断りました。'}}
+    if(!await verifyPub(pub,canon(cfg),cfgSig||''))return {ok:false,why:'新しい鍵で設定に付けた印が合いません。'};
+    const saved=mutate(x=>{if((x.pub?.fp||null)!==(w.pub?.fp||null))return false;if(x.pub&&x.pub.fp!==pub.fp&&x.boxes.length)return false;x.pub=pub;x.cfg=cfg;x.cfgSig=cfgSig;return true});
+    return saved?{ok:true}:{ok:false,why:'Web側に保存できませんでした。予約が残っているか、保存領域を確認してください。'}}
+  async function setConfig(cfg,sig){const w=load();if(!w.pub)return {ok:false,why:'先にお店の鍵をWebに置きます。'};
+    if(!await verify(w,canon(cfg),sig))return {ok:false,why:'署名が合わないため、設定を受け取りませんでした。'};
+    const saved=mutate(x=>{if(!x.pub||x.pub.fp!==w.pub.fp)return false;x.cfg=cfg;x.cfgSig=sig;return true});
+    return saved?{ok:true}:{ok:false,why:'設定をWeb側に保存できませんでした。もう一度お試しください。'}}
+  function reserve(h,box,expectedCfg){/* 空きを確かめ直してから、枠と暗号文を置く */
+    let why='storage';const saved=mutate(w=>{const cfg=w.cfg||DEFAULT_CFG;if(!w.pub||box.fp!==w.pub.fp||expectedCfg&&canon(cfg)!==expectedCfg){why='settings';return false}
+      if(!isFree(cfg,w.holds,h.date,h.start,h.mins)){why='full';return false}
+      w.holds.push({id:h.id,date:h.date,start:h.start,mins:h.mins});w.boxes.push(box);return true});
+    return saved?{ok:true}:{ok:false,why}}
+  function boxes(){return load().boxes}
+  async function signedOp(op,sig){const w=load();if(!await verify(w,canon(op),sig))return {ok:false,why:'署名が合いません。'};
+    if(Math.abs(Date.now()-op.at)>5*60e3)return {ok:false,why:'時刻が古すぎるか新しすぎます。'};
+    if(w.nonces.includes(op.nonce))return {ok:false,why:'同じ頼みが二度届きました。'};
+    let n=0;const saved=mutate(x=>{if(!x.pub||x.pub.fp!==w.pub.fp||x.nonces.includes(op.nonce))return false;x.nonces=[op.nonce,...x.nonces].slice(0,200);
+      if(op.type==='release'){n=x.holds.filter(h=>op.ids.includes(h.id)).length;x.holds=x.holds.filter(h=>!op.ids.includes(h.id));x.boxes=x.boxes.filter(b=>!op.ids.includes(b.id))}
+      if(op.type==='drop'){n=x.boxes.filter(b=>op.ids.includes(b.id)).length;x.boxes=x.boxes.filter(b=>!op.ids.includes(b.id))}return true});
+    return saved?{ok:true,n}:{ok:false,why:'Web側に保存できませんでした。もう一度お試しください。'}}
+  function raw(){return load()}
+  return {publicView,setKeys,setConfig,reserve,boxes,signedOp,raw};
+})();
+/* ===== Web側の見立てはここまで ===== */
+
+/* ===== 空きの計算（Web側とお客さんの画面で同じものを使う） ===== */
+function isOpenDay(cfg,date){const d=new Date(date+'T00:00');return !!cfg.days[d.getDay()]&&!cfg.holidays.includes(date)}
+function need(cfg,mins){return Math.ceil(mins/cfg.slot)*cfg.slot}
+function isFree(cfg,holds,date,start,mins){
+  if(!isOpenDay(cfg,date))return false;
+  const o=toMin(cfg.open),c=toMin(cfg.close),n=need(cfg,mins);
+  if(start<o||start+n>c)return false;
+  const bs=toMin(cfg.brkStart),be=toMin(cfg.brkEnd);
+  if(bs!=null&&be!=null&&be>bs&&start<be&&start+n>bs)return false;
+  if(date===today()&&start<nowMin()+Number(cfg.cutoff||0))return false;
+  const last=ymd(new Date(Date.now()+(cfg.ahead)*864e5));if(date>last||date<today())return false;
+  for(let s=start;s<start+n;s+=cfg.slot){const k=holds.filter(h=>h.date===date&&h.start<s+cfg.slot&&h.start+h.mins>s).length;if(k>=cfg.cap)return false}
+  return true}
+function slotStates(cfg,holds,date,mins){
+  const out=[];if(!isOpenDay(cfg,date))return out;
+  const o=toMin(cfg.open),c=toMin(cfg.close),n=need(cfg,mins),bs=toMin(cfg.brkStart),be=toMin(cfg.brkEnd);
+  for(let t=o;t+n<=c;t+=cfg.slot){
+    if(bs!=null&&be!=null&&be>bs&&t<be&&t+n>bs)continue;
+    let st='ok';
+    if(date===today()&&t<nowMin()+Number(cfg.cutoff||0))st='past';
+    else{let left=cfg.cap;for(let s=t;s<t+n;s+=cfg.slot){const k=holds.filter(h=>h.date===date&&h.start<s+cfg.slot&&h.start+h.mins>s).length;left=Math.min(left,cfg.cap-k)}if(left<=0)st='full';out.push({t,st,left});continue}
+    out.push({t,st,left:0})}
+  return out}
+
+/* ===== 暗号 ===== */
+const RSA={name:'RSA-OAEP',modulusLength:3072,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'};
+async function fingerprint(encJwk,sigJwk){const h=await crypto.subtle.digest('SHA-256',enc.encode(canon({e:encJwk.e,n:encJwk.n,x:sigJwk.x,y:sigJwk.y})));return [...new Uint8Array(h)].slice(0,8).map(x=>pad(x.toString(16))).join('').toUpperCase().match(/.{4}/g).join('-')}
+function aadOf(b){return enc.encode(`yoyaku|v1|${b.id}|${b.date}|${b.start}|${b.mins}`)}
+async function sealBooking(pubEncJwk,fp,meta,payload){
+  const pk=await crypto.subtle.importKey('jwk',pubEncJwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const box={v:1,id:meta.id,date:meta.date,start:meta.start,mins:meta.mins,fp};
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aadOf(box)},k,enc.encode(JSON.stringify(payload)));
+  const raw=await crypto.subtle.exportKey('raw',k);
+  const wk=await crypto.subtle.encrypt({name:'RSA-OAEP'},pk,raw);
+  return Object.assign(box,{k:b64(wk),iv:b64(iv),ct:b64(ct)})}
+async function openBox(privEncJwk,box){
+  const sk=await crypto.subtle.importKey('jwk',privEncJwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+  const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},sk,unb64(box.k));
+  const k=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv),additionalData:aadOf(box)},k,unb64(box.ct));
+  return JSON.parse(dec.decode(pt))}
+async function signWith(privSigJwk,data){const k=await crypto.subtle.importKey('jwk',privSigJwk,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);return b64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k,enc.encode(data)))}
+async function passKey(pass,salt){const base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+
+/* ===== 社内の置き場（見立て） ===== */
+function shop(){return readJSON(SHOP_KEY)||{keys:null,list:[],draft:null}}
+function shopMutate(fn){const s=shop();const r=fn(s);if(r===false)return false;return writeJSON(SHOP_KEY,s)}
+async function signedOp(type,ids){const s=shop();if(!s.keys)return {ok:false,why:'お店の鍵がありません。'};
+  const op={type,ids,at:Date.now(),nonce:rid(16)};const sig=await signWith(s.keys.sigPriv,canon(op));return Web.signedOp(op,sig)}
+
+/* ===== タブ ===== */
+const TABS=['cust','web','shop'];
+function show(t){TABS.forEach(x=>{$('tab-'+x).setAttribute('aria-selected',String(x===t));$('v-'+x).classList.toggle('hidden',x!==t)});try{sessionStorage.setItem('yoyaku-tab',t)}catch(e){}renderAll()}
+TABS.forEach(x=>$('tab-'+x).onclick=()=>show(x));
+
+/* ===== お客さんの画面 ===== */
+const C={menu:null,date:null,start:null,busy:false};
+function renderCust(){
+  const v=Web.publicView(),cfg=v.cfg;
+  $('c-shop').textContent=cfg.shop;$('c-lead').textContent=cfg.lead;
+  const od=cfg.days.map((b,i)=>b?WD[i]:null).filter(Boolean).join('・');
+  $('c-info').textContent=`受付：${od}曜 ${cfg.open}〜${cfg.close}${cfg.brkStart&&cfg.brkEnd?`（${cfg.brkStart}〜${cfg.brkEnd}は休憩）`:''}。${cfg.ahead}日先まで。当日は${cfg.cutoff}分前まで。`;
+  const ready=!!v.pub;$('c-notready').classList.toggle('hidden',ready);$('c-form').classList.toggle('hidden',!ready);
+  if(!ready)return;
+  $('c-fp').textContent=v.pub.fp;
+  $('c-mail-l').classList.toggle('hidden',!cfg.mail);
+  if(!cfg.menus.find(m=>m.id===C.menu))C.menu=cfg.menus[0]?.id||null;
+  $('c-menus').innerHTML=cfg.menus.map(m=>`<label class="menu"><input type="radio" name="c-menu" value="${esc(m.id)}" ${m.id===C.menu?'checked':''}><span><b>${esc(m.name)}</b>（${m.mins}分）${m.note?`<br><span class="note">${esc(m.note)}</span>`:''}</span></label>`).join('')||'<p class="note">メニューがまだありません。</p>';
+  const menu=cfg.menus.find(m=>m.id===C.menu);
+  const days=[];for(let i=0;i<=cfg.ahead;i++){const d=ymd(new Date(Date.now()+i*864e5));days.push(d)}
+  const openDays=days.filter(d=>isOpenDay(cfg,d)&&menu&&slotStates(cfg,v.holds,d,menu.mins).some(s=>s.st==='ok'));
+  if(!days.includes(C.date)||!isOpenDay(cfg,C.date))C.date=openDays[0]||null;
+  $('c-days').innerHTML=days.map(d=>{const open=isOpenDay(cfg,d);const any=open&&menu&&slotStates(cfg,v.holds,d,menu.mins).some(s=>s.st==='ok');const dd=new Date(d+'T00:00');
+    return `<button type="button" class="chip" data-day="${d}" aria-pressed="${d===C.date}" ${open?'':'disabled'}>${dd.getMonth()+1}/${dd.getDate()}<b>${WD[dd.getDay()]}</b><span class="note" style="color:inherit">${!open?'休み':any?'空きあり':'満'}</span></button>`}).join('');
+  const st=menu&&C.date?slotStates(cfg,v.holds,C.date,menu.mins):[];
+  if(!st.find(s=>s.t===C.start&&s.st==='ok'))C.start=null;
+  $('c-slots').innerHTML=st.length?st.map(s=>`<button type="button" class="slot" data-t="${s.t}" aria-pressed="${s.t===C.start}" ${s.st==='ok'?'':'disabled'} aria-label="${hm(s.t)} ${s.st==='ok'?'空き':s.st==='full'?'満':'受付終了'}">${hm(s.t)}<small>${s.st==='ok'?(cfg.cap>1?`あと${s.left}`:'空き'):s.st==='full'?'満':'受付終了'}</small></button>`).join(''):'<p class="note">この日は受け付けていません。</p>';
+  $('c-slotnote').textContent=menu?`${menu.name}は${menu.mins}分です。${need(cfg,menu.mins)!==menu.mins?`枠は${cfg.slot}分ごとなので${need(cfg,menu.mins)}分ぶん押さえます。`:''}`:'';
+  $('c-guard').textContent='この見本は、入力内容をブラウザ内で暗号化し、端末内の「Web側」保存欄に置きます。実際の外部送信や会社PCへの受け取りは行いません。設計では、Web側に置くのは公開設定・公開鍵・埋まった枠・暗号文です。';
 }
+$('c-menus').addEventListener('change',e=>{if(e.target.name==='c-menu'){C.menu=e.target.value;C.start=null;renderCust()}});
+$('c-days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b||b.disabled)return;C.date=b.dataset.day;C.start=null;renderCust()});
+$('c-slots').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;C.start=+b.dataset.t;renderCust()});
+$('c-go').onclick=async()=>{
+  if(C.busy)return;const v=Web.publicView(),cfg=v.cfg,menu=cfg.menus.find(m=>m.id===C.menu);const out=$('c-msg');
+  const name=$('c-name').value.trim(),tel=$('c-tel').value.trim(),mail=cfg.mail?$('c-mail').value.trim():'',req=$('c-req').value.trim();
+  const bad=!menu?'メニューを選びます。':!C.date?'日を選びます。':C.start==null?'時刻を選びます。':!name?'お名前を入れます。':!/^[0-9０-９+\-－ ()（）]{10,20}$/.test(tel)?'電話番号を数字で入れます（10けた以上）。':(mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))?'メールの形を確かめます。':'';
+  if(bad){out.innerHTML=`<p class="msg ng">${esc(bad)}</p>`;return}
+  C.busy=true;$('c-go').disabled=true;out.innerHTML='<p class="msg wait">この画面の中で暗号にしています……</p>';
+  try{
+    const id=rid(8),date=C.date,start=C.start,choice={...menu},mins=need(cfg,choice.mins),expectedCfg=canon(cfg);
+    const payload={id,menu:choice.name,menuMins:choice.mins,date,start:hm(start),name,tel,mail,req,sentAt:new Date().toISOString()};
+    const box=await sealBooking(v.pub.enc,v.pub.fp,{id,date,start,mins},payload);
+    const saved=Web.reserve({id,date,start,mins},box,expectedCfg);
+    if(!saved.ok){const message=saved.why==='storage'?'この画面の保存領域に書き込めませんでした。空き容量を確認して、もう一度お試しください。':saved.why==='settings'?'予約の設定が変わりました。日と時刻を選び直してください。':'ひと足先にこの枠が埋まりました。別の時刻を選びます。';out.innerHTML=`<p class="msg ng">${esc(message)}</p>`;if(saved.why!=='storage'){C.start=null;renderCust()}return}
+    const when=`${dayLabel(date)} ${hm(start)}`;
+    out.innerHTML=`<div class="msg ok">見本に予約を記録しました。受付番号 ${esc(id)}<br>${esc(when)}　${esc(choice.name)}<br>${esc(cfg.thanks||'')}</div><details><summary>Web側に置く想定（見本は端末内保存）</summary><p class="note">枠：${esc(date)} ${hm(start)}から${mins}分。暗号文（${box.ct.length+box.k.length}文字）：</p><p class="cipher">${esc(box.ct.slice(0,160))}…</p><p class="note">お店の社内のパソコンにある鍵でだけ開けます。この画面にも、もう中身は残していません。</p></details>`;
+    ['c-name','c-tel','c-mail','c-req'].forEach(x=>$(x).value='');C.start=null;renderCust();
+  }catch(e){out.innerHTML='<p class="msg ng">暗号にできませんでした（このブラウザでは暗号の部品が使えないようです）。</p>'}
+  finally{C.busy=false;$('c-go').disabled=false}
+};
+
+/* ===== Web側の画面 ===== */
+let webOut='';
+function bundle(){return JSON.stringify({kind:'yoyaku-boxes',v:1,at:new Date().toISOString(),boxes:Web.boxes()})}
+function renderWeb(){
+  const w=Web.raw();
+  $('w-key').innerHTML=w.pub?`<p style="margin:0">鍵の印 <span class="fp">${esc(w.pub.fp)}</span>（置いた日時 ${esc(new Date(w.pub.at).toLocaleString('ja-JP'))}）</p><p class="note" style="margin:4px 0 0">閉じるための鍵（RSA-OAEP 3072ビット）と、署名を確かめるための鍵（ECDSA P-256）だけです。開けるための鍵はここにありません。</p><details><summary>鍵の中身を見る</summary><p class="cipher">${esc(JSON.stringify(w.pub.enc).slice(0,300))}…</p></details>`:'<p class="note" style="margin:0">まだ鍵が置かれていません。</p>';
+  $('w-holds').innerHTML=w.holds.length?`<table><thead><tr><th>日</th><th>時刻</th><th>押さえる長さ</th><th>受付番号</th></tr></thead><tbody>${[...w.holds].sort((a,b)=>(a.date+hm(a.start))<(b.date+hm(b.start))?-1:1).map(h=>`<tr><td>${esc(dayLabel(h.date))}</td><td>${hm(h.start)}</td><td>${h.mins}分</td><td class="mono">${esc(h.id)}</td></tr>`).join('')}</tbody></table><p class="note">名前・電話番号・メニューの名前はありません。受付番号は、お店が取り消すときにどの枠かを指すための番号です。</p>`:'<p class="note" style="margin:0">埋まった枠はありません。</p>';
+  $('w-boxes').innerHTML=w.boxes.length?w.boxes.map(b=>`<div style="margin:6px 0"><span class="tag t-web">受付番号 ${esc(b.id)}</span> <span class="note">${esc(dayLabel(b.date))} ${hm(b.start)}／鍵の印 ${esc(b.fp)}</span><p class="cipher" style="margin:4px 0 0">${esc(b.ct.slice(0,140))}…（${b.ct.length}文字）</p></div>`).join(''):'<p class="note" style="margin:0">預かっている暗号文はありません（社内に引き上げて消したか、まだ届いていません）。</p>';
+  $('w-copy').disabled=$('w-file').disabled=!w.boxes.length;
+  $('w-out').innerHTML=webOut;
+  $('w-cfg').textContent=JSON.stringify(w.cfg||DEFAULT_CFG,null,2);
+  $('w-cfgsig').textContent=w.cfg?(w.cfgSig?'お店の鍵の署名つきで受け取った設定です。':'署名なし'):'お店がまだ設定を出していないので、見本の初めの設定を出しています。';
+}
+function fallbackBox(text,why){webOut=`<p class="msg wait">${esc(why)}下の枠を全部選んでコピーします。</p><textarea class="mono" readonly style="min-height:120px" id="w-ta">${esc(text)}</textarea>`;renderWeb();const t=$('w-ta');if(t){t.focus();t.select()}}
+$('w-copy').onclick=async()=>{const t=bundle();try{await navigator.clipboard.writeText(t);webOut='<p class="msg ok">暗号文をまとめてコピーしました。社内のパソコンの「貼り付けて取り込む」に貼ります。</p>';renderWeb()}catch(e){fallbackBox(t,'この画面ではコピーが使えません。')}};
+$('w-file').onclick=()=>{const t=bundle();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=`yoyaku-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);webOut='<p class="msg ok">ファイルに書き出しました（ブラウザがファイルの保存を止めている場合は、下の「まとめてコピー」を使います）。</p>';renderWeb()}catch(e){fallbackBox(t,'この画面ではファイルに書き出せません。')}};
+
+/* ===== 社内の画面 ===== */
+function renderKeys(){
+  const s=shop(),w=Web.raw();
+  if(!s.keys){$('s-keys').innerHTML=`<p style="margin-top:0">まだお店の鍵がありません。「鍵を作る」を押すと、このパソコンの中で鍵が2組でき、閉じるための鍵（公開鍵）だけをWeb側に置きます。</p><div class="acts"><button type="button" class="btn acc" id="k-make">鍵を作る</button><button type="button" class="btn sub" id="k-restore-open">控えから戻す</button></div>${restoreForm()}`;bindKeys();return}
+  const onWeb=w.pub&&w.pub.fp===s.keys.fp;
+  $('s-keys').innerHTML=`<p style="margin-top:0">鍵の印 <span class="fp">${esc(s.keys.fp)}</span> <span class="tag ${onWeb?'t-ok':'t-ng'}">${onWeb?'Web側に置いてある鍵と同じ':'Web側の鍵と違う'}</span></p>
+  <p class="note">この印を店頭の掲示や紙の案内に載せておくと、お客さんは予約画面の印と見比べて、正しいお店の鍵かを確かめられます。</p>
+  ${onWeb?'':'<div class="acts"><button type="button" class="btn acc" id="k-put">この鍵をWeb側に置く</button></div>'}
+  <details><summary>鍵の控え（このパソコンが壊れたときのため）</summary>
+  <p class="note">開けるための鍵をなくすと、届いた予約を誰も読めなくなります。合言葉で閉じた控えを作り、USBか紙で金庫に入れておきます。合言葉は控えとは別の場所に書いておきます。</p>
+  <p class="note">鍵の控えに含まれるのは秘密鍵だけで、予約一覧は含まれません。元の秘密鍵がなく、鍵の控えと合言葉をそろえられないと、暗号文から予約を戻せません。控えと合言葉は別々に保管し、復元できるか定期的に確かめます。</p>
+  <div class="grid2"><label>控えの合言葉（12文字以上）<input id="k-pass" type="password" autocomplete="new-password"></label><div class="acts" style="align-items:end;margin:0"><button type="button" class="btn sub" id="k-backup">控えを作る</button></div></div>
+  <div id="k-out"></div></details>
+  <details><summary>鍵を作り直す</summary><p class="note">鍵が漏れたおそれがあるときに使います。今の鍵で署名してWeb側の鍵を置き換えます。前の鍵で閉じた予約は、前の鍵の控えがないと開けなくなるので、先に引き上げておきます。</p><div class="acts"><button type="button" class="btn sub" id="k-remake">鍵を作り直す</button></div></details>`;
+  bindKeys()}
+function restoreForm(){return `<div id="k-restore" class="hidden"><label>鍵の控え（控えを作ったときの文字列）<textarea id="k-rt" class="mono"></textarea></label><label style="margin-top:8px">控えの合言葉<input id="k-rp" type="password" autocomplete="current-password"></label><div class="acts"><button type="button" class="btn" id="k-restore-go">戻す</button></div><div id="k-rmsg"></div></div>`}
+async function makeKeys(){
+  const e=await crypto.subtle.generateKey(RSA,true,['encrypt','decrypt']);
+  const g=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+  const encPub=await crypto.subtle.exportKey('jwk',e.publicKey),encPriv=await crypto.subtle.exportKey('jwk',e.privateKey);
+  const sigPub=await crypto.subtle.exportKey('jwk',g.publicKey),sigPriv=await crypto.subtle.exportKey('jwk',g.privateKey);
+  const fp=await fingerprint(encPub,sigPub);
+  return {encPub,encPriv,sigPub,sigPriv,fp,made:new Date().toISOString()}}
+async function putOnWeb(keys,oldSigPriv){
+  const pub={enc:keys.encPub,sig:keys.sigPub,fp:keys.fp,at:Date.now()};
+  const sig=oldSigPriv?await signWith(oldSigPriv,canon(pub)):null;
+  const cfg=Web.raw().cfg||DEFAULT_CFG;const cs=await signWith(keys.sigPriv,canon(cfg));
+  return Web.setKeys(pub,sig,cfg,cs)}
+function bindKeys(){
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('k-make',async()=>{const b=$('k-make');b.disabled=true;b.textContent='鍵を作っています……';
+    try{const w=Web.raw();if(w.pub){toast('Web側に別の鍵があります。前の鍵の控えから戻してください。');renderAll();return}
+      const keys=await makeKeys(),previous=shop().keys;
+      if(!shopMutate(s=>{s.keys=keys;return true})){toast('鍵を社内側に保存できませんでした。Web側には公開鍵を置いていません。');renderAll();return}
+      const r=await putOnWeb(keys,null);
+      if(!r.ok){const restored=shopMutate(s=>{s.keys=previous;return true});toast(restored?r.why:'Web側に置けず、社内側の鍵も元に戻せませんでした。保存領域を確認してください。')}
+      else toast('鍵を作り、公開鍵をWeb側に置きました。')}catch(e){toast('鍵を作れませんでした。')}renderAll()});
+  on('k-put',async()=>{const s=shop();const r=await putOnWeb(s.keys,null);toast(r.ok?'Web側に置きました。':r.why);renderAll()});
+  on('k-restore-open',()=>$('k-restore').classList.toggle('hidden'));
+  on('k-restore-go',async()=>{const m=$('k-rmsg');try{const o=JSON.parse($('k-rt').value.trim());if(o.kind!=='yoyaku-key-backup')throw 0;
+      const k=await passKey($('k-rp').value,unb64(o.salt));const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},k,unb64(o.ct));
+      const keys=JSON.parse(dec.decode(pt));if(!shopMutate(s=>{s.keys=keys;return true})){m.innerHTML='<p class="msg ng">鍵を社内側に保存できませんでした。保存領域を確認してください。</p>';return}toast('控えから鍵を戻しました。');renderAll()}
+    catch(e){m.innerHTML='<p class="msg ng">戻せませんでした。控えの文字列か合言葉が違います。</p>'}});
+  on('k-backup',async()=>{const p=$('k-pass').value;const out=$('k-out');if(p.length<12){out.innerHTML='<p class="msg ng">合言葉は12文字以上にします。</p>';return}
+    $('k-backup').disabled=true;out.innerHTML='<p class="msg wait">控えを閉じています……</p>';
+    try{const s=shop();const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await passKey(p,salt);
+      const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(s.keys)));
+      const t=JSON.stringify({kind:'yoyaku-key-backup',v:1,fp:s.keys.fp,kdf:'PBKDF2-SHA256-600000',salt:b64(salt),iv:b64(iv),ct:b64(ct)});
+      out.innerHTML=`<p class="msg ok">鍵の控えを作りました（鍵の印 ${esc(s.keys.fp)}）。この控えは鍵だけです。下の文字列を別の場所に保存し、合言葉も別に保管してください。</p><textarea class="mono" readonly style="min-height:120px">${esc(t)}</textarea>`;$('k-pass').value=''}
+    catch(e){out.innerHTML='<p class="msg ng">控えを作れませんでした。</p>'}finally{const b=$('k-backup');if(b)b.disabled=false}});
+  on('k-remake',async()=>{const s=shop();const left=Web.boxes().length;if(left){toast(`Web側に引き上げていない予約が${left}件あります。先に引き上げます。`);return}
+    const b=$('k-remake');b.disabled=true;b.textContent='作っています……';
+    try{const keys=await makeKeys();
+      if(!shopMutate(x=>{x.keys=keys;return true})){toast('新しい鍵を社内側に保存できませんでした。Web側の鍵は変えていません。');renderAll();return}
+      const r=await putOnWeb(keys,s.keys.sigPriv);
+      if(!r.ok){const restored=shopMutate(x=>{x.keys=s.keys;return true});toast(restored?r.why:'Web側の鍵を変えられず、社内側の鍵も元に戻せませんでした。保存領域を確認してください。');renderAll();return}
+      toast('鍵を作り直し、Web側も更新しました。新しい鍵の控えを作り、別の場所に保管してください。')}
+    catch(e){toast('作り直せませんでした。')}renderAll()});
+}
+function validDateValue(d){if(typeof d!=='string'||! /^\d{4}-\d{2}-\d{2}$/.test(d))return false;const t=new Date(d+'T00:00:00Z');return !Number.isNaN(t.getTime())&&t.toISOString().slice(0,10)===d}
+function validB64Value(v,min,max){if(typeof v!=='string'||v.length<min||v.length>max||v.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(v))return false;try{const raw=unb64(v);return raw.length>0&&b64(raw)===v}catch(e){return false}}
+function validBox(b){return !!b&&typeof b==='object'&&!Array.isArray(b)&&b.v===1&&typeof b.id==='string'&&b.id.length>0&&b.id.length<=80&&validDateValue(b.date)&&Number.isInteger(b.start)&&b.start>=0&&b.start<1440&&Number.isInteger(b.mins)&&b.mins>=5&&b.mins<=480&&typeof b.fp==='string'&&/^[0-9A-F]{4}(?:-[0-9A-F]{4}){3}$/.test(b.fp)&&validB64Value(b.k,256,1024)&&validB64Value(b.iv,16,16)&&validB64Value(b.ct,24,16000)}
+function validBundle(o){return !!o&&typeof o==='object'&&!Array.isArray(o)&&o.kind==='yoyaku-boxes'&&Array.isArray(o.boxes)&&o.boxes.length>0&&o.boxes.every(validBox)}
+async function importBoxes(list,from){
+  const s=shop(),m=$('s-pullmsg');if(!s.keys){m.innerHTML='<p class="msg ng">先に店の鍵を作ります。</p>';return false}
+  if(!Array.isArray(list)||!list.length||(from!=='web'&&!list.every(validBox))){m.innerHTML='<p class="msg ng">予約データの形が違うか、暗号文が壊れています。元のデータを残して確認してください。</p>';return false}
+  let added=0,dup=0,bad=0,other=0,saveFail=0;const got=[];
+  for(const b of list){
+    if(!validBox(b)){bad++;continue}
+    if(shop().list.find(x=>x.id===b.id)){dup++;got.push(b.id);continue}
+    if(b.fp!==s.keys.fp){other++;continue}
+    try{const p=await openBox(s.keys.encPriv,b);if(!p||p.id!==b.id||p.date!==b.date||p.start!==hm(b.start))throw 0;
+      let inserted=false,alreadySaved=false;const saved=shopMutate(x=>{if(x.list.find(y=>y.id===b.id)){alreadySaved=true;return true}x.list.push({id:b.id,date:b.date,startMin:b.start,mins:b.mins,menu:p.menu,name:p.name,tel:p.tel,mail:p.mail,req:p.req,sentAt:p.sentAt,got:new Date().toISOString(),status:'new'});inserted=true;return true});
+      if(!saved){saveFail++;continue}if(inserted)added++;else if(alreadySaved)dup++;got.push(b.id)}
+    catch(e){bad++}}
+  let dropMsg='';
+  if(from==='web'&&got.length){try{const r=await signedOp('drop',got);dropMsg=r.ok?'Web側の暗号文'+r.n+'件は、取り込み済みなので削除しました（枠はそのまま残っています）。':'Web側の暗号文は削除できませんでした：'+r.why}catch(e){dropMsg='Web側の暗号文を削除できませんでした。会社側の一覧を確認してください。'}}
+  const complete=bad===0&&other===0&&saveFail===0&&added+dup===list.length;
+  m.innerHTML='<p class="msg '+(bad||other||saveFail?'wait':'ok')+'">新しく開けた予約 '+added+'件'+(dup?'、取り込み済み '+dup+'件':'')+(bad?'、開けなかったもの '+bad+'件（鍵やデータを確かめます）':'')+(other?'、別の鍵のもの '+other+'件':'')+(saveFail?'、社内に保存できなかったもの '+saveFail+'件（Web側の暗号文は残しています）':'')+'。'+esc(dropMsg)+'</p>'+(from!=='web'&&got.length?'<div class="acts"><button type="button" class="btn sub" id="s-drop">取り込んだ分の暗号文をWeb側から消す</button></div>':'');
+  const d=$('s-drop');if(d)d.onclick=async()=>{try{const r=await signedOp('drop',got);toast(r.ok?'Web側の暗号文'+r.n+'件を削除しました。':r.why)}catch(e){toast('Web側の暗号文を削除できませんでした。会社側の一覧を確かめてください。')}renderAll()};
+  renderAll(true);return complete}
+$('s-pull').onclick=async()=>{const bx=Web.boxes();if(!bx.length){$('s-pullmsg').innerHTML='<p class="msg ok">Web側に新しい予約はありません。</p>';return}try{await importBoxes(bx,'web')}catch(e){$('s-pullmsg').innerHTML='<p class="msg ng">Web側から取り込めませんでした。会社側の一覧を確認してください。</p>'}};
+$('s-paste-open').onclick=()=>$('s-paste').classList.toggle('hidden');
+$('s-paste-no').onclick=()=>{$('s-paste').classList.add('hidden');$('s-paste-t').value=''};
+$('s-paste-go').onclick=async()=>{try{const raw=$('s-paste-t').value.trim();if(raw.length>2e7)throw 0;const o=JSON.parse(raw);if(!validBundle(o))throw 0;const done=await importBoxes(o.boxes,'paste');if(done){$('s-paste').classList.add('hidden');$('s-paste-t').value=''}}catch(e){$('s-pullmsg').innerHTML='<p class="msg ng">読み込めませんでした。データは消していないので、形式を確かめてください。</p>'}};
+$('s-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2e7)throw 0;const o=JSON.parse(await f.text());if(!validBundle(o))throw 0;const done=await importBoxes(o.boxes,'file');if(done)e.target.value=''}catch(x){$('s-pullmsg').innerHTML='<p class="msg ng">このファイルは読み込めませんでした。ファイルを残して形式と大きさを確かめてください。</p>'}};
+$('s-showall').onchange=()=>renderList();
+function renderList(){
+  const s=shop(),all=$('s-showall').checked;
+  const rows=s.list.filter(x=>all||x.status==='new').sort((a,b)=>(a.date+hm(a.startMin))<(b.date+hm(b.startMin))?-1:1);
+  $('s-list').innerHTML=rows.length?rows.map(x=>`<div class="bk ${x.status==='cancel'?'cancel':''}"><div class="when">${esc(dayLabel(x.date))}<br>${hm(x.startMin)}</div><div><div class="who">${esc(x.name)}　<span class="mono">${esc(x.tel)}</span></div><div>${esc(x.menu)}（${x.mins}分）${x.status==='cancel'?' <span class="tag t-ng">取り消し</span>':x.status==='done'?' <span class="tag t-ok">終わった</span>':''}</div>${x.mail?`<div class="note">${esc(x.mail)}</div>`:''}${x.req?`<div class="note">ご要望：${esc(x.req)}</div>`:''}<div class="note">受付番号 ${esc(x.id)}／届いた ${esc(new Date(x.sentAt).toLocaleString('ja-JP'))}</div></div><div class="bk-acts">${x.status==='new'?`<button type="button" class="btn small sub" data-done="${esc(x.id)}">終わった</button><button type="button" class="btn small sub" data-cancel="${esc(x.id)}">取り消す</button>`:x.status==='cancel'?'':`<button type="button" class="btn small sub" data-undo="${esc(x.id)}">終わったを戻す</button>`}</div></div>`).join(''):'<p class="note" style="margin:0">'+(s.keys?'まだ予約はありません。お客さんの予約が入ったら「Web側から引き上げる」を押します。':'先に「鍵を作る」を押します。')+'</p>'}
+$('s-list').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-cancel]'),d=e.target.closest('[data-done]'),u=e.target.closest('[data-undo]');
+  if(c){const id=c.dataset.cancel;if(!confirmInline(c,'本当に取り消す'))return;
+    if(!shopMutate(s=>{const x=s.list.find(y=>y.id===id);if(!x||x.status!=='new')return false;x.status='cancel';return true})){toast('社内側に取り消しを保存できませんでした。Web側の枠はそのままです。');return}
+    const r=await signedOp('release',[id]);if(!r.ok){const restored=shopMutate(s=>{const x=s.list.find(y=>y.id===id);if(x)x.status='new';return true});toast(restored?'Web側の枠を空けられませんでした。予約一覧を元に戻しました。':'Web側の枠を空けられず、予約一覧も戻せませんでした。両方の状態を確認してください。');renderAll(true);return}
+    toast('取り消しました。Web側の枠が空きました。お客さんへは電話で伝えます。');renderAll(true)}
+  if(d){const id=d.dataset.done;if(!shopMutate(s=>{const x=s.list.find(y=>y.id===id);if(!x)return false;x.status='done';return true})){toast('社内側に保存できませんでした。');return}renderAll(true)}
+  if(u){const id=u.dataset.undo;if(!shopMutate(s=>{const x=s.list.find(y=>y.id===id);if(!x||x.status!=='done')return false;x.status='new';return true})){toast('社内側に保存できませんでした。');return}renderAll(true)}
+});
+function confirmInline(btn,label){if(btn.dataset.armed==='1')return true;btn.dataset.armed='1';const t=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.isConnected){btn.dataset.armed='';btn.textContent=t}},4000);return false}
+
+/* ===== 設定 ===== */
+let F=null;
+function cfgFromWeb(){return JSON.parse(JSON.stringify(Web.raw().cfg||DEFAULT_CFG))}
+let jsonEdited=false;
+function fillForm(cfg){F=JSON.parse(JSON.stringify(cfg));jsonEdited=false;
+  $('f-shop').value=F.shop;$('f-ahead').value=F.ahead;$('f-lead').value=F.lead;$('f-thanks').value=F.thanks||'';
+  $('f-open').value=F.open;$('f-close').value=F.close;$('f-slot').value=String(F.slot);$('f-bs').value=F.brkStart||'';$('f-be').value=F.brkEnd||'';$('f-cap').value=F.cap;$('f-cut').value=F.cutoff;$('f-mail').value=F.mail?'1':'0';
+  $('f-days').innerHTML=WD.map((w,i)=>`<label><input type="checkbox" data-wd="${i}" ${F.days[i]?'checked':''}>${w}</label>`).join('');
+  renderHol();renderMenus();$('f-json').value=JSON.stringify(F,null,2)}
+function renderHol(){$('f-hol').innerHTML=F.holidays.length?[...F.holidays].sort().map(d=>`<span>${esc(dayLabel(d))}<button type="button" data-delhol="${d}" aria-label="${esc(dayLabel(d))}を休みから外す">×</button></span>`).join(''):'<span class="note" style="border:0;background:none;padding:0">臨時の休みはありません。</span>'}
+function renderMenus(){$('f-menus').innerHTML=F.menus.map((m,i)=>`<div class="menu-row" data-mi="${i}"><label>名前<input data-mf="name" value="${esc(m.name)}" maxlength="30"></label><label>分<input data-mf="mins" type="number" min="5" max="480" step="5" value="${m.mins}"></label><label class="wide">ひとこと<input data-mf="note" value="${esc(m.note||'')}" maxlength="60"></label><button type="button" class="btn small sub" data-delmenu="${i}" aria-label="${esc(m.name)}を外す">外す</button></div>`).join('')}
+function readForm(){
+  const c=JSON.parse(JSON.stringify(F));
+  c.shop=$('f-shop').value.trim();c.ahead=+$('f-ahead').value;c.lead=$('f-lead').value;c.thanks=$('f-thanks').value.trim();
+  c.open=$('f-open').value;c.close=$('f-close').value;c.slot=+$('f-slot').value;c.brkStart=$('f-bs').value||'';c.brkEnd=$('f-be').value||'';c.cap=+$('f-cap').value;c.cutoff=+$('f-cut').value;c.mail=$('f-mail').value==='1';
+  c.days=WD.map((_,i)=>!!document.querySelector(`[data-wd="${i}"]`)?.checked);
+  c.menus=[...document.querySelectorAll('#f-menus .menu-row')].map((r,i)=>({id:F.menus[i].id,name:r.querySelector('[data-mf=name]').value.trim(),mins:+r.querySelector('[data-mf=mins]').value,note:r.querySelector('[data-mf=note]').value.trim()}));
+  return c}
+function check(c){
+  if(!c.shop)return '店名を入れます。';
+  if(!(Number.isInteger(c.ahead)&&c.ahead>=1&&c.ahead<=90))return '何日先までは1〜90日にします。';
+  if(!c.open||!c.close||toMin(c.open)>=toMin(c.close))return '閉店は開店より後にします。';
+  if([c.open,c.close,c.brkStart,c.brkEnd].some(t=>t&&toMin(t)%5!==0))return '時間は5分刻みにします。'
+  if((c.brkStart&&!c.brkEnd)||(!c.brkStart&&c.brkEnd))return '休憩は始まりと終わりを両方入れるか、両方空欄にします。';
+  if(c.brkStart&&(toMin(c.brkStart)>=toMin(c.brkEnd)||toMin(c.brkStart)<toMin(c.open)||toMin(c.brkEnd)>toMin(c.close)))return '休憩は営業時間の中で、始まりより終わりを後にします。';
+  if(!(Number.isInteger(c.cap)&&c.cap>=1&&c.cap<=20))return '定員は1〜20にします。';
+  if(!(Number.isInteger(c.cutoff)&&c.cutoff%5===0&&c.cutoff>=0&&c.cutoff<=1440))return '当日の受付は0〜1440分前にします。';
+  if(!c.days.some(Boolean))return '営業日を1つ以上選びます。';
+  if(!c.menus.length)return 'メニューを1つ以上置きます。';
+  for(const m of c.menus){if(!m.name)return 'メニューの名前を入れます。';if(!(Number.isInteger(m.mins)&&m.mins>=5&&m.mins<=480&&m.mins%5===0))return `${m.name}の時間は5〜480分にします。`;if(need(c,m.mins)>toMin(c.close)-toMin(c.open))return `${m.name}は営業時間に収まりません。`}
+  return ''}
+$('f-days').addEventListener('change',()=>{});
+$('f-hol-add').onclick=()=>{const d=$('f-hol-d').value;if(!d)return;F=readForm();if(!F.holidays.includes(d))F.holidays.push(d);formDirty=true;$('f-hol-d').value='';renderHol();$('f-json').value=JSON.stringify(readForm(),null,2)};
+$('f-hol').addEventListener('click',e=>{const b=e.target.closest('[data-delhol]');if(!b)return;F=readForm();F.holidays=F.holidays.filter(x=>x!==b.dataset.delhol);formDirty=true;renderHol();$('f-json').value=JSON.stringify(readForm(),null,2)});
+$('f-menu-add').onclick=()=>{F=readForm();F.menus.push({id:'m'+rid(5),name:'新しいメニュー',mins:30,note:''});formDirty=true;renderMenus()};
+$('f-menus').addEventListener('click',e=>{const b=e.target.closest('[data-delmenu]');if(!b)return;F=readForm();if(F.menus.length<=1){toast('メニューは1つ以上置きます。');return}F.menus.splice(+b.dataset.delmenu,1);formDirty=true;renderMenus()});
+$('f-save').onclick=async()=>{const c=readForm(),bad=check(c),m=$('f-msg');if(bad){m.innerHTML=`<p class="msg ng">${esc(bad)}</p>`;return}
+  const s=shop();if(!s.keys){m.innerHTML='<p class="msg ng">先に「鍵を作る」を押します。設定にはお店の鍵の署名が要ります。</p>';return}
+  const sig=await signWith(s.keys.sigPriv,canon(c));const r=await Web.setConfig(c,sig);
+  if(!r.ok){m.innerHTML=`<p class="msg ng">${esc(r.why)}</p>`;return}
+  const v=Web.publicView();const clash=v.holds.filter(h=>!isOpenDay(c,h.date)).length;
+  F=c;formDirty=false;$('f-json').value=JSON.stringify(c,null,2);m.innerHTML=`<p class="msg ok">保存してWebに出しました。お客さんの予約画面に、もう出ています。${clash?`ただし、休みにした日にすでに${clash}件の予約があります。予約一覧で確かめて、必要ならお客さんに電話します。`:''}</p>`;renderAll()};
+$('f-load').onclick=()=>{fillForm(cfgFromWeb());formDirty=false;$('f-msg').innerHTML='<p class="msg ok">Webに出ている設定に戻しました。</p>'};
+$('f-json-load').onclick=()=>{try{const o=JSON.parse($('f-json').value);if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).some(k=>!Object.prototype.hasOwnProperty.call(DEFAULT_CFG,k)))throw 0;const c={...DEFAULT_CFG,...o};const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;if(!Array.isArray(c.days)||c.days.length!==7||c.days.some(x=>typeof x!=='boolean')||!Array.isArray(c.holidays)||c.holidays.some(d=>!validDate(d))||!Array.isArray(c.menus)||!c.menus.length||c.menus.length>20)throw 0;if(c.holidays.length>366||new Set(c.holidays).size!==c.holidays.length)throw 0;c.menus=c.menus.map(m=>{if(!m||typeof m!=='object'||Array.isArray(m)||Object.keys(m).some(k=>!['id','name','mins','note'].includes(k)))throw 0;return {id:typeof m.id==='string'&&/^[\w-]{1,24}$/.test(m.id)?m.id:'m'+rid(5),name:typeof m.name==='string'?m.name:'',mins:Number(m.mins),note:typeof m.note==='string'?m.note:''}});if(typeof c.shop!=='string'||typeof c.ahead!=='number'||typeof c.lead!=='string'||typeof c.thanks!=='string'||typeof c.open!=='string'||typeof c.close!=='string'||typeof c.slot!=='number'||typeof c.brkStart!=='string'||typeof c.brkEnd!=='string'||typeof c.cap!=='number'||typeof c.cutoff!=='number'||typeof c.mail!=='boolean'||! /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.open)||! /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.close)||!['10','15','20','30','60'].includes(String(c.slot))||(c.brkStart&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.brkStart))||(c.brkEnd&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.brkEnd))||c.menus.some(m=>m.name.length>30||m.note.length>60)||new Set(c.menus.map(m=>m.id)).size!==c.menus.length||check(c))throw 0;fillForm(c);formDirty=true;$('f-msg').innerHTML='<p class="msg ok">上の欄に読み込みました。「保存してWebに出す」で反映します。</p>'}catch(e){$('f-msg').innerHTML='<p class="msg ng">読み込めませんでした。項目名と内容を確かめます。</p>'}};
+$('f-json-copy').onclick=async()=>{const value=jsonEdited?$('f-json').value:JSON.stringify(readForm(),null,2);try{await navigator.clipboard.writeText(value);toast('現在の設定をコピーしました。')}catch(e){$('f-json').value=value;$('f-json').focus();$('f-json').select();toast('コピーできないため、現在の設定を選びました。')}};
+
+/* ===== 全体 ===== */
+function renderShop(keepForm){renderKeys();renderList();if(!keepForm||!F)fillForm(cfgFromWeb())}
+let formDirty=false;
+document.getElementById('v-shop').addEventListener('input',e=>{if(e.target.closest('.panel')&&e.target.id&&e.target.id.startsWith('f-')||e.target.dataset.mf||e.target.dataset.wd!=null){formDirty=true;if(e.target.id!=='f-json')jsonEdited=false}});
+document.getElementById('f-json').addEventListener('input',()=>{jsonEdited=true;formDirty=true});
+function renderAll(keepForm){renderCust();renderWeb();renderShop(keepForm||formDirty)}
+window.addEventListener('storage',e=>{if(e.key===WEB_KEY||e.key===SHOP_KEY)renderAll(true)});
+$('b-reset').onclick=()=>{const b=$('b-reset');if(!confirmInline(b,'Web側と社内の両方を消す'))return;try{localStorage.removeItem(WEB_KEY);localStorage.removeItem(SHOP_KEY)}catch(e){}webOut='';formDirty=false;F=null;$('c-msg').innerHTML='';$('s-pullmsg').innerHTML='';$('f-msg').innerHTML='';toast('最初の状態に戻しました。');renderAll()};
+setInterval(()=>{if(!$('v-cust').classList.contains('hidden'))renderCust()},60e3);
+if(!(window.crypto&&crypto.subtle)){document.querySelector('.wrap').insertAdjacentHTML('afterbegin','<p class="msg ng">このブラウザでは暗号の部品が使えないため、この見本は動きません（https のページで開きます）。</p>')}
+let t0='cust';try{t0=sessionStorage.getItem('yoyaku-tab')||(shop().keys?'cust':'shop')}catch(e){}
+show(TABS.includes(t0)?t0:'cust');
 </script>
 </body>
 </html>

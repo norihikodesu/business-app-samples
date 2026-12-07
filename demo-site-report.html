@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>撮り忘れに現場で気づく現場報告（動く見本）</title>
+<meta name="description" content="現場の写真欄を埋め、空欄や撮り直し依頼を事務所で確かめる流れを架空データで試せる操作デモです.">
+<meta property="og:title" content="撮り忘れに現場で気づく現場報告（動く見本）">
+<meta property="og:description" content="現場の写真欄を埋め、空欄や撮り直し依頼を事務所で確かめる流れを架空データで試せる操作デモです.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="個人サイト">
+<meta property="og:locale" content="ja_JP">
+<meta name="theme-color" content="#f1f4f2">
+
+<style>
+/* VOICE: 設備修理の現場。手袋のまま、撮るべき欄が空いているかだけ見たい
+   IDEA: 案件ごとの「写真の欄」。空欄が目に入れば撮り忘れない
+   PICTURE: 欄が並んだ案件カード。空欄は黄色、撮り直しは赤
+   COLOUR and TYPE: 見本ページと同じ黄の札色と濃紺の文字、角ゴシック
+   LAYOUT: 上で役割と人と電波を選び、タブで現場のスマホ／事務所／記録 */
+:root{--bg:#F7F4EE;--card:#FFFFFF;--ink:#1E2A33;--muted:#55616B;--line:#D9D5CC;--accent:#E3B341;--accent-ink:#8A6512;--accent-soft:#F8EBC8;--ok:#1E5E36;--okbg:#DCEFE2;--warn:#8E3A2E;--warnbg:#F3E1DE;--wait:#8A5A12;--waitbg:#F6EBD9}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#F7F4EE,#171C20);--card:light-dark(#FFFFFF,#222A30);--ink:light-dark(#1E2A33,#ECE8E1);--muted:light-dark(#55616B,#A9B3BA);--line:light-dark(#D9D5CC,#3A444C);--accent-ink:light-dark(#8A6512,#F0CC6E);--accent-soft:light-dark(#F8EBC8,#45391C);--ok:light-dark(#1E5E36,#8FD3A7);--okbg:light-dark(#DCEFE2,#203A2A);--warn:light-dark(#8E3A2E,#F2A89C);--warnbg:light-dark(#F3E1DE,#4A2622);--wait:light-dark(#8A5A12,#F0C77E);--waitbg:light-dark(#F6EBD9,#45361C)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+header h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.3}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--ink);padding:10px 14px;font:inherit;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.tabs button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;font:inherit;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:70px}
+input:focus,select:focus,textarea:focus,button:focus-visible,label.btn:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.btn.sub{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.btn.acc{background:var(--accent);color:#26323B}
+.btn.small{min-height:36px;padding:4px 10px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.row:hover{border-color:var(--accent)}
+.name{font-weight:700;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap;margin:2px 2px 0 0}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-ng{background:var(--warnbg);color:var(--warn)}.t-wait{background:var(--waitbg);color:var(--wait)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tile{border-radius:12px;padding:10px 12px}.tile b{display:block;font-size:30px;line-height:1.1}
+.note{font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);padding:20px;text-align:center}
+.sheet{position:fixed;inset:0;background:rgba(10,14,18,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.card{background:var(--card);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 24px;border-top:6px solid var(--accent)}
+@media(min-width:760px){.sheet{align-items:center}.card{border-radius:18px}}
+.card h2{margin:0 0 4px;font-size:22px;line-height:1.35}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.msg{margin:10px 0;padding:10px 12px;border-radius:10px;font-weight:700}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.ng{background:var(--warnbg);color:var(--warn)}.msg.wait{background:var(--waitbg);color:var(--wait)}
+.offline{background:var(--waitbg);color:var(--wait);border-radius:10px;padding:8px 12px;font-weight:700;margin-bottom:10px}
+.slot{border:2px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card)}
+.slot.blank{border-color:var(--accent);background:var(--accent-soft)}
+.slot.retake{border-color:var(--warn)}
+.slot h3{margin:0;font-size:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ph{position:relative;width:120px;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#000;padding:0;cursor:pointer;font:inherit;color:inherit}
+.ph img{display:block;width:100%;height:90px;object-fit:cover}
+.ph span{display:block;background:var(--card);font-size:12px;padding:2px 6px;text-align:left;line-height:1.35}
+.ph.pick{border-color:var(--ok);border-width:3px}
+.ph.void{opacity:.45}.ph.void span{text-decoration:line-through}
+.ph.pend span{background:var(--waitbg);color:var(--wait)}
+.retake-note{margin-top:6px;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px}
+.ent{display:grid;gap:2px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.big-ph{width:100%;max-height:60vh;object-fit:contain;background:#000;border-radius:10px}
+.rep{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;color:#1E2A33}
+.rep h3{margin:0 0 6px}
+.rep table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 10px}
+.rep td,.rep th{border:1px solid #D9D5CC;padding:4px 6px;text-align:left;vertical-align:top}
+.rep .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rep figure{margin:0}.rep figure img{width:100%;border-radius:6px;display:block}
+.rep figcaption{font-size:13px}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+footer p:last-child{font-weight:700}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;display:none;z-index:10;max-width:90vw}
+.hidden{display:none!important}
+@media print{body>.wrap,.toast{display:none!important}.sheet{position:static;display:block;background:none}.card{max-height:none;border:0;padding:0;width:100%}.card .acts,.card .no-print{display:none!important}.rep{border:0}}
+
+/* Shared visual layer: neutral palette, sans type scale, 8px spacing units. */
+:root{color-scheme:light dark;--bg:#f1f4f2;--card:#fff;--ink:#14231c;--muted:#46554d;--line:#c7d2ca;--accent:#176a49;--accent-ink:#144a33;--accent-soft:#deedd8;--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-5:48px;--space-6:64px;--site-font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}
+@supports(color:light-dark(#000,#fff)){:root{--bg:light-dark(#f1f4f2,#141c17);--card:light-dark(#fff,#202b24);--ink:light-dark(#14231c,#e9efe9);--muted:light-dark(#46554d,#b6c2b8);--line:light-dark(#c7d2ca,#3c4b41);--accent:#176a49;--accent-ink:light-dark(#144a33,#c4e8d2);--accent-soft:light-dark(#deedd8,#263a2e)}}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{color:var(--ink)!important;background:var(--bg)!important;font-family:var(--site-font)!important;font-size:16px!important;line-height:1.7!important;letter-spacing:0!important}
+h1,h2,h3,h4,.scene .say,.sticky,.board{color:var(--ink);font-family:var(--site-font)!important;letter-spacing:0!important}
+h1{font-size:clamp(2rem,4.4vw,3.35rem)!important;font-weight:750!important;line-height:1.22!important}
+h2{font-size:clamp(1.5rem,3vw,2.1rem)!important;font-weight:700!important;line-height:1.35!important}
+h3{font-size:clamp(1.125rem,2.1vw,1.4rem)!important;font-weight:700!important;line-height:1.45!important}
+.sub,.small,.note,.inhouse,.fig-note{color:var(--muted)!important;line-height:1.6!important}
+a{ text-underline-offset:4px }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #176a49!important;outline-offset:3px!important}
+button,input,select,textarea,.btn,.tab,.chip,.tag{font-family:var(--site-font)!important;border-radius:3px!important}
+input,select,textarea{color:var(--ink)!important;background:var(--bg)!important;border-color:var(--line)!important}
+.panel,.card,.row,.fig,.day,.flow .box,.files,.board,.sticky,.tile{border-radius:4px!important;box-shadow:none!important}
+h2 span{background:transparent!important}.fig{background:#e8eeea!important}.day .now{background:#e8eeea!important}
+.sticky,.board{transform:none!important;background:#e1ecd9!important}.sticky:before{display:none!important}.end{border-top-width:2px!important}
+.wrap,.col,.wide{padding-left:clamp(var(--space-2),4vw,var(--space-5))!important;padding-right:clamp(var(--space-2),4vw,var(--space-5))!important}
+.acts,.bar{gap:var(--space-1)!important}.grid2,.grid3,.tiles,.list{gap:var(--space-2)!important}
+@media(max-width:600px){body{font-size:16px!important}h1{font-size:clamp(1.9rem,8vw,2.7rem)!important}h2{font-size:clamp(1.4rem,6vw,1.8rem)!important}.wrap,.col,.wide{padding-left:16px!important;padding-right:16px!important}}
+
+:root{color-scheme:light}
+@supports(color:light-dark(#000,#fff)){:root{color-scheme:light dark}}
+.techband h2 span{background:transparent!important}
+</style>
+</head>
+<body>
+<nav aria-label="&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;"><a href="index.html">&#20491;&#20154;&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;</a></nav>
+
+<div class="wrap">
+<header>
+<h1>撮り忘れに、現場にいるうちに気づく</h1>
+<p>案件の「写真の欄」から撮るだけで、写真がもう振り分けてある見本です。空いている欄は現場のスマホで黄色く見え、事務所は届いた写真を見て撮り直しを頼めます。入れた内容は、この画面を開いている人のブラウザの中にだけ残ります。</p>
+<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">確かめ方（3分）と、この見本で見せていないこと</summary>
+<ol style="margin:8px 0;padding-left:1.3em">
+<li>「現場のスマホ」で案件を開く。欄（作業前・直した箇所など）が並び、空欄は黄色です。</li>
+<li>空欄の「撮る」を押す（スマホならカメラが開きます）。手元で撮れないときは「見本の写真」を押すと、その欄の見本の写真がその場でできます。欄から撮るので、振り分けはもう済んでいます。</li>
+<li>空欄が残ったまま「報告する」を押すと、何が空いているかが出ます。そろえてから報告します。</li>
+<li>役割を「事務所」にして「事務所の画面」を開く。届いた報告を開き、写真を見て「撮り直しを頼む」を押す。役割を「現場の人」に戻すと、その欄が赤くなり、撮り直しの理由が出ます。</li>
+<li>「電波なし」にしてから撮る。写真はスマホに預けられ、空欄は現場でちゃんと埋まって見えます。事務所にはまだ届かず、「最後に届いた時刻」が出ます。「電波あり」に戻すと届きます。</li>
+<li>事務所で「確認済みにする」→「報告書を書き出す」。欄ごとに選んだ写真が並んだ報告書になります。</li>
+</ol>
+<p class="note" style="margin:0"><b>この見本で見せていないこと：</b>中身に鍵をかけて一時保管へ送る流れ、会社のパソコンでの受け取りと台帳、複数のスマホでの共有、予定表（表計算）からの案件の読み込み、欄のひな形を作る画面、担当が替わったときの配布の止め方、控え。これらは見本ページの設計の説明だけで、ここでは動きません。実際は一人ひとりが自分のスマホを使い、上の「誰のスマホとして見るか」は見本の中で人を切り替えるためのものです。「電波なし」は、同じ画面の中で預ける動きをまねたものです。写真はこの見本の中で小さく縮めて保存します。</p>
+</details>
+</header>
+
+<div class="bar">
+<span class="note">役割：</span>
+<div class="seg" role="group" aria-label="役割">
+<button type="button" id="r-field" aria-pressed="true">現場の人</button>
+<button type="button" id="r-office" aria-pressed="false">事務所</button>
+</div>
+<label style="flex-direction:row;align-items:center;gap:6px" id="who-l">誰のスマホとして見るか<select id="who" style="width:auto"></select></label>
+<div class="seg" role="group" aria-label="このスマホの電波" id="net">
+<button type="button" id="n-on" aria-pressed="true">電波あり</button>
+<button type="button" id="n-off" aria-pressed="false">電波なし</button>
+</div>
+</div>
+
+<div class="tabs" role="tablist">
+<button type="button" role="tab" id="tab-field" aria-selected="true">現場のスマホ</button>
+<button type="button" role="tab" id="tab-office" aria-selected="false">事務所の画面</button>
+<button type="button" role="tab" id="tab-log" aria-selected="false">記録</button>
+</div>
+
+<section id="v-field">
+<div id="offline-note"></div>
+<div id="retake-box"></div>
+<p class="note" id="field-title" style="margin:0 0 6px"></p>
+<div class="list" id="field"></div>
+</section>
+
+<section id="v-office" class="hidden">
+<p class="note" id="office-note" style="margin:0 0 6px"></p>
+<div class="tiles" id="tiles"></div>
+<div class="panel" style="margin-bottom:10px"><p class="note" style="margin:0" id="lastbox"></p></div>
+<div class="list" id="office"></div>
+<details class="panel" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center">案件を入れる（受付の電話のときに、1件30秒）</summary>
+<div style="display:grid;gap:10px;margin-top:8px">
+<label>お客さん<input id="j-client" maxlength="40" placeholder="例：さくら台マンション管理組合（架空）"></label>
+<label>場所<input id="j-place" maxlength="40" placeholder="例：屋上の室外機"></label>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
+<label>担当<select id="j-owner"></select></label>
+<label>作業の種類（欄のひな形）<select id="j-tpl"></select></label>
+</div>
+<p class="note" id="j-preview" style="margin:0"></p>
+<div class="acts" style="margin:0"><button type="button" class="btn" id="j-add">案件を入れる</button></div>
+</div>
+</details>
+</section>
+
+<section id="v-log" class="hidden">
+<p class="note" style="margin:0 0 6px">撮った・動かした・取り消した・撮り直しを頼んだ・報告した・確認した、の記録です。取り消しても写真と記録は消えず、取り消した印が付きます。</p>
+<div class="panel" id="logbody"></div>
+</section>
+
+<footer>
+<div class="acts"><button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button></div>
+<p class="note">案件・お客さん・場所・人の名前はすべて架空です。カメラで撮った写真はこの画面の中でだけ使い、写真アプリには保存しません（本番のアプリも同じ作りにし、機種ごとに確かめます）。仕組みの説明は<a href="site-report.html">現場報告の見本の紹介</a>、鍵のかけ方・控え・取り消しは<a href="common.html">共通の作り方</a>にあります。</p>
+<p>このページは見本の紹介です。画面は架空のデータで作った再現です。</p>
+</footer>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="d-title"><div class="card" id="dcard"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="cam" accept="image/*" capture="environment" class="hidden">
+<canvas id="cv" class="hidden"></canvas>
+
+<script>
+'use strict';
+const KEY='genba-demo-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>new Date().toISOString();
+const day=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const today=()=>day(Date.now());
+const hm=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const dt=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${hm(t)}`};
+const ss={get:(k,d)=>{try{return sessionStorage.getItem(k)??d}catch(e){return d}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3200)}
+
+const WORKERS=['佐藤（架空）','鈴木（架空）'];
+const OFFICE='事務の田中（架空）';
+const TPL={
+  ac:{name:'室外機の修理',slots:['作業前','直した箇所','交換した部品','作業後']},
+  wh:{name:'給湯器の点検',slots:['作業前','銘板（型番）','点検した箇所','作業後']},
+  fan:{name:'換気扇の交換',slots:['作業前','取り外した品','取り付け後','動いているところ']},
+};
+
+/* ===== 見本の写真（その場で描く） ===== */
+const HUE={ac:200,wh:20,fan:120};
+function samplePhoto(job,slotName,stamp){
+  const c=$('cv');c.width=480;c.height=360;const g=c.getContext('2d');
+  const h=HUE[job.tpl]||200;const grd=g.createLinearGradient(0,0,0,360);grd.addColorStop(0,`hsl(${h},25%,72%)`);grd.addColorStop(1,`hsl(${h},20%,42%)`);g.fillStyle=grd;g.fillRect(0,0,480,360);
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,250,480,110);
+  g.fillStyle=`hsl(${h},10%,88%)`;g.strokeStyle='#26323B';g.lineWidth=4;
+  if(job.tpl==='ac'){g.fillRect(110,90,260,170);g.strokeRect(110,90,260,170);g.beginPath();g.arc(200,175,58,0,Math.PI*2);g.stroke();for(let i=0;i<6;i++){g.beginPath();g.moveTo(290,110+i*24);g.lineTo(350,110+i*24);g.stroke()}}
+  else if(job.tpl==='wh'){g.fillRect(170,60,140,220);g.strokeRect(170,60,140,220);g.fillStyle='#26323B';g.fillRect(195,90,90,40);g.fillStyle='#E3B341';g.fillRect(205,100,30,20);g.strokeStyle='#26323B';for(let i=0;i<3;i++){g.beginPath();g.moveTo(200+i*35,280);g.lineTo(200+i*35,330);g.stroke()}}
+  else{g.fillRect(140,70,200,200);g.strokeRect(140,70,200,200);g.beginPath();g.arc(240,170,70,0,Math.PI*2);g.stroke();for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;g.beginPath();g.moveTo(240,170);g.lineTo(240+62*Math.cos(a),170+62*Math.sin(a));g.stroke()}}
+  g.fillStyle='rgba(20,26,30,.78)';g.fillRect(0,0,480,44);g.fillStyle='#fff';g.font='bold 20px sans-serif';g.fillText(`見本の写真　${slotName}`,14,29);
+  g.font='15px sans-serif';g.fillText(`${job.place}　${stamp}`,14,340);
+  return c.toDataURL('image/jpeg',0.62)}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const m=640,s=Math.min(1,m/Math.max(img.width,img.height));const c=$('cv');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.7))};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
+
+/* ===== 保存 ===== */
+function seed(){
+  const t=Date.now(),m=n=>new Date(t-n*60e3).toISOString();
+  const jobs=[
+    {id:1,client:'みどり台ビル（架空）',place:'屋上の室外機',owner:WORKERS[0],tpl:'ac',date:today(),reports:[],confirmed:null,pick:{}},
+    {id:2,client:'あおば歯科（架空）',place:'裏口の給湯器',owner:WORKERS[1],tpl:'wh',date:today(),reports:[{by:WORKERS[1],at:m(35)}],confirmed:null,pick:{}},
+    {id:3,client:'ひかり保育園（架空）',place:'調理室の換気扇',owner:WORKERS[0],tpl:'fan',date:today(),reports:[],confirmed:null,pick:{}},
+    {id:4,client:'港町倉庫（架空）',place:'事務所の室外機',owner:WORKERS[1],tpl:'ac',date:today(),reports:[],confirmed:null,pick:{}},
+  ];
+  let seq=1;const photos=[];
+  const add=(job,slot,by,mins,noTime)=>{const j=jobs.find(x=>x.id===job);const nm=slot==null?'欄の外':TPL[j.tpl].slots[slot];photos.push({id:seq++,job,slot,by,at:noTime?null:m(mins),got:m(mins-2),data:samplePhoto(j,nm,hm(m(mins))),void:null,moves:[]})};
+  add(1,0,WORKERS[0],50);add(1,1,WORKERS[0],30);
+  add(2,0,WORKERS[1],95);add(2,1,WORKERS[1],80);add(2,2,WORKERS[1],60);add(2,3,WORKERS[1],40);add(2,null,WORKERS[1],45,true);
+  add(4,0,WORKERS[1],20);
+  return {gen:Date.now(),jobs,photos,retakes:[],log:[],seq,jseq:5,rseq:1,last:{[WORKERS[0]]:m(28),[WORKERS[1]]:m(18)}}}
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return undefined}}
+function write(state=S){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}
+const initial=read();let S=initial||seed();
+function mutate(fn){
+  const stored=read();if(stored===undefined){toast('保存先を開けませんでした。もう一度お試しください。');return false}
+  const previous=stored||S;S=JSON.parse(JSON.stringify(previous));
+  const result=fn();if(result===false||!write()){S=previous;renderAll();if(result!==false)toast('保存できませんでした。入力を確認して、もう一度お試しください。');return false}
+  renderAll();return true;
+}
+const L={role:ss.get('role','field'),who:ss.get('who',WORKERS[0]),online:ss.get('online','1')==='1',tab:ss.get('tab','field'),syncAt:ss.get('syncAt',now())};
+if(!WORKERS.includes(L.who))L.who=WORKERS[0];
+const pendingKey=KEY+'-pending';
+const pendingWarning='保存できなかったデータがあります。この画面を閉じずに「電波あり」を押して再試行してください。';
+const delivered=(p,state=S)=>p.kind==='report'?state.jobs.some(j=>j.reports.some(r=>r.pendingId===p.id)):state.photos.some(r=>r.pendingId===p.id);
+let pending=[],pendingSaved=true;
+try{
+  const saved=JSON.parse(sessionStorage.getItem(pendingKey)??sessionStorage.getItem('pending')??'[]');
+  const rows=Array.isArray(saved)?saved.filter(p=>p&&Number.isInteger(p.job)&&p.job>0&&typeof p.id==='string'&&p.id.startsWith('p')&&Number.isSafeInteger(p.gen)&&p.gen>0&&(p.kind==='report'||typeof p.data==='string')):[];
+  if(!initial&&rows.length)S.gen=rows.reduce((latest,p)=>Math.max(latest,p.gen),0);
+  pending=rows.filter(p=>p.gen===S.gen&&!delivered(p));
+}catch(e){}
+if(initial===null)write();
+function savePending(rows=pending){try{sessionStorage.setItem(pendingKey,JSON.stringify(rows));return true}catch(e){return false}}
+function queuePending(row){pending.push(row);pendingSaved=savePending();renderAll();return pendingSaved}
+function pendingId(){return 'p'+Date.now()+Math.random().toString(36).slice(2,8)}
+function logAdd(text,job){S.log.push({at:now(),by:L.role==='office'?OFFICE:L.who,text,job})}
+
+/* ===== 状態の計算 ===== */
+const jobOf=id=>S.jobs.find(j=>j.id===id);
+const live=p=>!p.void;
+function slotPhotos(job,i,withPending){const a=S.photos.filter(p=>p.job===job.id&&p.slot===i);return withPending?a.concat(pending.filter(p=>p.job===job.id&&p.slot===i)):a}
+function openRetakes(job,i,withPending,uptoSync){return S.retakes.filter(r=>r.job===job.id&&r.slot===i&&!r.cancel&&(!uptoSync||r.at<=L.syncAt)&&!slotPhotos(job,i,withPending).some(p=>live(p)&&(p.at||p.got||'9999')>r.at))}
+function blanks(job,withPending){return TPL[job.tpl].slots.map((_,i)=>i).filter(i=>!slotPhotos(job,i,withPending).some(live))}
+function status(job,view){/* view: 'field' はスマホから見た状態、'office' は届いた分だけ */
+  const wp=view==='field',b=blanks(job,wp),rt=TPL[job.tpl].slots.map((_,i)=>openRetakes(job,i,wp,wp)).flat();
+  const reported=job.reports.length&&(!rt.length);
+  return {b,rt,reported:!!job.reports.length,lastRep:job.reports[job.reports.length-1],confirmed:job.confirmed,done:reported}}
+
+/* ===== 描画：上の帯 ===== */
+function renderBar(){
+  $('r-field').setAttribute('aria-pressed',String(L.role==='field'));$('r-office').setAttribute('aria-pressed',String(L.role==='office'));
+  $('who').innerHTML=WORKERS.map(w=>`<option ${w===L.who?'selected':''}>${esc(w)}</option>`).join('');
+  $('who-l').classList.toggle('hidden',L.role!=='field');$('net').classList.toggle('hidden',L.role!=='field');
+  $('n-on').setAttribute('aria-pressed',String(L.online));$('n-off').setAttribute('aria-pressed',String(!L.online));
+  ['field','office','log'].forEach(t=>{$('tab-'+t).setAttribute('aria-selected',String(L.tab===t));$('v-'+t).classList.toggle('hidden',L.tab!==t)})}
+
+/* ===== 現場のスマホ ===== */
+function renderField(){
+  if(L.online){L.syncAt=now();ss.set('syncAt',L.syncAt)}
+  $('offline-note').innerHTML=pending.length&&!pendingSaved?`<div class="offline">${pendingWarning}</div>`:L.online?(pending.length?'<div class="offline">まだ届いていないデータがあります。「電波あり」を押すと再試行できます。</div>':''):`<div class="offline">電波がありません。撮った写真はこのスマホに預け、電波が戻ったら届けます（未送信 ${pending.length}件）。空欄はこのまま現場で分かります。</div>`;
+  const mine=S.jobs.filter(j=>j.owner===L.who&&(j.date===today()||!j.confirmed));
+  const rts=mine.flatMap(j=>TPL[j.tpl].slots.map((_,i)=>openRetakes(j,i,true,true).map(r=>({j,i,r}))).flat());
+  $('retake-box').innerHTML=rts.length?`<div class="msg ng">撮り直しが届いています（${rts.length}件）。${rts.map(x=>`${esc(x.j.client)}「${esc(TPL[x.j.tpl].slots[x.i])}」`).join('、')}</div>`:'';
+  $('field-title').textContent=`${L.who}さんの今日の案件（${mine.length}件）`;
+  $('field').innerHTML=mine.length?mine.map(j=>{const st=status(j,'field'),n=TPL[j.tpl].slots.length;
+    return `<button type="button" class="row" data-job="${j.id}"><div><div class="name">${esc(j.client)}</div><div class="note">${esc(j.place)}／${esc(TPL[j.tpl].name)}</div><div>${st.b.length?`<span class="tag t-wait">空欄 ${st.b.length}</span>`:'<span class="tag t-ok">欄はそろった</span>'}${st.rt.length?`<span class="tag t-ng">撮り直し ${st.rt.length}</span>`:''}${st.confirmed?'<span class="tag t-ok">確認済み</span>':st.reported?'<span class="tag t-ok">報告済み</span>':''}</div></div><div style="font-size:22px;font-weight:700">${n-st.b.length}/${n}</div></button>`}).join(''):'<p class="empty">今日の案件はありません。</p>'}
+let curSlot=null;
+function openJob(id,msg){
+  const j=jobOf(id);if(!j)return;view={type:'job',id};const st=status(j,'field');const mineJob=j.owner===L.who;
+  const slots=TPL[j.tpl].slots.map((nm,i)=>{const ps=slotPhotos(j,i,true),has=ps.some(live),rt=openRetakes(j,i,true,true);
+    return `<div class="slot ${has?'':'blank'} ${rt.length?'retake':''}"><h3>${esc(nm)} ${has?'<span class="tag t-ok">撮った</span>':'<span class="tag t-wait">空欄</span>'}${rt.length?'<span class="tag t-ng">撮り直し</span>':''}</h3>
+    ${rt.map(r=>`<div class="retake-note">撮り直し：${esc(r.note)}（${esc(r.by)} ${hm(r.at)}）</div>`).join('')}
+    <div class="thumbs">${ps.map(p=>thumb(p)).join('')}</div>
+    ${mineJob&&!j.confirmed?`<div class="acts" style="margin:8px 0 0"><button type="button" class="btn acc small" data-shoot="${i}">撮る</button><button type="button" class="btn sub small" data-sample="${i}">見本の写真</button></div>`:''}</div>`}).join('');
+  const out=[...S.photos.filter(p=>p.job===j.id&&p.slot==null),...pending.filter(p=>p.job===j.id&&p.slot==null)];
+  sheet(`<h2 id="d-title">${esc(j.client)}</h2><p class="note" style="margin:0">${esc(j.place)}／${esc(TPL[j.tpl].name)}／担当 ${esc(j.owner)}</p>
+  ${msg?`<p class="msg ${msg[0]}">${esc(msg[1])}</p>`:''}
+  ${slots}
+  <div class="slot"><h3>欄の外の写真 <span class="note">（どの欄か迷ったら、ここに撮れば事務所が欄へ動かします）</span></h3><div class="thumbs">${out.map(p=>thumb(p)).join('')||'<span class="note">なし</span>'}</div>${mineJob&&!j.confirmed?'<div class="acts" style="margin:8px 0 0"><button type="button" class="btn sub small" data-shoot="out">欄の外に撮る</button><button type="button" class="btn sub small" data-sample="out">見本の写真</button></div>':''}</div>
+  <div id="rep-area">${j.confirmed?`<p class="msg ok">事務所が確認済みにしました（${esc(j.confirmed.by)} ${hm(j.confirmed.at)}）。</p>`:mineJob?`<div class="acts"><button type="button" class="btn" id="j-report">報告する</button></div>${st.reported?`<p class="note">報告済み（${hm(st.lastRep.at)}）。撮り直したら、もう一度「報告する」を押します。</p>`:''}`:'<p class="note">この案件の担当ではないので、見るだけです。</p>'}</div>
+  <div class="acts"><button type="button" class="btn sub" id="j-close">閉じる</button></div>`);
+  $('j-close').onclick=close;
+  const rb=$('j-report');if(rb)rb.onclick=()=>{const b=blanks(j,true);if(b.length&&rb.dataset.armed!=='1'){rb.dataset.armed='1';rb.textContent='空欄のまま報告する';$('rep-area').insertAdjacentHTML('afterbegin',`<p class="msg wait">まだ空いている欄：${b.map(i=>esc(TPL[j.tpl].slots[i])).join('、')}。現場にいるうちに撮っておくと、行き直しになりません。</p>`);return}
+    report(j)};
+  $('dcard').querySelectorAll('[data-shoot]').forEach(b=>b.onclick=()=>{curSlot={job:j.id,slot:b.dataset.shoot==='out'?null:+b.dataset.shoot};$('cam').click()});
+  $('dcard').querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{const slot=b.dataset.sample==='out'?null:+b.dataset.sample;const nm=slot==null?'欄の外':TPL[j.tpl].slots[slot];addPhoto(j.id,slot,samplePhoto(j,nm,hm(Date.now())),now())});
+  $('dcard').querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>openPhoto(b.dataset.ph))}
+function thumb(p,pick){const isP=String(p.id).startsWith('p');return `<button type="button" class="ph ${p.void?'void':''} ${isP?'pend':''} ${pick?'pick':''}" data-ph="${esc(p.id)}"><img alt="${esc((p.slot==null?'欄の外':'')+' 写真')}" src="${p.data}"><span>${p.at?hm(p.at):'撮影日時なし'}${isP?(pendingSaved?' 預け中':' この画面だけに一時保持中'):''}${p.void?' 取り消し':''}${pick?' 使う':''}</span></button>`}
+$('cam').onchange=async e=>{const f=e.target.files[0],target=curSlot;e.target.value='';if(!f||!target)return;
+  try{const data=await shrink(f);const at=f.lastModified&&Math.abs(Date.now()-f.lastModified)<7*864e5?new Date(f.lastModified).toISOString():null;addPhoto(target.job,target.slot,data,at)}catch(x){toast('この写真は読み込めませんでした。')}};
+function addPhoto(jobId,slot,data,at){
+  const j=jobOf(jobId);if(!j||j.owner!==L.who||j.confirmed)return;
+  const nm=slot==null?'欄の外':TPL[j.tpl].slots[slot];
+  const photo={id:pendingId(),gen:S.gen,job:jobId,slot,by:L.who,at,data,void:null,moves:[]};
+  if(!L.online){const saved=queuePending(photo);openJob(jobId,['wait',saved?`「${nm}」を撮りました。電波がないのでスマホに預けています。空欄はもう埋まって見えます。`:pendingWarning]);return}
+  const ok=mutate(()=>{const t=now();S.photos.push({id:S.seq++,job:jobId,slot,by:L.who,at,got:t,data,void:null,moves:[]});S.last[L.who]=t;logAdd(`${j.client}「${nm}」を撮った${at?'':'（撮影日時なし。届いた時刻で並べる）'}`,jobId)});
+  if(!ok){const saved=queuePending(photo);openJob(jobId,['wait',saved?'写真が届きませんでした。「電波あり」を押して再試行してください。':pendingWarning]);return}
+  openJob(jobId,['ok',`「${nm}」を撮りました。${at?'':'写真に撮影日時がないので、届いた時刻で並べます。'}`])}
+function report(j){
+  if(!L.online){const saved=queuePending({id:pendingId(),gen:S.gen,kind:'report',job:j.id,by:L.who,at:now()});openJob(j.id,['wait',saved?'報告を預けました。電波が戻ったら写真と一緒に届けます。':pendingWarning]);return}
+  if(!mutate(()=>{const x=jobOf(j.id);if(!x)return false;const b=blanks(x,false);x.reports.push({by:L.who,at:now(),blanks:b.length});logAdd(`${x.client}を報告した${b.length?`（空欄 ${b.length}）`:''}`,x.id)})){openJob(j.id,['ng','報告は保存できず、事務所に届いていません。もう一度お試しください。']);return}
+  openJob(j.id,['ok','報告しました。事務所の画面に届いています。'])}
+function flush(){
+  if(!pending.length)return;
+  let photos=0,reports=0,skipped=0;
+  const ok=mutate(()=>{const t=now();for(const p of pending){
+    const x=jobOf(p.job);if(p.gen!==S.gen||!x){skipped++;continue}if(delivered(p))continue;
+    S.last[p.by]=t;
+    if(p.kind==='report'){x.reports.push({by:p.by,at:p.at,blanks:blanks(x,false).length,pendingId:p.id});logAdd(`${x.client}を報告した（預けていた分）`,x.id);reports++;continue}
+    S.photos.push({id:S.seq++,job:p.job,slot:p.slot,by:p.by,at:p.at,got:t,data:p.data,void:null,moves:[],pendingId:p.id});logAdd(`${x.client}「${p.slot==null?'欄の外':TPL[x.tpl].slots[p.slot]}」を撮った（預けていた分）`,x.id);photos++;
+  }});
+  if(!ok){toast(pendingSaved?'事務所に届きませんでした。未送信のデータを残しました。「電波あり」を押して再試行してください。':pendingWarning);return}
+  pending=[];pendingSaved=savePending();renderAll();if(view&&view.type==='job')openJob(view.id);
+  const message=photos||reports?`写真${photos}枚、報告${reports}件が届きました。`:'新しく届いた記録はありません。';
+  toast(message+(skipped?`初期化などで対応する案件がなくなった${skipped}件は取り込みませんでした。`:'')+(!pendingSaved?'スマホ側の控えを消せませんでした。再読み込みしても同じ記録は重ねて取り込みません。':''));
+}
+
+/* ===== 写真を開く ===== */
+function findPhoto(id){return S.photos.find(p=>String(p.id)===String(id))||pending.find(p=>p.id===id)}
+function openPhoto(id){const p=findPhoto(id);if(!p)return;const j=jobOf(p.job);const isP=String(p.id).startsWith('p');const back=view&&view.type;const office=L.role==='office'&&L.tab==='office';
+  const nm=p.slot==null?'欄の外':TPL[j.tpl].slots[p.slot];
+  const canVoid=!office&&!p.void&&p.by===L.who&&!j.confirmed;
+  const moveOpts=['<option value="">別の欄へ動かす…</option>',...TPL[j.tpl].slots.map((s,i)=>i===p.slot?'':`<option value="${i}">${esc(s)}</option>`),p.slot==null?'':'<option value="out">欄の外</option>'].join('');
+  sheet(`<h2 id="d-title">${esc(j.client)}「${esc(nm)}」</h2><img class="big-ph" alt="${esc(nm)}の写真" src="${p.data}">
+  <p class="note">${esc(p.by)}／撮影 ${p.at?dt(p.at):'日時なし（届いた時刻で並べています）'}${p.got?`／届いた ${dt(p.got)}`:(pendingSaved?'／まだ届いていない（このスマホに預け中）':'／まだ届いていない（この画面だけに一時保持中）')}${p.void?`／取り消し（${esc(p.void.by)} ${hm(p.void.at)}）`:''}</p>
+  ${p.moves&&p.moves.length?`<p class="note">${p.moves.map(m=>`${esc(m.by)}が「${esc(m.from)}」から動かした（${hm(m.at)}）`).join('、')}</p>`:''}
+  <div class="acts">${canVoid?`<button type="button" class="btn sub" id="p-void">この写真を取り消す</button>`:''}${office&&!p.void&&!isP&&!j.confirmed?`<select id="p-move" style="width:auto">${moveOpts}</select>`:''}${office&&!p.void&&p.slot!=null&&!isP&&!j.confirmed?`<button type="button" class="btn sub" id="p-pick">この欄はこれを使う</button>`:''}<button type="button" class="btn sub" id="p-back">戻る</button></div>`);
+  $('p-back').onclick=()=>back==='ojob'?openOffice(p.job):back==='job'?openJob(p.job):close();
+  const v=$('p-void');if(v)v.onclick=()=>{if(v.dataset.armed!=='1'){v.dataset.armed='1';v.textContent='取り消す（記録には残る）';return}
+    if(isP){const next=pending.filter(q=>q.id!==p.id);if(!savePending(next)){toast('取り消しを保存できませんでした。写真は未送信のままです。');return}pending=next;pendingSaved=true;renderAll();openJob(p.job,['ok','預けていた写真を取り消しました。']);return}
+    if(!mutate(()=>{const x=S.photos.find(q=>q.id===p.id);if(!x||x.void)return false;x.void={by:L.who,at:now()};logAdd(`${j.client}「${nm}」の写真を取り消した`,j.id)}))return;openJob(p.job,['ok','写真を取り消しました。記録には残ります。'])};
+  const mv=$('p-move');if(mv)mv.onchange=()=>{if(!mv.value)return;const to=mv.value==='out'?null:+mv.value;const tn=to==null?'欄の外':TPL[j.tpl].slots[to];
+    if(!mutate(()=>{const x=S.photos.find(q=>q.id===p.id);if(!x)return false;x.moves.push({from:nm,to:tn,by:OFFICE,at:now()});x.slot=to;logAdd(`${j.client}の写真を「${nm}」から「${tn}」へ動かした`,j.id)})){mv.value='';return}openOffice(p.job,['ok',`「${tn}」へ動かしました。`])};
+  const pk=$('p-pick');if(pk)pk.onclick=()=>{if(!mutate(()=>{const x=jobOf(j.id);x.pick[p.slot]=p.id;logAdd(`${j.client}「${nm}」で使う写真を選んだ`,j.id)}))return;openOffice(p.job,['ok',`「${nm}」で使う写真を決めました。`])}}
+
+/* ===== 事務所 ===== */
+function pickOf(j,i){const ps=slotPhotos(j,i,false).filter(live);const chosen=ps.find(p=>p.id===j.pick[i]);return chosen||ps[ps.length-1]||null}
+function renderOffice(){
+  const js=S.jobs.filter(j=>j.date===today()||!j.confirmed);
+  const sts=js.map(j=>[j,status(j,'office')]);
+  $('office-note').textContent=`今日（${today()}）の案件と、確認がまだの案件 ${js.length}件。数は、事務所に届いた写真で数えています（スマホに預けたままの写真はまだ入りません）。`;
+  const c1=sts.filter(([,s])=>s.reported&&!s.confirmed).length,c2=sts.filter(([,s])=>s.b.length).length,c3=sts.filter(([,s])=>s.rt.length).length;
+  $('tiles').innerHTML=`<div class="tile t-ok"><span>届いた報告（確認まだ）</span><b>${c1}</b></div><div class="tile t-wait"><span>空欄のある案件</span><b>${c2}</b></div><div class="tile t-ng"><span>撮り直し待ち</span><b>${c3}</b></div>`;
+  $('lastbox').innerHTML='スマホから最後に届いた時刻：'+WORKERS.map(w=>`${esc(w)} ${S.last[w]?(day(S.last[w])===today()?hm(S.last[w]):dt(S.last[w])):'—'}`).join('、')+'。電波の悪い現場では、撮っていてもまだ届いていないことがあります。';
+  $('office').innerHTML=sts.map(([j,s])=>{const n=TPL[j.tpl].slots.length;return `<button type="button" class="row" data-ojob="${j.id}"><div><div class="name">${esc(j.client)}</div><div class="note">${esc(j.place)}／${esc(TPL[j.tpl].name)}／${esc(j.owner)}</div><div>${s.confirmed?'<span class="tag t-ok">確認済み</span>':s.reported?`<span class="tag t-ok">報告 ${hm(s.lastRep.at)}</span>`:'<span class="tag t-wait">報告まだ</span>'}${s.b.length?`<span class="tag t-wait">空欄 ${s.b.length}</span>`:''}${s.rt.length?`<span class="tag t-ng">撮り直し待ち ${s.rt.length}</span>`:''}</div></div><div style="font-size:22px;font-weight:700">${n-s.b.length}/${n}</div></button>`}).join('')||'<p class="empty">今日の案件はありません。</p>';
+  $('j-owner').innerHTML=WORKERS.map(w=>`<option>${esc(w)}</option>`).join('');
+  if(!$('j-tpl').options.length){$('j-tpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<option value="${k}">${esc(t.name)}</option>`).join('');}
+  $('j-preview').textContent='欄：'+TPL[$('j-tpl').value].slots.join('・')}
+$('j-tpl').onchange=()=>{$('j-preview').textContent='欄：'+TPL[$('j-tpl').value].slots.join('・')};
+$('j-add').onclick=()=>{if(L.role!=='office')return toast('案件を入れるのは事務所です。上の役割を「事務所」にすると確かめられます。');
+  const c=$('j-client').value.trim(),p=$('j-place').value.trim();if(!c||!p)return toast('お客さんと場所を入れます。');
+  if(!mutate(()=>{S.jobs.push({id:S.jseq++,client:c,place:p,owner:$('j-owner').value,tpl:$('j-tpl').value,date:today(),reports:[],confirmed:null,pick:{}});logAdd(`案件「${c}」を入れた（担当 ${$('j-owner').value}）`,null)}))return;
+  $('j-client').value='';$('j-place').value='';toast('案件を入れました。担当のスマホに届きます。')};
+function openOffice(id,msg){
+  const j=jobOf(id);if(!j)return;view={type:'ojob',id};const s=status(j,'office');const canAct=L.role==='office'&&!j.confirmed;
+  const slots=TPL[j.tpl].slots.map((nm,i)=>{const ps=slotPhotos(j,i,false),has=ps.some(live),rt=openRetakes(j,i,false,false),pk=pickOf(j,i);
+    return `<div class="slot ${has?'':'blank'} ${rt.length?'retake':''}"><h3>${esc(nm)} ${has?(ps.filter(live).length>1?`<span class="tag t-wait">${ps.filter(live).length}枚（使う写真を選ぶ）</span>`:'<span class="tag t-ok">届いた</span>'):'<span class="tag t-wait">空欄</span>'}${rt.length?'<span class="tag t-ng">撮り直し待ち</span>':''}</h3>
+    ${rt.map(r=>`<div class="retake-note">撮り直しを頼んだ：${esc(r.note)}（${hm(r.at)}）${canAct?` <button type="button" class="btn sub small" data-rcancel="${r.id}">頼むのをやめる</button>`:''}</div>`).join('')}
+    <div class="thumbs">${ps.map(p=>thumb(p,pk&&p.id===pk.id&&ps.filter(live).length>1)).join('')}</div>
+    ${canAct&&!rt.length?`<div class="acts" style="margin:8px 0 0"><button type="button" class="btn sub small" data-retake="${i}">撮り直しを頼む</button></div>`:''}</div>`}).join('');
+  const out=S.photos.filter(p=>p.job===j.id&&p.slot==null);
+  sheet(`<h2 id="d-title">${esc(j.client)}</h2><p class="note" style="margin:0">${esc(j.place)}／${esc(TPL[j.tpl].name)}／担当 ${esc(j.owner)}／${s.reported?`報告 ${hm(s.lastRep.at)}${s.lastRep.blanks?`（そのとき空欄 ${s.lastRep.blanks}）`:''}`:'報告まだ'}</p>
+  ${msg?`<p class="msg ${msg[0]}">${esc(msg[1])}</p>`:''}${L.role!=='office'?'<p class="msg wait">撮り直しの依頼・欄への移動・確認は事務所の役目です。上の役割を「事務所」にすると確かめられます。</p>':''}
+  ${slots}
+  <div class="slot"><h3>欄の外の写真 ${out.filter(live).length?`<span class="tag t-wait">${out.filter(live).length}枚（欄へ動かす）</span>`:''}</h3><div class="thumbs">${out.map(p=>thumb(p)).join('')||'<span class="note">なし</span>'}</div>${out.length?'<p class="note" style="margin:6px 0 0">写真を開いて「別の欄へ動かす」を選びます（1枚数秒）。</p>':''}</div>
+  <div class="acts">${canAct?`<button type="button" class="btn" id="o-confirm" ${s.b.length||s.rt.length?'':''}>確認済みにする</button>`:''}${j.confirmed?`<span class="tag t-ok">確認済み（${esc(j.confirmed.by)} ${hm(j.confirmed.at)}）</span>${L.role==='office'?'<button type="button" class="btn sub" id="o-unconfirm">確認済みを戻す</button>':''}`:''}<button type="button" class="btn sub" id="o-print">報告書を書き出す</button><button type="button" class="btn sub" id="o-close">閉じる</button></div>`);
+  $('o-close').onclick=close;
+  $('dcard').querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>openPhoto(b.dataset.ph));
+  $('dcard').querySelectorAll('[data-retake]').forEach(b=>b.onclick=()=>retakeForm(j,+b.dataset.retake));
+  $('dcard').querySelectorAll('[data-rcancel]').forEach(b=>b.onclick=()=>{if(!mutate(()=>{const r=S.retakes.find(x=>x.id===+b.dataset.rcancel);if(!r)return false;r.cancel={by:OFFICE,at:now()};logAdd(`${j.client}「${TPL[j.tpl].slots[r.slot]}」の撮り直しを頼むのをやめた`,j.id)}))return;openOffice(j.id,['ok','撮り直しを頼むのをやめました。'])});
+  const oc=$('o-confirm');if(oc)oc.onclick=()=>{if((s.b.length||s.rt.length)&&oc.dataset.armed!=='1'){oc.dataset.armed='1';oc.textContent=`空欄${s.b.length}・撮り直し待ち${s.rt.length}のまま確認する`;return}
+    if(!mutate(()=>{const x=jobOf(j.id);x.confirmed={by:OFFICE,at:now()};logAdd(`${x.client}を確認済みにした`,x.id)}))return;openOffice(j.id,['ok','確認済みにしました。報告書を書き出せます。'])};
+  const ou=$('o-unconfirm');if(ou)ou.onclick=()=>{if(!mutate(()=>{const x=jobOf(j.id);x.confirmed=null;logAdd(`${x.client}の確認済みを戻した`,x.id)}))return;openOffice(j.id,['ok','確認済みを戻しました。'])};
+  $('o-print').onclick=()=>printReport(j)}
+function retakeForm(j,i){const nm=TPL[j.tpl].slots[i];
+  sheet(`<h2 id="d-title">撮り直しを頼む：${esc(nm)}</h2><p class="note">次に担当のスマホが電波のあるところで開いたときに届き、その欄が赤くなります。急ぐときは電話で伝えます。</p>
+  <label>理由（選ぶか、書く）<select id="r-sel"><option>ピントが合っていない</option><option>暗くて見えない</option><option>型番が読めない</option><option>直した箇所が写っていない</option><option value="">書く</option></select></label>
+  <label style="margin-top:8px" class="hidden" id="r-free-l">理由<input id="r-free" maxlength="60"></label>
+  <div class="acts"><button type="button" class="btn" id="r-ok">頼む</button><button type="button" class="btn sub" id="r-no">やめる</button></div>`);
+  $('r-sel').onchange=()=>$('r-free-l').classList.toggle('hidden',$('r-sel').value!=='');
+  $('r-no').onclick=()=>openOffice(j.id);
+  $('r-ok').onclick=()=>{const note=$('r-sel').value||$('r-free').value.trim();if(!note)return toast('理由を入れます。');
+    if(!mutate(()=>{S.retakes.push({id:S.rseq++,job:j.id,slot:i,note,by:OFFICE,at:now(),cancel:null});logAdd(`${j.client}「${nm}」の撮り直しを頼んだ：${note}`,j.id)}))return;openOffice(j.id,['ok',`「${nm}」の撮り直しを頼みました。`])}}
+function printReport(j){
+  const rows=TPL[j.tpl].slots.map((nm,i)=>{const p=pickOf(j,i);return `<figure>${p?`<img alt="${esc(nm)}" src="${p.data}">`:'<div style="height:120px;border:1px dashed #999;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#8E3A2E;font-weight:700">写真なし</div>'}<figcaption><b>${esc(nm)}</b>　${p?(p.at?dt(p.at):'撮影日時なし'):''}</figcaption></figure>`}).join('');
+  sheet(`<h2 id="d-title" class="no-print">報告書（見本）</h2>${j.confirmed?'':'<p class="msg wait no-print">まだ確認済みにしていません。提出する前に、事務所で中身を確かめて確認済みにします。</p>'}
+  <div class="rep"><h3>作業報告書</h3><table><tr><th>お客さん</th><td>${esc(j.client)}</td></tr><tr><th>場所</th><td>${esc(j.place)}</td></tr><tr><th>作業</th><td>${esc(TPL[j.tpl].name)}</td></tr><tr><th>日付</th><td>${esc(j.date)}</td></tr><tr><th>担当</th><td>${esc(j.owner)}</td></tr><tr><th>確認</th><td>${j.confirmed?`${esc(j.confirmed.by)} ${dt(j.confirmed.at)}`:'まだ'}</td></tr></table><div class="grid">${rows}</div></div>
+  <div class="acts"><button type="button" class="btn" id="pr-go">印刷する（PDFにする）</button><button type="button" class="btn sub" id="pr-back">戻る</button></div>`);
+  $('pr-back').onclick=()=>openOffice(j.id);
+  $('pr-go').onclick=()=>{try{window.print()}catch(e){toast('この画面では印刷が使えません。公開サイトで開けば、印刷からPDFにできます。')}}}
+
+/* ===== 記録 ===== */
+function renderLog(){const rows=[...S.log].reverse();$('logbody').innerHTML=rows.length?rows.map(e=>`<div class="ent"><div>${esc(e.text)}</div><div class="note">${esc(e.by)}　${dt(e.at)}</div></div>`).join(''):'<p class="empty">まだ記録はありません。</p>'}
+
+/* ===== 共通 ===== */
+let view=null;
+function sheet(html){$('dcard').innerHTML=html;$('sheet').classList.add('on');$('dcard').scrollTop=0}
+function close(){$('sheet').classList.remove('on');view=null;renderAll()}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))close()});
+function renderAll(){renderBar();renderField();renderOffice();renderLog()}
+$('field').addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(b)openJob(+b.dataset.job)});
+$('office').addEventListener('click',e=>{const b=e.target.closest('[data-ojob]');if(b)openOffice(+b.dataset.ojob)});
+$('r-field').onclick=()=>{L.role='field';ss.set('role','field');if(L.tab==='office'){L.tab='field';ss.set('tab','field')}renderAll()};
+$('r-office').onclick=()=>{L.role='office';ss.set('role','office');if(L.tab==='field'){L.tab='office';ss.set('tab','office')}renderAll()};
+$('who').onchange=()=>{L.who=$('who').value;ss.set('who',L.who);renderAll()};
+$('n-off').onclick=()=>{L.online=false;ss.set('online','0');renderAll()};
+$('n-on').onclick=()=>{L.online=true;ss.set('online','1');flush();renderAll()};
+['field','office','log'].forEach(t=>$('tab-'+t).onclick=()=>{L.tab=t;ss.set('tab',t);renderAll()});
+window.addEventListener('storage',e=>{if(e.key!==KEY)return;const f=read();if(!f)return;S=f;renderAll();if(view&&view.type==='job')openJob(view.id);else if(view&&view.type==='ojob')openOffice(view.id)});
+$('b-reset').onclick=()=>{const b=$('b-reset');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='写真と記録を全部消して戻す';setTimeout(()=>{b.dataset.armed='';b.textContent='最初の状態に戻す'},4000);return}
+  const fresh=seed();fresh.gen=Math.max(fresh.gen,(S.gen||0)+1);if(!write(fresh)){toast('初期化を保存できませんでした。写真と記録はそのままです。');return}
+  S=fresh;pending=[];pendingSaved=savePending();b.dataset.armed='';b.textContent='最初の状態に戻す';close();toast(pendingSaved?'最初の状態に戻しました。':'現場報告を初期化しました。スマホ側の古い控えは消せませんでしたが、取り込みの対象から外しました。')};
+let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();renderAll()}},60e3);
+renderAll();
+</script>
+</body>
+</html>

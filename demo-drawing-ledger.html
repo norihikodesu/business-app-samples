@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「前と同じので」にすぐ答える図面・見積台帳（動く見本）</title>
+<meta name="description" content="型式から前回の図面と見積を探し、版の違いを確かめる流れを架空データで試せる操作デモです。">
+<meta property="og:title" content="「前と同じので」にすぐ答える図面・見積台帳（動く見本）">
+<meta property="og:description" content="型式から前回の図面と見積を探し、版の違いを確かめる流れを架空データで試せる操作デモです。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="個人サイト">
+<meta property="og:locale" content="ja_JP">
+<meta name="theme-color" content="#f1f4f2">
+
+<style>
+/* VOICE: 小さな加工会社の事務所。電話口で「前と同じので」と言われた瞬間
+   IDEA: 型式ごとの綴じ込み。図面の版と、それで出した見積が並んで綴じてある
+   PICTURE: 型式を打つと、版の帯と見積の行が並ぶ台帳の1ページ
+   COLOUR and TYPE: 見本ページと同じ黄の札色と濃紺の文字、角ゴシック
+   LAYOUT: 上で役割を選び、タブで社内の画面／出先のスマホ／作業場／記録 */
+:root{--bg:#F7F4EE;--card:#FFFFFF;--ink:#1E2A33;--muted:#55616B;--line:#D9D5CC;--accent:#E3B341;--accent-soft:#F8EBC8;--ok:#1E5E36;--okbg:#DCEFE2;--warn:#8E3A2E;--warnbg:#F3E1DE;--wait:#8A5A12;--waitbg:#F6EBD9}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#F7F4EE,#171C20);--card:light-dark(#FFFFFF,#222A30);--ink:light-dark(#1E2A33,#ECE8E1);--muted:light-dark(#55616B,#A9B3BA);--line:light-dark(#D9D5CC,#3A444C);--accent-soft:light-dark(#F8EBC8,#45391C);--ok:light-dark(#1E5E36,#8FD3A7);--okbg:light-dark(#DCEFE2,#203A2A);--warn:light-dark(#8E3A2E,#F2A89C);--warnbg:light-dark(#F3E1DE,#4A2622);--wait:light-dark(#8A5A12,#F0C77E);--waitbg:light-dark(#F6EBD9,#45361C)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+header h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.3}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+h2{font-size:19px;margin:16px 0 6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--card);color:var(--ink);padding:10px 14px;font:inherit;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.tabs button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;font:inherit;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin:8px 0}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible,label.btn:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.btn.sub{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.btn.acc{background:var(--accent);color:#26323B}
+.btn.small{min-height:36px;padding:4px 10px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.search{font-size:22px;font-weight:700;letter-spacing:.04em}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.row:hover{border-color:var(--accent)}
+.name{font-weight:700;overflow-wrap:anywhere}
+.code{font-family:Consolas,"BIZ UDGothic",monospace;font-weight:700}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap;margin:2px 2px 0 0}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-ng{background:var(--warnbg);color:var(--warn)}.t-wait{background:var(--waitbg);color:var(--wait)}.t-new{background:var(--accent-soft);color:var(--ink)}
+.note{font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);padding:20px;text-align:center}
+.revs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.rev{border:2px solid var(--line);border-radius:10px;padding:4px 10px;font-size:14px;background:var(--card)}
+.rev.latest{border-color:var(--ink);font-weight:700}
+.rev.hold{border-color:var(--warn);color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700;font-size:13px}
+td.n{text-align:right;white-space:nowrap}
+.qrow-last td{background:var(--accent-soft)}
+.msg{margin:10px 0;padding:10px 12px;border-radius:10px;font-weight:700}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.ng{background:var(--warnbg);color:var(--warn)}.msg.wait{background:var(--waitbg);color:var(--wait)}
+.dwg{background:#fff;border-radius:10px;border:2px solid var(--line);display:block;width:100%;max-width:520px}
+.dwg.small{max-width:180px}
+.inbox{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:2px dashed var(--accent);border-radius:12px;padding:10px 12px;background:var(--card)}
+.inbox .ic{font-size:28px}
+@media(max-width:560px){.inbox{grid-template-columns:minmax(0,1fr)}.inbox .ic{display:none}}
+.choice{display:grid;gap:6px}
+.choice label{flex-direction:row;align-items:center;gap:10px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink);font-size:16px;cursor:pointer}
+.choice label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.choice input{width:22px;height:22px;min-height:0;flex:0 0 auto}
+.sheet{position:fixed;inset:0;background:rgba(10,14,18,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.card{background:var(--card);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 24px;border-top:6px solid var(--accent)}
+@media(min-width:760px){.sheet{align-items:center}.card{border-radius:18px}}
+.card h2{margin:0 0 4px;font-size:22px;line-height:1.35}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ent{display:grid;gap:2px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.offline{background:var(--waitbg);color:var(--wait);border-radius:10px;padding:8px 12px;font-weight:700;margin-bottom:10px}
+.phone{max-width:420px;margin:0 auto;border:3px solid var(--ink);border-radius:22px;padding:14px;background:var(--card)}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+footer p:last-child{font-weight:700}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;display:none;z-index:10;max-width:90vw}
+.hidden{display:none!important}
+
+/* Shared visual layer: neutral palette, sans type scale, 8px spacing units. */
+:root{color-scheme:light dark;--bg:#f1f4f2;--card:#fff;--ink:#14231c;--muted:#46554d;--line:#c7d2ca;--accent:#176a49;--accent-ink:#144a33;--accent-soft:#deedd8;--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-5:48px;--space-6:64px;--site-font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}
+@supports(color:light-dark(#000,#fff)){:root{--bg:light-dark(#f1f4f2,#141c17);--card:light-dark(#fff,#202b24);--ink:light-dark(#14231c,#e9efe9);--muted:light-dark(#46554d,#b6c2b8);--line:light-dark(#c7d2ca,#3c4b41);--accent:#176a49;--accent-ink:light-dark(#144a33,#c4e8d2);--accent-soft:light-dark(#deedd8,#263a2e)}}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{color:var(--ink)!important;background:var(--bg)!important;font-family:var(--site-font)!important;font-size:16px!important;line-height:1.7!important;letter-spacing:0!important}
+h1,h2,h3,h4,.scene .say,.sticky,.board{color:var(--ink);font-family:var(--site-font)!important;letter-spacing:0!important}
+h1{font-size:clamp(2rem,4.4vw,3.35rem)!important;font-weight:750!important;line-height:1.22!important}
+h2{font-size:clamp(1.5rem,3vw,2.1rem)!important;font-weight:700!important;line-height:1.35!important}
+h3{font-size:clamp(1.125rem,2.1vw,1.4rem)!important;font-weight:700!important;line-height:1.45!important}
+.sub,.small,.note,.inhouse,.fig-note{color:var(--muted)!important;line-height:1.6!important}
+a{ text-underline-offset:4px }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #176a49!important;outline-offset:3px!important}
+button,input,select,textarea,.btn,.tab,.chip,.tag{font-family:var(--site-font)!important;border-radius:3px!important}
+input,select,textarea{color:var(--ink)!important;background:var(--bg)!important;border-color:var(--line)!important}
+.panel,.card,.row,.fig,.day,.flow .box,.files,.board,.sticky,.tile{border-radius:4px!important;box-shadow:none!important}
+h2 span{background:transparent!important}.fig{background:#e8eeea!important}.day .now{background:#e8eeea!important}
+.sticky,.board{transform:none!important;background:#e1ecd9!important}.sticky:before{display:none!important}.end{border-top-width:2px!important}
+.wrap,.col,.wide{padding-left:clamp(var(--space-2),4vw,var(--space-5))!important;padding-right:clamp(var(--space-2),4vw,var(--space-5))!important}
+.acts,.bar{gap:var(--space-1)!important}.grid2,.grid3,.tiles,.list{gap:var(--space-2)!important}
+@media(max-width:600px){body{font-size:16px!important}h1{font-size:clamp(1.9rem,8vw,2.7rem)!important}h2{font-size:clamp(1.4rem,6vw,1.8rem)!important}.wrap,.col,.wide{padding-left:16px!important;padding-right:16px!important}}
+
+:root{color-scheme:light}
+@supports(color:light-dark(#000,#fff)){:root{color-scheme:light dark}}
+.techband h2 span{background:transparent!important}
+</style>
+</head>
+<body>
+<nav aria-label="&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;"><a href="index.html">&#20491;&#20154;&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;</a></nav>
+
+<div class="wrap">
+<header>
+<h1>「前と同じので」と言われたら、10秒で前回の組を出す</h1>
+<p>見積書を決まったフォルダに置くと型式の候補が出て、図面の版と組にして台帳に入る見本です。型式を打てば、前回の図面の版・見積番号・数量・単価・受注か見送りかが並んで出ます。入れた内容は、この画面を開いている人のブラウザの中にだけ残ります。</p>
+<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">確かめ方（3分）と、この見本で見せていないこと</summary>
+<ol style="margin:8px 0;padding-left:1.3em">
+<li>「社内の画面」の検索に <b>kb220</b> と打つ（ハイフンや大文字小文字は気にしません）。前回の組（図面の版と見積）が出て、「前回の見積はB版、今の最新はC版」と図面が変わったことも出ます。</li>
+<li>「決まったフォルダ」に届いている見積書を開く。読み取った型式の候補と図面の版が一覧で出るので、選んで「この組で残す」を押す。見積書の版と最新の版が食い違うと、社長の確定待ちになります。</li>
+<li>役割を「社長」にすると、確定待ちの組と図面の版を、一覧から選んで確定できます。</li>
+<li>見積の行で「受注」か「見送り」を付ける（見送りは理由を選ぶだけ）。</li>
+<li>「出先のスマホ」を開く。担当の取引先の型式・前回の日付・見積番号だけが出て、金額は出ません。電話で受けた用件は、型式を選んでメモできます。</li>
+<li>「作業場」を開く。図面だけが出て、金額は出ません。古い版には「古い版」の印が付きます。</li>
+</ol>
+<p class="note" style="margin:0"><b>この見本で見せていないこと：</b>会社のパソコンがフォルダを見張って見積書のPDFやExcelの文字を読み取る動き（ここでは見本の見積書の文字と、置いたファイルの名前から候補を出します）、紙の図面のスキャン、中身に鍵をかけて一時保管へ送る流れ、複数の人での共有、PDFの書き出し、控え。これらは見本ページの設計の説明だけで、ここでは動きません。</p>
+</details>
+</header>
+
+<div class="bar">
+<span class="note">役割：</span>
+<div class="seg" role="group" aria-label="役割">
+<button type="button" id="r-office" aria-pressed="true">事務所</button>
+<button type="button" id="r-boss" aria-pressed="false">社長（版を確定する人）</button>
+<button type="button" id="r-shop" aria-pressed="false">作業場</button>
+</div>
+</div>
+
+<div class="tabs" role="tablist">
+<button type="button" role="tab" id="tab-office" aria-selected="true">社内の画面</button>
+<button type="button" role="tab" id="tab-phone" aria-selected="false">出先のスマホ</button>
+<button type="button" role="tab" id="tab-shop" aria-selected="false">作業場</button>
+<button type="button" role="tab" id="tab-log" aria-selected="false">記録</button>
+</div>
+
+<section id="v-office">
+<div id="office-guard"></div>
+<label>型式で探す<input id="q" class="search" placeholder="例：KB-220" autocomplete="off" inputmode="latin"></label>
+<div id="results" class="list" style="margin-top:8px"></div>
+<h2>決まったフォルダに届いたもの</h2>
+<p class="note" style="margin:0 0 6px">見積書のPDFや図面をここに保存すると、会社のパソコンが拾って型式の候補を出します。組にして残すまで、ここに並びます。</p>
+<div id="inbox" class="list"></div>
+<div class="acts">
+<button type="button" class="btn sub" id="add-q">見本の見積書を保存する</button>
+<button type="button" class="btn sub" id="add-d">見本の図面を保存する</button>
+<label class="btn sub" for="file" style="flex-direction:row;color:var(--ink)">手元のファイルを置く</label>
+<input type="file" id="file" class="hidden" accept=".pdf,.xlsx,.xls,image/*">
+</div>
+<div id="hold-box"></div>
+<div class="acts"><button type="button" class="btn sub" id="csv">台帳を書き出す（CSV）</button></div>
+<div id="csv-out"></div>
+</section>
+
+<section id="v-phone" class="hidden">
+<div class="phone">
+<p class="note" style="margin:0">営業の佐藤（架空）のスマホ。担当の取引先（<span id="p-cust"></span>）の分だけ、前もって受け取った一覧です。<b>金額は入っていません。</b></p>
+<div class="seg" role="group" aria-label="このスマホの電波" style="margin:8px 0">
+<button type="button" id="n-on" aria-pressed="true">電波あり</button>
+<button type="button" id="n-off" aria-pressed="false">電波なし</button>
+</div>
+<div id="p-offline"></div>
+<label>型式で探す<input id="pq" class="search" placeholder="例：KB220" autocomplete="off"></label>
+<div id="p-list" class="list" style="margin-top:8px"></div>
+<h2>電話で受けた用件をメモする</h2>
+<div class="choice" id="p-kind"></div>
+<label style="margin-top:8px">型式<select id="p-model"></select></label>
+<label style="margin-top:8px">ひとこと（任意）<input id="p-note" maxlength="60" placeholder="例：数量は前回と同じ、納期は来月末"></label>
+<div class="acts"><button type="button" class="btn" id="p-send">メモを送る</button></div>
+<div id="p-msg"></div>
+</div>
+</section>
+
+<section id="v-shop" class="hidden">
+<p class="note" style="margin:0 0 6px">作業場の画面です。図面だけを見られ、金額や取引の中身は出ません。</p>
+<label>型式で探す<input id="sq" class="search" placeholder="例：SP-12" autocomplete="off"></label>
+<div id="s-list" class="list" style="margin-top:8px"></div>
+</section>
+
+<section id="v-log" class="hidden">
+<p class="note" style="margin:0 0 6px">組にした・版を確定した・受注や見送りを付けた・取り消した・出先からメモが届いた、の記録です。取り消しても元の記録は消えず、取り消した印が付きます。</p>
+<div class="panel" id="logbody"></div>
+</section>
+
+<footer>
+<div class="acts"><button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button></div>
+<p class="note">取引先・型式・図面・金額はすべて架空です。版は取引先の版番号と発行日で決め、ファイル名の「最新」や保存した時刻では決めません。仕組みの説明は<a href="drawing-ledger.html">図面・見積台帳の見本の紹介</a>、鍵のかけ方・控え・取り消しは<a href="common.html">共通の作り方</a>にあります。</p>
+<p>このページは見本の紹介です。画面は架空のデータで作った再現です。</p>
+</footer>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="d-title"><div class="card" id="dcard"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const KEY='daicho-demo-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>new Date().toISOString();
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dt=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const yen=n=>n.toLocaleString('ja-JP');
+const fold=s=>String(s||'').normalize('NFKC').toUpperCase().replace(/[\s\-_ー－‐・]/g,'');
+const ss={get:(k,d)=>{try{return sessionStorage.getItem(k)??d}catch(e){return d}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3200)}
+
+const OFFICE='事務の田中（架空）',BOSS='社長（架空）',SALES='営業の佐藤（架空）',SHOP='作業場';
+const CUST={hk:'ひかり精機（架空）',kn:'港南工業（架空）',as:'あさひ製作所（架空）'};
+const SALES_CUST=['hk','kn'];
+const MODELS={'KB-220':{name:'ブラケット',cust:'hk',shape:'bracket'},'KB-310':{name:'ブラケット（大）',cust:'hk',shape:'bracket'},'SP-12':{name:'スペーサー',cust:'kn',shape:'spacer'},'HG-05':{name:'ヒンジ',cust:'as',shape:'hinge'}};
+const REASONS=['価格が合わなかった','納期が合わなかった','仕様が変わった','先方の計画がなくなった','その他'];
+
+/* ===== 図面（その場で描く） ===== */
+function dwgSvg(model,rev,issued,cls){const m=MODELS[model]||{name:'部品',shape:'bracket'};let body='';
+  if(m.shape==='bracket')body=`<path d="M40 40 h140 v30 h-110 v80 h-30 z" fill="none" stroke="#1E2A33" stroke-width="2"/><circle cx="150" cy="55" r="7" fill="none" stroke="#1E2A33" stroke-width="2"/><circle cx="55" cy="130" r="7" fill="none" stroke="#1E2A33" stroke-width="2"/>${rev>='B'?'<circle cx="55" cy="100" r="5" fill="none" stroke="#1E2A33" stroke-width="2"/>':''}${rev>='C'?'<path d="M180 40 l-12 0 l12 12 z" fill="#1E2A33"/>':''}<text x="110" y="34" font-size="9" text-anchor="middle">140</text><text x="24" y="100" font-size="9" transform="rotate(-90 24 100)">110</text>`;
+  else if(m.shape==='spacer')body=`<circle cx="110" cy="95" r="${rev>='B'?52:48}" fill="none" stroke="#1E2A33" stroke-width="2"/><circle cx="110" cy="95" r="18" fill="none" stroke="#1E2A33" stroke-width="2"/><text x="110" y="40" font-size="9" text-anchor="middle">φ${rev>='B'?'52':'48'}${rev>='C'?'（面取りC1）':''}</text>`;
+  else body=`<rect x="40" y="60" width="70" height="60" fill="none" stroke="#1E2A33" stroke-width="2"/><rect x="110" y="60" width="70" height="60" fill="none" stroke="#1E2A33" stroke-width="2"/><circle cx="110" cy="90" r="8" fill="none" stroke="#1E2A33" stroke-width="2"/><text x="110" y="52" font-size="9" text-anchor="middle">140</text>`;
+  return `<svg class="dwg ${cls||''}" viewBox="0 0 320 180" role="img" aria-label="${esc(model)} ${esc(rev)}版の図面（見本）"><rect x="4" y="4" width="312" height="172" fill="#fff" stroke="#1E2A33" stroke-width="1.5"/>${body}<rect x="210" y="118" width="102" height="54" fill="none" stroke="#1E2A33"/><text x="216" y="134" font-size="10" font-weight="700">${esc(model)}</text><text x="216" y="148" font-size="9">${esc(m.name)}</text><text x="216" y="162" font-size="9">${esc(rev)}版 ${esc(issued)}</text><text x="214" y="112" font-size="8" fill="#8E3A2E">見本の図面</text></svg>`}
+
+/* ===== 保存 ===== */
+function seed(){
+  let ds=1,qs=1;
+  const D=(model,rev,issued)=>({id:ds++,model,rev,issued,file:`${model}_${rev}.pdf`,status:'ok',by:BOSS,at:issued+'T09:00:00',void:null});
+  const drawings=[D('KB-220','A','2024-04-10'),D('KB-220','B','2025-06-02'),D('KB-220','C','2026-03-02'),D('KB-310','A','2025-01-20'),D('SP-12','A','2023-11-01'),D('SP-12','B','2025-09-15'),D('HG-05','A','2025-05-01')];
+  const Q=(no,date,model,rev,qty,unit,status,reason)=>{const d=drawings.find(x=>x.model===model&&x.rev===rev);return {id:qs++,no,date,cust:MODELS[model].cust,model,drawing:d.id,qty,unit,status,reason:reason||'',state:'ok',by:OFFICE,at:date+'T15:00:00',void:null,file:`${no}.pdf`}};
+  const quotes=[Q('Q-2025-0108','2025-01-15','KB-220','A',200,380,'受注'),Q('Q-2025-0611','2025-06-20','KB-220','B',300,410,'受注'),Q('Q-2025-0702','2025-07-03','KB-310','A',100,720,'見送り','価格が合わなかった'),Q('Q-2025-0930','2025-09-30','SP-12','B',1000,45,'受注'),Q('Q-2026-0201','2026-02-01','HG-05','A',50,1200,'送った')];
+  const inbox=[
+    {id:1,kind:'quote',file:'見積書_ひかり精機_20261201.pdf',text:'御見積書 Q-2026-1201 ひかり精機（架空）御中 品名 ブラケット 型式 KB220 図面 B版 数量 300 単価 430',guess:{no:'Q-2026-1201',models:['KB-220'],rev:'B',qty:300,unit:430,cust:'hk'},at:now()},
+    {id:2,kind:'drawing',file:'SP-12_改訂_最新.pdf',text:'SP-12 スペーサー 版 C 発行 2026-11-20 港南工業（架空）',guess:{models:['SP-12'],rev:'C',issued:'2026-11-20'},at:now()},
+  ];
+  return {gen:Date.now(),drawings,quotes,inbox,memos:[],log:[],extra:{},ds,qs,is:3,ms:1}}
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return undefined}}
+function write(state=S){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}
+const initial=read();let S=initial||seed();
+const originalModels={...MODELS};
+function syncModels(){for(const k of Object.keys(MODELS))if(!Object.prototype.hasOwnProperty.call(originalModels,k))delete MODELS[k];Object.assign(MODELS,originalModels,S.extra||{})}
+syncModels();
+function mutate(fn){
+  const stored=read();if(stored===undefined){toast('保存先を開けませんでした。もう一度お試しください。');return false}
+  const previous=stored||S;S=JSON.parse(JSON.stringify(previous));syncModels();
+  const result=fn();if(result===false||!write()){S=previous;syncModels();renderAll();if(result!==false)toast('保存できませんでした。入力を確認して、もう一度お試しください。');return false}
+  renderAll();return true;
+}
+const L={role:ss.get('role','office'),tab:ss.get('tab','office'),online:ss.get('online','1')==='1'};
+const pendingWarning='メモを保存できませんでした。この画面を閉じずに「電波あり」を押して再試行してください。';
+const pendingId=p=>p.pendingId||JSON.stringify([p.at,p.model,p.kind,p.note,p.by]);
+const delivered=(p,state=S)=>state.memos.some(m=>m.pendingId===pendingId(p));
+const sameGeneration=(p,state=S)=>p.gen?p.gen===state.gen:Date.parse(p.at)>=state.gen;
+let pending=[],pendingSaved=true;
+try{
+  const saved=JSON.parse(sessionStorage.getItem('pend')||'[]');
+  const rows=Array.isArray(saved)?saved.filter(p=>p&&typeof p.model==='string'&&typeof p.note==='string'&&typeof p.by==='string'&&Number.isFinite(Date.parse(p.at))&&(!p.gen||Number.isSafeInteger(p.gen)&&p.gen>0)):[];
+  if(!initial&&rows.length){
+    const latest=rows.reduce((generation,p)=>Math.max(generation,p.gen||0),0);
+    S.gen=latest||rows.reduce((first,p)=>Math.min(first,Date.parse(p.at)),Infinity);
+  }
+  pending=rows.filter(p=>sameGeneration(p)&&!delivered(p));
+}catch(e){}
+if(initial===null)write();
+const savePend=()=>{try{sessionStorage.setItem('pend',JSON.stringify(pending));return true}catch(e){return false}};
+const actor=()=>L.role==='boss'?BOSS:L.role==='shop'?SHOP:OFFICE;
+function logAdd(text){S.log.push({at:now(),by:actor(),text})}
+
+/* ===== 台帳の計算 ===== */
+const liveD=d=>!d.void&&d.status==='ok';
+const revsOf=m=>S.drawings.filter(d=>d.model===m&&!d.void).sort((a,b)=>a.issued<b.issued?1:-1);
+const latestOf=m=>revsOf(m).find(liveD)||null;
+const quotesOf=m=>S.quotes.filter(q=>q.model===m&&!q.void).sort((a,b)=>a.date<b.date?1:-1);
+const dOf=id=>S.drawings.find(d=>d.id===id);
+function models(){const set=new Set([...Object.keys(MODELS),...S.drawings.map(d=>d.model),...S.quotes.map(q=>q.model)]);return [...set].sort()}
+function find(q){const f=fold(q);if(!f)return [];return models().filter(m=>fold(m).includes(f)||fold((MODELS[m]||{}).name).includes(f))}
+function guessModels(text){const f=fold(text);const hit=models().filter(m=>f.includes(fold(m)));const re=[...String(text).normalize('NFKC').toUpperCase().matchAll(/([A-Z]{2,3})[\s\-_]?(\d{2,4})/g)].map(x=>`${x[1]}-${x[2]}`);return [...new Set([...hit,...re])]}
+
+/* ===== 上の帯 ===== */
+function renderBar(){['office','boss','shop'].forEach(r=>$('r-'+r).setAttribute('aria-pressed',String(L.role===r)));
+  ['office','phone','shop','log'].forEach(t=>{$('tab-'+t).setAttribute('aria-selected',String(L.tab===t));$('v-'+t).classList.toggle('hidden',L.tab!==t)})}
+
+/* ===== 社内の画面 ===== */
+function modelCard(m){const lt=latestOf(m),qs=quotesOf(m),last=qs.find(q=>q.state==='ok');const mm=MODELS[m]||{name:'（未登録の品名）',cust:null};
+  const lastD=last?dOf(last.drawing):null;const changed=last&&lt&&lastD&&lastD.id!==lt.id;
+  const holdRevs=revsOf(m).filter(d=>d.status==='hold');
+  return `<div class="panel"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline"><span class="code" style="font-size:22px">${esc(m)}</span><span class="name">${esc(mm.name)}</span><span class="note">${esc(CUST[mm.cust]||'')}</span></div>
+  <div class="revs">${revsOf(m).map(d=>`<span class="rev ${lt&&d.id===lt.id?'latest':''} ${d.status==='hold'?'hold':''}">${esc(d.rev)}版 ${esc(d.issued)}${lt&&d.id===lt.id?'（最新）':''}${d.status==='hold'?'（確定待ち）':''}</span>`).join('')||'<span class="note">図面がまだありません</span>'}</div>
+  ${last?`<p class="msg ${changed?'wait':'ok'}" style="margin:6px 0">前回の組：${esc(last.date)} ${esc(last.no)}／${lastD?esc(lastD.rev)+'版':'版なし'}／${yen(last.qty)}個 単価${yen(last.unit)}円／${esc(last.status)}${changed?`<br>図面が変わっています。前回の見積は${esc(lastD.rev)}版、今の最新は${esc(lt.rev)}版（${esc(lt.issued)}発行）です。`:''}</p>`:'<p class="note">この型式の見積はまだ台帳にありません（入れてから出した見積の分から出ます）。</p>'}
+  ${holdRevs.length?`<p class="msg ng" style="margin:6px 0">社長の確定待ちの版があります（${holdRevs.map(d=>esc(d.rev)+'版').join('、')}）。</p>`:''}
+  ${qs.length?`<table><thead><tr><th>日付</th><th>見積番号</th><th>版</th><th class="n">数量</th><th class="n">単価</th><th>結果</th><th></th></tr></thead><tbody>${qs.map(q=>{const d=dOf(q.drawing);return `<tr class="${last&&q.id===last.id?'qrow-last':''}"><td>${esc(q.date)}</td><td class="code">${esc(q.no)}</td><td>${d?esc(d.rev):'—'}${q.state==='hold'?' <span class="tag t-ng">確定待ち</span>':''}</td><td class="n">${yen(q.qty)}</td><td class="n">${yen(q.unit)}</td><td>${esc(q.status)}${q.reason?`<br><span class="note">${esc(q.reason)}</span>`:''}</td><td><button type="button" class="btn sub small" data-quote="${q.id}">開く</button></td></tr>`}).join('')}</tbody></table>`:''}
+  ${lt?`<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">最新の図面を見る</summary>${dwgSvg(m,lt.rev,lt.issued)}</details>`:''}</div>`}
+function renderOffice(){
+  $('office-guard').innerHTML=L.role==='shop'?'<p class="msg wait">作業場の役割では、社内の画面の金額は見られません。上の役割を「事務所」か「社長」にすると確かめられます。</p>':'';
+  const q=$('q').value;const hits=find(q);
+  $('results').innerHTML=L.role==='shop'?'':q.trim()?(hits.length?hits.map(modelCard).join(''):`<p class="empty">「${esc(q)}」に近い型式はありません。初めての型式は、見積書を組にするときに登録されます。</p>`):`<p class="note" style="margin:0">型式を打つと、前回の組がすぐ出ます。登録済み：${models().map(m=>`<span class="code">${esc(m)}</span>`).join('、')}</p>`;
+  const items=S.inbox.filter(x=>!x.done);
+  $('inbox').innerHTML=items.length?items.map(x=>`<div class="inbox"><span class="ic" aria-hidden="true">${x.kind==='quote'?'📄':'📐'}</span><div><div class="name">${esc(x.file)}</div><div class="note">${x.kind==='quote'?'見積書':'図面'}／型式の候補：${(x.guess.models||[]).map(m=>`<span class="code">${esc(m)}</span>`).join('、')||'読めなかった（手で選ぶ）'}${x.guess.rev?`／${esc(x.guess.rev)}版`:''}</div></div><button type="button" class="btn small" data-inbox="${x.id}" ${L.role==='shop'?'disabled':''}>組にする</button></div>`).join(''):'<p class="note" style="margin:0">届いたものはありません。</p>';
+  const hq=S.quotes.filter(q=>q.state==='hold'&&!q.void),hd=S.drawings.filter(d=>d.status==='hold'&&!d.void);
+  $('hold-box').innerHTML=(hq.length||hd.length)?`<h2>社長の確定待ち</h2><div class="list">${hq.map(q=>{const d=dOf(q.drawing),lt=latestOf(q.model);return `<div class="panel"><b class="code">${esc(q.no)}</b> ${esc(q.model)}：見積書は${d?esc(d.rev):'?'}版、台帳の最新は${lt?esc(lt.rev):'?'}版。どちらで組にするかを確かめる。${L.role==='boss'?`<div class="acts" style="margin:6px 0 0"><button type="button" class="btn small" data-hq="${q.id}">確かめて確定する</button></div>`:'<div class="note">確定は社長の役目です（上の役割を「社長」にすると確かめられます）。</div>'}</div>`}).join('')}${hd.map(d=>`<div class="panel"><b class="code">${esc(d.model)}</b> ${esc(d.rev)}版（${esc(d.issued)}発行）：${esc(d.why||'')}${L.role==='boss'?`<div class="acts" style="margin:6px 0 0"><button type="button" class="btn small" data-hd="${d.id}">確かめて確定する</button></div>`:'<div class="note">確定は社長の役目です。</div>'}</div>`).join('')}</div>`:'';
+  $('csv').disabled=L.role==='shop'}
+$('q').addEventListener('input',renderOffice);
+$('results').addEventListener('click',e=>{const b=e.target.closest('[data-quote]');if(b)openQuote(+b.dataset.quote)});
+$('inbox').addEventListener('click',e=>{const b=e.target.closest('[data-inbox]');if(b)openInbox(+b.dataset.inbox)});
+$('hold-box').addEventListener('click',e=>{const a=e.target.closest('[data-hq]'),b=e.target.closest('[data-hd]');if(a)openHoldQuote(+a.dataset.hq);if(b)openHoldDrawing(+b.dataset.hd)});
+
+/* ===== 決まったフォルダ ===== */
+const SAMPLE_Q=[
+  {file:'見積_港南工業_SP12_再見積.pdf',text:'御見積書 Q-2026-1202 港南工業（架空）御中 スペーサー SP-12 図面 B版 数量 2000 単価 42',guess:{no:'Q-2026-1202',rev:'B',qty:2000,unit:42,cust:'kn'}},
+  {file:'見積書(1)_最新.pdf',text:'御見積書 Q-2026-1203 あさひ製作所（架空）御中 ヒンジ HG05 数量 80 単価 1150',guess:{no:'Q-2026-1203',rev:'',qty:80,unit:1150,cust:'as'}},
+  {file:'見積_ひかり精機_新規.pdf',text:'御見積書 Q-2026-1204 ひかり精機（架空）御中 ブラケット（薄） KB-180 図面 A版 数量 150 単価 360',guess:{no:'Q-2026-1204',rev:'A',qty:150,unit:360,cust:'hk'}},
+];
+const SAMPLE_D=[
+  {file:'HG-05_B_2026-12-03.pdf',text:'HG-05 ヒンジ 版 B 発行 2026-12-03',guess:{rev:'B',issued:'2026-12-03'}},
+  {file:'KB-310_図面_最新版.pdf',text:'KB-310 ブラケット（大） 版 A 発行 2025-02-01',guess:{rev:'A',issued:'2025-02-01'}},
+];
+let sq=0,sd=0;
+$('add-q').onclick=()=>{const s=SAMPLE_Q[sq++%SAMPLE_Q.length];if(!mutate(()=>{S.inbox.push({id:S.is++,kind:'quote',file:s.file,text:s.text,guess:Object.assign({models:guessModels(s.text)},s.guess),at:now()})}))return;toast('見本の見積書をフォルダに保存しました。候補を読み取りました。')};
+$('add-d').onclick=()=>{const s=SAMPLE_D[sd++%SAMPLE_D.length];if(!mutate(()=>{S.inbox.push({id:S.is++,kind:'drawing',file:s.file,text:s.text,guess:Object.assign({models:guessModels(s.text)},s.guess),at:now()})}))return;toast('見本の図面をフォルダに保存しました。')};
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const kind=/見積|quote|Q-?\d/i.test(f.name)?'quote':'drawing';
+  if(!mutate(()=>{S.inbox.push({id:S.is++,kind,file:f.name,text:f.name,guess:{models:guessModels(f.name),rev:'',no:'',qty:0,unit:0},at:now()})}))return;toast('ファイルを置きました。この見本ではファイル名から型式の候補を出します（本番は会社のパソコンが中身の文字を読みます）。')};
+function openInbox(id){const x=S.inbox.find(i=>i.id===id);if(!x)return;view={type:'inbox',id};
+  const cands=[...new Set([...(x.guess.models||[]),...models().filter(m=>!x.guess.cust||(MODELS[m]||{}).cust===x.guess.cust)])];
+  const first=(x.guess.models||[])[0]||'';
+  const body=x.kind==='quote'?quoteForm(x,cands,first):drawingForm(x,cands,first);
+  sheet(`<h2 id="d-title">${x.kind==='quote'?'見積書を組にする':'図面を台帳に入れる'}</h2><p class="note" style="margin:0">${esc(x.file)}</p><p class="note">読み取った文字：${esc(x.text)}</p>${body}`);
+  bindInbox(x)}
+function modelChoice(cands,first){return `<p style="margin:10px 0 4px;font-weight:700">型式（候補から選ぶ）</p><div class="choice" id="i-models">${cands.map(m=>`<label><input type="radio" name="i-model" value="${esc(m)}" ${m===first?'checked':''}><span class="code">${esc(m)}</span> <span class="note">${esc((MODELS[m]||{name:'新しい型式'}).name)}${models().includes(m)?'':'（初めての型式）'}</span></label>`).join('')}<label><input type="radio" name="i-model" value="__new"><span>候補にない（打つ）</span></label></div><input id="i-newmodel" class="hidden" placeholder="例：KB-180" style="margin-top:6px">`}
+function quoteForm(x,cands,first){const g=x.guess;return `${modelChoice(cands,first)}
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px"><label>見積番号<input id="i-no" value="${esc(g.no||'')}"></label><label>数量<input id="i-qty" type="number" min="1" value="${g.qty||''}"></label><label>単価（円）<input id="i-unit" type="number" min="1" value="${g.unit||''}"></label></div>
+  <label style="margin-top:8px">取引先<select id="i-cust">${Object.entries(CUST).map(([k,v])=>`<option value="${k}" ${k===g.cust?'selected':''}>${esc(v)}</option>`).join('')}</select></label>
+  <p style="margin:10px 0 4px;font-weight:700">図面の版（見積書の版：${g.rev?esc(g.rev)+'版':'読めなかった'}）</p><div class="choice" id="i-revs"></div>
+  <div id="i-msg"></div><div class="acts"><button type="button" class="btn" id="i-ok">この組で残す</button><button type="button" class="btn sub" id="i-no-btn">あとで</button></div>`}
+function drawingForm(x,cands,first){const g=x.guess;return `${modelChoice(cands,first)}
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px"><label>取引先の版番号<input id="i-rev" maxlength="4" value="${esc(g.rev||'')}"></label><label>発行日<input id="i-issued" type="date" value="${esc(g.issued||'')}"></label></div>
+  <p class="note">版は取引先の版番号と発行日で決めます。ファイル名の「最新」や保存した時刻では決めません。</p>
+  <div id="i-msg"></div><div class="acts"><button type="button" class="btn" id="i-ok">台帳に入れる</button><button type="button" class="btn sub" id="i-no-btn">あとで</button></div>`}
+function selModel(){const v=(document.querySelector('[name=i-model]:checked')||{}).value;if(v==='__new'){return String($('i-newmodel').value).normalize('NFKC').toUpperCase().trim().replace(/^([A-Z]{2,3})[\s_]?(\d)/,'$1-$2')}return v||''}
+function bindInbox(x){
+  $('i-no-btn').onclick=close;
+  const fillRevs=()=>{const box=$('i-revs');if(!box)return;const m=selModel();const rs=m?revsOf(m):[];const lt=m?latestOf(m):null;const want=x.guess.rev;
+    box.innerHTML=rs.length?rs.map(d=>`<label><input type="radio" name="i-rev" value="${d.id}" ${(want&&d.rev===want)||(!want&&lt&&d.id===lt.id)?'checked':''}><span><b>${esc(d.rev)}版</b> ${esc(d.issued)}発行${lt&&d.id===lt.id?'（最新）':''}${d.status==='hold'?'（確定待ち）':''}</span></label>`).join('')+'<label><input type="radio" name="i-rev" value=""><span>図面なしで残す（あとで組にする）</span></label>':'<p class="note">この型式の図面はまだ台帳にありません。図面なしで残し、図面が届いたら組にします。</p>'};
+  document.querySelectorAll('[name=i-model]').forEach(r=>r.onchange=()=>{$('i-newmodel').classList.toggle('hidden',selModel()!==''&&r.value!=='__new');if(r.value==='__new')$('i-newmodel').classList.remove('hidden');else $('i-newmodel').classList.add('hidden');fillRevs()});
+  $('i-newmodel').oninput=fillRevs;fillRevs();
+  $('i-ok').onclick=()=>{const m=selModel();const msg=$('i-msg');if(!/^[A-Z]{1,4}-?\d{1,5}[A-Z]?$/.test(m)){msg.innerHTML='<p class="msg ng">型式を選ぶか、英字と数字で打ちます（例：KB-180）。</p>';return}
+    if(x.kind==='quote'){const no=$('i-no').value.trim(),qty=+$('i-qty').value,unit=+$('i-unit').value,cust=$('i-cust').value;const rv=(document.querySelector('[name=i-rev]:checked')||{}).value;
+      if(!no||!(qty>0)||!(unit>0)){msg.innerHTML='<p class="msg ng">見積番号・数量・単価を確かめます。</p>';return}
+      if(S.quotes.some(q=>q.no===no&&!q.void)){msg.innerHTML=`<p class="msg ng">見積番号 ${esc(no)} はもう台帳にあります。</p>`;return}
+      const d=rv?dOf(+rv):null,lt=latestOf(m);const mismatch=d&&lt&&d.id!==lt.id;const quoteRevMismatch=x.guess.rev&&d&&d.rev!==x.guess.rev;
+      let state='ok';if(mismatch||quoteRevMismatch)state='hold';
+      if(!mutate(()=>{if(!MODELS[m]){S.extra=S.extra||{};S.extra[m]={name:'（品名は見積書から）',cust,shape:'bracket'};syncModels()}S.quotes.push({id:S.qs++,no,date:ymd(new Date()),cust,model:m,drawing:d?d.id:null,qty,unit,status:'送った',reason:'',state,by:OFFICE,at:now(),void:null,file:x.file});const it=S.inbox.find(i=>i.id===x.id);it.done=true;logAdd(`${no}（${m}）を${d?d.rev+'版の図面と':'図面なしで'}組にした${state==='hold'?'（版が食い違うので社長の確定待ち）':''}`)}))return;
+      close();toast(state==='hold'?'版が食い違うので、社長の確定待ちにしました。':'組にして台帳に入れました。');$('q').value=m;renderOffice()}
+    else{const rev=$('i-rev').value.trim().toUpperCase(),issued=$('i-issued').value;if(!rev||!issued){msg.innerHTML='<p class="msg ng">取引先の版番号と発行日を入れます。</p>';return}
+      const same=S.drawings.find(d=>d.model===m&&d.rev===rev&&!d.void);const newer=revsOf(m).find(d=>d.issued>issued&&d.rev<rev);
+      let status='ok',why='';if(same&&same.issued!==issued){status='hold';why=`同じ${rev}版が発行日 ${same.issued} でもう台帳にあります。どちらが正しいかを確かめる。`}else if(same){msg.innerHTML=`<p class="msg ng">${esc(m)} ${esc(rev)}版（${esc(issued)}）はもう台帳にあります。</p>`;return}else if(newer){status='hold';why='版番号が前の版より大きいのに、発行日が前の版より古い。どちらが正しいかを確かめる。'}
+      if(!mutate(()=>{if(!MODELS[m]){S.extra=S.extra||{};S.extra[m]={name:'（品名は図面から）',cust:null,shape:'bracket'};syncModels()}S.drawings.push({id:S.ds++,model:m,rev,issued,file:x.file,status,why,by:OFFICE,at:now(),void:null});const it=S.inbox.find(i=>i.id===x.id);it.done=true;logAdd(`${m} ${rev}版（${issued}発行）を台帳に入れた${status==='hold'?'（版がぶつかるので社長の確定待ち）':''}`)}))return;
+      close();toast(status==='hold'?'版がぶつかるので、社長の確定待ちにしました。':`${m} ${rev}版を台帳に入れました。`);$('q').value=m;renderOffice()}}}
+function openHoldQuote(id){const q=S.quotes.find(x=>x.id===id);if(!q)return;const rs=revsOf(q.model).filter(liveD);
+  sheet(`<h2 id="d-title">版を確定する：${esc(q.no)}</h2><p class="note">${esc(q.model)}／${yen(q.qty)}個 単価${yen(q.unit)}円。見積書に書いた版と、台帳の最新の版が食い違っています。先方に出した見積がどの図面に基づくかを選びます。</p>
+  <div class="choice">${rs.map(d=>`<label><input type="radio" name="h-rev" value="${d.id}" ${d.id===q.drawing?'checked':''}><span><b>${esc(d.rev)}版</b> ${esc(d.issued)}発行${d.id===(latestOf(q.model)||{}).id?'（最新）':''}</span></label>`).join('')}</div>
+  <div class="acts"><button type="button" class="btn" id="h-ok">この版で確定する</button><button type="button" class="btn sub" id="h-no">やめる</button></div>`);
+  $('h-no').onclick=close;$('h-ok').onclick=()=>{const v=(document.querySelector('[name=h-rev]:checked')||{}).value;if(!v)return toast('版を選びます。');if(!mutate(()=>{const x=S.quotes.find(y=>y.id===id);x.drawing=+v;x.state='ok';x.fixedBy={by:BOSS,at:now()};logAdd(`${x.no}の版を${dOf(+v).rev}版で確定した`)}))return;close();toast('版を確定しました。')}}
+function openHoldDrawing(id){const d=S.drawings.find(x=>x.id===id);if(!d)return;const others=revsOf(d.model).filter(x=>x.id!==d.id&&x.rev===d.rev);
+  sheet(`<h2 id="d-title">図面の版を確定する：${esc(d.model)} ${esc(d.rev)}版</h2><p class="note">${esc(d.why)}</p><div class="list" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"><div><b>届いた図面</b>（${esc(d.issued)}発行）${dwgSvg(d.model,d.rev,d.issued)}</div>${others.map(o=>`<div><b>台帳にある図面</b>（${esc(o.issued)}発行）${dwgSvg(o.model,o.rev,o.issued)}</div>`).join('')}</div>
+  <div class="acts"><button type="button" class="btn" id="h-ok">届いた図面を正しい版にする</button><button type="button" class="btn sub" id="h-ng">届いた図面は使わない</button><button type="button" class="btn sub" id="h-no">やめる</button></div>`);
+  $('h-no').onclick=close;
+  $('h-ok').onclick=()=>{if(!mutate(()=>{const x=S.drawings.find(y=>y.id===id);x.status='ok';x.fixedBy={by:BOSS,at:now()};S.drawings.filter(o=>o.id!==id&&o.model===x.model&&o.rev===x.rev&&!o.void).forEach(o=>{o.void={by:BOSS,at:now(),why:'同じ版の正しい図面を確定したため'}});logAdd(`${x.model} ${x.rev}版（${x.issued}発行）を正しい版として確定した`)}))return;close();toast('確定しました。前の図面は取り消しの印を付けて残しました。')};
+  $('h-ng').onclick=()=>{if(!mutate(()=>{const x=S.drawings.find(y=>y.id===id);x.void={by:BOSS,at:now(),why:'確定のときに使わないと決めた'};logAdd(`${x.model} ${x.rev}版（${x.issued}発行）は使わないと決めた`)}))return;close();toast('届いた図面は使わないことにしました（記録には残ります）。')}}
+
+/* ===== 見積を開く ===== */
+function openQuote(id){const q=S.quotes.find(x=>x.id===id);if(!q)return;view={type:'quote',id};const d=dOf(q.drawing);const can=L.role!=='shop';
+  sheet(`<h2 id="d-title">${esc(q.no)}</h2><p class="note" style="margin:0">${esc(CUST[q.cust]||'')}／${esc(q.model)}／${esc(q.date)}／${esc(q.file||'')}</p>
+  <table style="margin:8px 0"><tr><th>図面</th><td>${d?`${esc(d.rev)}版（${esc(d.issued)}発行）`:'なし'}</td></tr><tr><th>数量</th><td>${yen(q.qty)}個</td></tr><tr><th>単価</th><td>${yen(q.unit)}円</td></tr><tr><th>合計</th><td>${yen(q.qty*q.unit)}円（税別）</td></tr><tr><th>結果</th><td>${esc(q.status)}${q.reason?`（${esc(q.reason)}）`:''}</td></tr></table>
+  ${d?dwgSvg(q.model,d.rev,d.issued,'small'):''}
+  ${can?`<p style="margin:12px 0 4px;font-weight:700">結果を付ける</p><div class="acts" style="margin:0"><button type="button" class="btn small" data-st="受注">受注</button><button type="button" class="btn sub small" data-st="見送り">見送り</button><button type="button" class="btn sub small" data-st="送った">送ったに戻す</button></div><div id="reason" class="hidden" style="margin-top:8px"><div class="choice">${REASONS.map(r=>`<label><input type="radio" name="rs" value="${esc(r)}"><span>${esc(r)}</span></label>`).join('')}</div><div class="acts"><button type="button" class="btn small" id="rs-ok">見送りで残す</button></div></div>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">この組を取り消す</summary><p class="note">組にしたのが間違いだったときに使います。記録は消さず、取り消した印を付けて、見積書はフォルダに戻します。</p><button type="button" class="btn sub small" id="q-void">取り消す</button></details>`:''}
+  <div class="acts"><button type="button" class="btn sub" id="q-close">閉じる</button></div>`);
+  $('q-close').onclick=close;
+  $('dcard').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(b.dataset.st==='見送り'){$('reason').classList.remove('hidden');return}if(!mutate(()=>{const x=S.quotes.find(y=>y.id===id);x.status=b.dataset.st;x.reason='';logAdd(`${x.no}を「${x.status}」にした`)}))return;openQuote(id)});
+  const ro=$('rs-ok');if(ro)ro.onclick=()=>{const r=(document.querySelector('[name=rs]:checked')||{}).value;if(!r)return toast('理由を選びます。');if(!mutate(()=>{const x=S.quotes.find(y=>y.id===id);x.status='見送り';x.reason=r;logAdd(`${x.no}を見送りにした（${r}）`)}))return;openQuote(id)};
+  const qv=$('q-void');if(qv)qv.onclick=()=>{if(qv.dataset.armed!=='1'){qv.dataset.armed='1';qv.textContent='本当に取り消す';return}if(!mutate(()=>{const x=S.quotes.find(y=>y.id===id);x.void={by:actor(),at:now()};S.inbox.push({id:S.is++,kind:'quote',file:x.file||x.no+'.pdf',text:`御見積書 ${x.no} ${x.model} 数量 ${x.qty} 単価 ${x.unit}`,guess:{no:x.no,models:[x.model],rev:(dOf(x.drawing)||{}).rev||'',qty:x.qty,unit:x.unit,cust:x.cust},at:now()});logAdd(`${x.no}の組を取り消した（見積書はフォルダに戻した）`)}))return;close();toast('組を取り消し、見積書をフォルダに戻しました。')}}
+
+/* ===== 書き出し ===== */
+$('csv').onclick=async()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const rows=[['見積番号','日付','取引先','型式','図面の版','図面の発行日','数量','単価','結果','見送りの理由','状態']];
+  for(const x of S.quotes){const d=dOf(x.drawing);rows.push([x.no,x.date,CUST[x.cust]||'',x.model,d?d.rev:'',d?d.issued:'',x.qty,x.unit,x.status,x.reason,x.void?'取り消し':x.state==='hold'?'確定待ち':''])}
+  const t=rows.map(r=>r.map(q).join(',')).join('\n');try{await navigator.clipboard.writeText(t);$('csv-out').innerHTML='<p class="msg ok">台帳をCSVでコピーしました。表計算に貼り付けて開けます。</p>'}catch(e){$('csv-out').innerHTML=`<p class="msg wait">この画面ではコピーが使えないので、下の枠から選んでコピーします。</p><textarea readonly style="min-height:140px;font-family:monospace;font-size:13px">${esc(t)}</textarea>`}};
+
+/* ===== 出先のスマホ ===== */
+const KINDS=['前と同じので見積','数量を変えて見積','納期の問い合わせ','図面が変わるらしい'];
+function renderPhone(){
+  $('p-cust').textContent=SALES_CUST.map(c=>CUST[c]).join('・');
+  $('n-on').setAttribute('aria-pressed',String(L.online));$('n-off').setAttribute('aria-pressed',String(!L.online));
+  $('p-offline').innerHTML=pending.length&&!pendingSaved?`<div class="offline">${pendingWarning}</div>`:L.online?(pending.length?'<div class="offline">まだ届いていないメモがあります。「電波あり」を押して再試行してください。</div>':''):`<div class="offline">電波がありません。一覧はこのまま見られます。メモはスマホに預けます（${pending.length}件）。</div>`;
+  const ms=models().filter(m=>SALES_CUST.includes((MODELS[m]||{}).cust));
+  const f=$('pq').value;const hit=f.trim()?ms.filter(m=>fold(m).includes(fold(f))):ms;
+  $('p-list').innerHTML=hit.map(m=>{const last=quotesOf(m).find(q=>q.state==='ok');const lt=latestOf(m);return `<div class="panel" style="margin:0"><span class="code" style="font-size:18px">${esc(m)}</span> <span class="note">${esc((MODELS[m]||{}).name)}／${esc(CUST[(MODELS[m]||{}).cust]||'')}</span><div>${last?`前回 ${esc(last.date)}　<span class="code">${esc(last.no)}</span>　${esc(last.status)}`:'見積はまだありません'}</div><div class="note">最新の図面 ${lt?`${esc(lt.rev)}版（${esc(lt.issued)}）`:'—'}${last&&lt&&last.drawing!==lt.id?'　図面が前回から変わっています':''}</div></div>`}).join('')||'<p class="empty">担当の取引先に、その型式はありません。</p>';
+  if(!$('p-kind').children.length)$('p-kind').innerHTML=KINDS.map((k,i)=>`<label><input type="radio" name="pk" value="${esc(k)}" ${i===0?'checked':''}><span>${esc(k)}</span></label>`).join('');
+  const cur=$('p-model').value;$('p-model').innerHTML=ms.map(m=>`<option ${m===cur?'selected':''}>${esc(m)}</option>`).join('')}
+$('pq').addEventListener('input',renderPhone);
+$('n-off').onclick=()=>{L.online=false;ss.set('online','0');renderAll()};
+$('n-on').onclick=()=>{L.online=true;ss.set('online','1');flush();renderAll()};
+function flush(){
+  if(!pending.length)return;
+  let count=0,skipped=0;
+  const ok=mutate(()=>{for(const p of pending){
+    if(!sameGeneration(p)){skipped++;continue}if(delivered(p))continue;
+    S.memos.push({...p,id:S.ms++,got:now(),pendingId:pendingId(p)});
+    S.log.push({at:now(),by:SALES,text:`出先からメモ：${p.model} ${p.kind}${p.note?`（${p.note}）`:''}（預けていた分）`});count++;
+  }});
+  if(!ok){toast(pendingSaved?'メモはまだ届いていません。「電波あり」を押して再試行してください。':pendingWarning);return}
+  pending=[];pendingSaved=savePend();$('p-msg').innerHTML='';renderAll();
+  toast((count?`預けていたメモ${count}件が届きました。`:'新しく届いたメモはありません。')+(skipped?`初期化前の${skipped}件は取り込みませんでした。`:'')+(!pendingSaved?'スマホ側の控えを消せませんでしたが、同じメモは重ねて取り込みません。':''));
+}
+$('p-send').onclick=()=>{const kind=(document.querySelector('[name=pk]:checked')||{}).value,model=$('p-model').value,note=$('p-note').value.trim();if(!model)return;
+  const m={kind,model,note,by:SALES,at:now()};
+  if(!L.online){pending.push({...m,gen:S.gen,pendingId:Date.now()+Math.random().toString(36).slice(2,8)});pendingSaved=savePend();$('p-note').value='';$('p-msg').innerHTML=pendingSaved?'<p class="msg wait">メモをスマホに預けました。電波が戻ったら事務所に届きます。</p>':`<p class="msg ng">${pendingWarning}</p>`;renderPhone();return}
+  const ok=mutate(()=>{S.memos.push({id:S.ms++,got:now(),...m});S.log.push({at:now(),by:SALES,text:`出先からメモ：${model} ${kind}${note?`（${note}）`:''}`})});
+  if(!ok){$('p-msg').innerHTML='<p class="msg ng">メモは事務所に届いていません。入力を残したので、もう一度送れます。</p>';return}
+  $('p-note').value='';$('p-msg').innerHTML='<p class="msg ok">事務所に届きました。金額は帰ってから社内の画面で確かめます。</p>'};
+
+/* ===== 作業場 ===== */
+function renderShop(){const f=$('sq').value;const ms=f.trim()?find(f):models();
+  $('s-list').innerHTML=ms.map(m=>{const lt=latestOf(m);const old=revsOf(m).filter(d=>liveD(d)&&(!lt||d.id!==lt.id));return `<div class="panel" style="margin:0"><span class="code" style="font-size:20px">${esc(m)}</span> <span class="name">${esc((MODELS[m]||{}).name)}</span>${lt?`<p style="margin:4px 0"><span class="tag t-ok">今使う図面</span> ${esc(lt.rev)}版（${esc(lt.issued)}発行）</p>${dwgSvg(m,lt.rev,lt.issued)}`:'<p class="note">図面がまだありません。</p>'}${old.length?`<details><summary style="cursor:pointer">古い版（${old.length}）</summary>${old.map(d=>`<p style="margin:6px 0 2px"><span class="tag t-ng">古い版</span> ${esc(d.rev)}版（${esc(d.issued)}発行）</p>${dwgSvg(m,d.rev,d.issued,'small')}`).join('')}</details>`:''}</div>`}).join('')||'<p class="empty">その型式の図面はありません。</p>'}
+$('sq').addEventListener('input',renderShop);
+
+/* ===== 記録 ===== */
+function renderLog(){const rows=[...S.log].reverse();const memos=[...S.memos].reverse();
+  $('logbody').innerHTML=(memos.length?`<p style="margin:0 0 4px;font-weight:700">出先から届いたメモ</p>${memos.map(m=>`<div class="ent"><div><span class="code">${esc(m.model)}</span> ${esc(m.kind)}${m.note?`：${esc(m.note)}`:''}</div><div class="note">${esc(m.by)}　受けた ${dt(m.at)}／届いた ${dt(m.got)}</div></div>`).join('')}<p style="margin:12px 0 4px;font-weight:700">台帳の記録</p>`:'')+(rows.length?rows.map(e=>`<div class="ent"><div>${esc(e.text)}</div><div class="note">${esc(e.by)}　${dt(e.at)}</div></div>`).join(''):'<p class="empty">まだ記録はありません。</p>')}
+
+/* ===== 共通 ===== */
+let view=null;
+function sheet(html){$('dcard').innerHTML=html;$('sheet').classList.add('on');$('dcard').scrollTop=0}
+function close(){$('sheet').classList.remove('on');view=null;renderAll()}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))close()});
+function renderAll(){renderBar();renderOffice();renderPhone();renderShop();renderLog()}
+['office','boss','shop'].forEach(r=>$('r-'+r).onclick=()=>{L.role=r;ss.set('role',r);if(r==='shop'&&L.tab==='office'){L.tab='shop';ss.set('tab','shop')}renderAll()});
+['office','phone','shop','log'].forEach(t=>$('tab-'+t).onclick=()=>{L.tab=t;ss.set('tab',t);renderAll()});
+window.addEventListener('storage',e=>{if(e.key!==KEY)return;const f=read();if(!f)return;S=f;syncModels();renderAll()});
+$('b-reset').onclick=()=>{const b=$('b-reset');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='台帳と記録を全部消して戻す';setTimeout(()=>{b.dataset.armed='';b.textContent='最初の状態に戻す'},4000);return}
+  const fresh=seed();fresh.gen=Math.max(fresh.gen,(S.gen||0)+1);if(!write(fresh)){toast('初期化を保存できませんでした。台帳と記録はそのままです。');return}
+  S=fresh;syncModels();pending=[];pendingSaved=savePend();b.dataset.armed='';b.textContent='最初の状態に戻す';$('q').value='';$('csv-out').innerHTML='';$('p-msg').innerHTML='';close();toast(pendingSaved?'最初の状態に戻しました。':'台帳を初期化しました。スマホ側の古い控えは消せませんでしたが、取り込みの対象から外しました。')};
+renderAll();
+</script>
+</body>
+</html>

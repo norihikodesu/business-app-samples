@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>今日の点検（動く見本）</title>
+<meta name="description" content="持ち場の札から点検を記録し、事務所で未記録や要確認を確かめる流れを架空データで試せる操作デモです。">
+<meta property="og:title" content="今日の点検（動く見本）">
+<meta property="og:description" content="持ち場の札から点検を記録し、事務所で未記録や要確認を確かめる流れを架空データで試せる操作デモです。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="個人サイト">
+<meta property="og:locale" content="ja_JP">
+<meta name="theme-color" content="#f1f4f2">
+
 <style>
 /* VOICE: 朝の始業点検。急いでいる人が迷わない
    IDEA: 持ち場に貼った札と、事務所の点検ボード
@@ -64,10 +72,37 @@ input:focus,select:focus,textarea:focus,button:focus-visible,label.btn:focus-vis
 footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
 footer p:last-child{font-weight:700}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;display:none;z-index:10;max-width:90vw}
-@media(prefers-reduced-motion:no-preference){.card{animation:up .18s ease-out}@keyframes up{from{transform:translateY(16px)}}}
+
+
+/* Shared visual layer: neutral palette, sans type scale, 8px spacing units. */
+:root{color-scheme:light dark;--bg:#f1f4f2;--card:#fff;--ink:#14231c;--muted:#46554d;--line:#c7d2ca;--accent:#176a49;--accent-ink:#144a33;--accent-soft:#deedd8;--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-5:48px;--space-6:64px;--site-font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}
+@supports(color:light-dark(#000,#fff)){:root{--bg:light-dark(#f1f4f2,#141c17);--card:light-dark(#fff,#202b24);--ink:light-dark(#14231c,#e9efe9);--muted:light-dark(#46554d,#b6c2b8);--line:light-dark(#c7d2ca,#3c4b41);--accent:#176a49;--accent-ink:light-dark(#144a33,#c4e8d2);--accent-soft:light-dark(#deedd8,#263a2e)}}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{color:var(--ink)!important;background:var(--bg)!important;font-family:var(--site-font)!important;font-size:16px!important;line-height:1.7!important;letter-spacing:0!important}
+h1,h2,h3,h4,.scene .say,.sticky,.board{color:var(--ink);font-family:var(--site-font)!important;letter-spacing:0!important}
+h1{font-size:clamp(2rem,4.4vw,3.35rem)!important;font-weight:750!important;line-height:1.22!important}
+h2{font-size:clamp(1.5rem,3vw,2.1rem)!important;font-weight:700!important;line-height:1.35!important}
+h3{font-size:clamp(1.125rem,2.1vw,1.4rem)!important;font-weight:700!important;line-height:1.45!important}
+.sub,.small,.note,.inhouse,.fig-note{color:var(--muted)!important;line-height:1.6!important}
+a{ text-underline-offset:4px }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #176a49!important;outline-offset:3px!important}
+button,input,select,textarea,.btn,.tab,.chip,.tag{font-family:var(--site-font)!important;border-radius:3px!important}
+input,select,textarea{color:var(--ink)!important;background:var(--bg)!important;border-color:var(--line)!important}
+.panel,.card,.row,.fig,.day,.flow .box,.files,.board,.sticky,.tile{border-radius:4px!important;box-shadow:none!important}
+h2 span{background:transparent!important}.fig{background:#e8eeea!important}.day .now{background:#e8eeea!important}
+.sticky,.board{transform:none!important;background:#e1ecd9!important}.sticky:before{display:none!important}.end{border-top-width:2px!important}
+.wrap,.col,.wide{padding-left:clamp(var(--space-2),4vw,var(--space-5))!important;padding-right:clamp(var(--space-2),4vw,var(--space-5))!important}
+.acts,.bar{gap:var(--space-1)!important}.grid2,.grid3,.tiles,.list{gap:var(--space-2)!important}
+@media(max-width:600px){body{font-size:16px!important}h1{font-size:clamp(1.9rem,8vw,2.7rem)!important}h2{font-size:clamp(1.4rem,6vw,1.8rem)!important}.wrap,.col,.wide{padding-left:16px!important;padding-right:16px!important}}
+
+:root{color-scheme:light}
+@supports(color:light-dark(#000,#fff)){:root{color-scheme:light dark}}
+.techband h2 span{background:transparent!important}
 </style>
 </head>
 <body>
+<nav aria-label="&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;"><a href="index.html">&#20491;&#20154;&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;</a></nav>
+
 <div class="wrap">
 <header>
 <h1>今日の点検、どれがまだか</h1>
@@ -79,7 +114,7 @@ footer p:last-child{font-weight:700}
 <li>別の持ち場で「気になる点がある」を押し、所見を書く。事務所の一覧で「要確認」になり、対応済みになるまで日付が変わっても残ります。役割を「責任者」にすると対応済みにできます。</li>
 <li>「電波なし」にしてから記録する。記録はスマホに預けられ、事務所の一覧の「記録なし」の行に、担当のスマホから最後に届いた時刻が並びます。「電波あり」に戻すと届きます。</li>
 </ol>
-<p class="note" style="margin:0"><b>この見本で見せていないこと：</b>中身に鍵をかけて一時保管へ送る流れ、会社のパソコンでの受け取り、複数のスマホでの共有、写真の保存、新しい持ち場の札の登録、番号を打って選ぶ入力、曜日ごとの点検表と項目の版の切り替え、印刷できる形の書き出し、控え。これらは見本ページの設計の説明だけで、ここでは動きません。実際は一人ひとりが自分のスマホを使い、上の「誰のスマホとして見るか」は見本の中で人を切り替えるためのものです。「電波なし」は、同じ画面の中で預ける動きをまねたものです。</p>
+<p class="note" style="margin:0"><b>この見本で見せていないこと：</b>中身に鍵をかけて一時保管へ送る流れ、会社のパソコンでの受け取り、複数のスマホでの共有、写真の保存、新しい持ち場の札の登録、番号を打って選ぶ入力、曜日ごとの点検表と項目の版の切り替え、印刷できる形の書き出し、控え。これらは見本ページの設計の説明だけで、ここでは動きません。実際は一人ひとりが自分のスマホを使い、上の「誰のスマホとして見るか」は見本の中で人を切り替えるためのものです。「電波なし」は、同じ画面の中で預ける動きをまねたものです。 札のQR生成と読み取りでは外部CDNからスクリプトを取得します。写真や記録を外へ送る機能はありませんが、読み取りにはネット接続が要ります。通信なしで使うには、QRコードの読み取り部品も手元に用意する必要があります。</p>
 </details>
 </header>
 
@@ -124,7 +159,7 @@ footer p:last-child{font-weight:700}
 
 <footer>
 <div class="acts"><button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button></div>
-<p class="note">札は、ホーム画面に追加したアプリの中で読む想定です。この確認用の画面ではカメラを直接使えないため、写真のファイルか、画面に出した札の見本から読みます。設計の説明は見本ページ<a href="inspection.html">「今日の点検で、まだ記録がないもの」</a>にあります。</p>
+<p class="note">札はスマホのブラウザで開いた画面から読み取る想定です。アプリストアから入れるアプリは不要で、ホーム画面へのショートカット追加は任意です。この確認用の画面ではカメラを直接使えないため、写真のファイルか、画面に出した札の見本から読みます。設計の説明は見本ページ<a href="inspection.html">「今日の点検で、まだ記録がないもの」</a>にあります。</p>
 <p>このページは見本の紹介です。画面は架空のデータで作った再現です。</p>
 </footer>
 </div>
@@ -152,14 +187,29 @@ function seed(){
   return {gen:Date.now(),recs,fixes:[],voids:[],seq:3,last:{[PEOPLE[0]]:t0.toISOString(),[PEOPLE[1]]:t1.toISOString()}};
 }
 const ss={get:(k,d)=>{try{return sessionStorage.getItem(k)||d}catch(e){return d}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
-const read=()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}};
-let S=read()||seed(),view=null;
-if(!read()){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const read=()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return undefined}};
+const initial=read();let S=initial||seed(),view=null;
 const L={role:ss.get('role','worker'),who:ss.get('who',PEOPLE[0]),online:ss.get('online','1')==='1'};
-let pending=[];try{pending=JSON.parse(ss.get('pending','[]'))}catch(e){pending=[]}
+const pendingKey=KEY+'-pending';
+const pendingWarning='記録を保存できませんでした。この画面を閉じずに「電波あり」を押して再試行してください。';
+const pendingId=r=>r.pendingId||JSON.stringify([r.at,r.by,r.spot,r.result,r.note]);
+const delivered=(r,state=S)=>state.recs.some(d=>d.pendingId===pendingId(r));
+let pending=[],pendingSaved=true;
+try{
+  const saved=JSON.parse(sessionStorage.getItem(pendingKey)??sessionStorage.getItem('pending')??'[]');
+  const rows=Array.isArray(saved)?saved.filter(r=>r&&Number.isInteger(r.spot)&&r.spot>0&&(r.result==='ok'||r.result==='ng')&&typeof r.by==='string'&&typeof r.note==='string'&&Number.isSafeInteger(r.gen)&&r.gen>0):[];
+  if(!initial&&rows.length)S.gen=rows.reduce((latest,r)=>Math.max(latest,r.gen),0);
+  pending=rows.filter(r=>r.gen===S.gen&&!delivered(r));
+}catch(e){}
 let canSave=true;try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(e){canSave=false}
-const write=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-function mutate(fn){const f=read();if(f)S=f;const r=fn();write();renderAll();return r}
+const write=(state=S)=>{try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}};
+if(initial===null)write();
+function mutate(fn){
+  const stored=read();if(stored===undefined){toast('保存先を開けませんでした。もう一度お試しください。');return false}
+  const previous=stored||S;S=JSON.parse(JSON.stringify(previous));
+  const result=fn();if(result===false||!write()){S=previous;renderAll();if(result!==false)toast('保存できませんでした。もう一度お試しください。');return false}
+  renderAll();return true;
+}
 const $=id=>document.getElementById(id);
 const spot=id=>SPOTS.find(s=>s.id===id);
 const isVoid=r=>S.voids.includes(r.id);
@@ -180,7 +230,7 @@ function renderField(){
   const mine=SPOTS.filter(s=>PEOPLE[s.owner]===L.who);
   $('field-title').textContent=`${L.who}の今日の担当（${mine.length}か所）`;
   $('tags').innerHTML=mine.map(sp=>`<button type="button" class="btn sub" data-tag="${sp.id}" style="flex:0 0 auto;flex-direction:column;align-items:center;padding:6px;width:96px" aria-label="${esc(sp.label)} ${esc(sp.name)}の札を読む"><span class="qr" style="width:64px;height:64px;display:block">${qrSvg(sp.code)}</span><span class="note" style="margin:2px 0 0;font-size:12px;line-height:1.3;white-space:normal">${esc(sp.label)} ${esc(sp.name)}</span></button>`).join('');
-  $('field').innerHTML=mine.map(sp=>{const st=status(sp);return `<button type="button" class="row" data-spot="${sp.id}"><div><div class="code">${esc(sp.label)}・${esc(sp.place)}</div><div class="name">${esc(sp.name)}</div></div><span class="tag t-${st.k}">${st.pend?'スマホに預け中':esc(st.t)}</span></button>`}).join('');
+  $('field').innerHTML=mine.map(sp=>{const st=status(sp);return `<button type="button" class="row" data-spot="${sp.id}"><div><div class="code">${esc(sp.label)}・${esc(sp.place)}</div><div class="name">${esc(sp.name)}</div></div><span class="tag t-${st.k}">${st.pend?(pendingSaved?'スマホに預け中':'この画面だけに一時保持中'):esc(st.t)}</span></button>`}).join('');
 }
 function lastLine(sp){const p=PEOPLE[sp.owner],t=S.last[p];return `担当 ${esc(p)}：スマホから最後に届いたのは ${t?(day(t)===today()?hm(t):dt(t)):'—'}${!t||day(t)!==today()?'（今日はまだ届いていない）':''}`}
 function renderOffice(){
@@ -200,33 +250,44 @@ function renderAll(){
   renderField();renderOffice();renderLog();
   $('r-worker').setAttribute('aria-pressed',String(L.role==='worker'));$('r-boss').setAttribute('aria-pressed',String(L.role==='boss'));
   $('n-on').setAttribute('aria-pressed',String(L.online));$('n-off').setAttribute('aria-pressed',String(!L.online));$('who').value=L.who;
-  $('offline-note').innerHTML=!L.online?`<div class="offline">電波なし：記録はこのスマホに預けています（${pending.length}件）。電波ありに戻すと届きます。</div>`:'';
+  $('offline-note').innerHTML=pending.length&&!pendingSaved?`<div class="offline">${pendingWarning}</div>`:L.online?(pending.length?'<div class="offline">未送信の記録があります。「電波あり」を押すと再試行できます。</div>':''):`<div class="offline">電波なし：記録はこのスマホに預けています（${pending.length}件）。電波ありに戻すと届きます。</div>`;
 }
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
 function sheet(html,v){view=v||null;const c=$('dcard');c.innerHTML=html;$('sheet').classList.add('on');c.scrollTop=0;const h=c.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 function close(){view=null;$('sheet').classList.remove('on')}
-function savePending(){ss.set('pending',JSON.stringify(pending))}
+function savePending(){try{sessionStorage.setItem(pendingKey,JSON.stringify(pending));return true}catch(e){return false}}
 function record(sp,result,note){
   const r={at:now(),by:L.who,spot:sp.id,result,note};
-  const dup=[...S.recs,...pending].some(x=>x.by===r.by&&x.spot===r.spot&&x.result===r.result&&x.note===r.note&&!isVoid(x)&&Date.now()-new Date(x.at).getTime()<60e3);
-  if(dup)return 'dup';
-  if(!L.online){r.gen=S.gen;pending.push(r);savePending();renderAll();return 'pend'}
-  mutate(()=>{r.id=S.seq++;r.sent=r.at;S.recs.push(r);S.last[L.who]=r.sent});return 'ok';
+  const matches=x=>x.by===r.by&&x.spot===r.spot&&x.result===r.result&&x.note===r.note&&!isVoid(x)&&Date.now()-new Date(x.at).getTime()<60e3;
+  if(pending.some(matches))return pendingSaved?'pend':'memory';
+  if(S.recs.some(matches))return 'dup';
+  if(!L.online){pending.push({...r,gen:S.gen,pendingId:Date.now()+Math.random().toString(36).slice(2,8)});pendingSaved=savePending();renderAll();return pendingSaved?'pend':'memory'}
+  return mutate(()=>{S.recs.push({...r,id:S.seq++,sent:r.at});S.last[L.who]=r.at})?'ok':'failed';
 }
-function flush(){if(!pending.length)return;const cur=read();if(cur&&pending.some(r=>r.gen&&r.gen!==cur.gen)){pending=[];savePending();renderAll();return toast('見本が最初の状態に戻されたので、預けていた記録は捨てました。')}const n=pending.length;mutate(()=>{const t=now();for(const r of pending){delete r.gen;r.id=S.seq++;r.sent=t;S.recs.push(r)}S.last[L.who]=t});pending=[];savePending();renderAll();toast(`預けていた${n}件が届きました。`)}
+function flush(){
+  if(!pending.length)return;
+  let count=0,skipped=0;
+  const ok=mutate(()=>{const t=now();for(const r of pending){
+    if(r.gen!==S.gen){skipped++;continue}if(delivered(r))continue;
+    S.recs.push({...r,id:S.seq++,sent:t,pendingId:pendingId(r)});S.last[r.by]=t;count++;
+  }});
+  if(!ok){toast(pendingSaved?'記録はまだ届いていません。「電波あり」を押して再試行してください。':pendingWarning);return}
+  pending=[];pendingSaved=savePending();renderAll();if(view?.type==='spot')openSpot(view.id);
+  toast((count?`預けていた記録${count}件が届きました。`:'新しく届いた記録はありません。')+(skipped?`初期化前の${skipped}件は取り込みませんでした。`:'')+(!pendingSaved?'スマホ側の控えを消せませんでしたが、同じ記録は重ねて取り込みません。':''));
+}
 function openSpot(id,msg){
   const sp=spot(id),st=status(sp);
   sheet(`<div class="code">${esc(sp.label)}・${esc(sp.place)}・始業点検</div><h2 id="d-title">${esc(sp.name)}</h2>
   ${msg?`<div class="msg ${msg[0]}" role="status">${esc(msg[1])}</div>`:''}
-  <p style="margin:6px 0"><span class="tag t-${st.k}">${st.pend?'スマホに預け中':esc(st.t)}</span></p>
+  <p style="margin:6px 0"><span class="tag t-${st.k}">${st.pend?(pendingSaved?'スマホに預け中':'この画面だけに一時保持中'):esc(st.t)}</span></p>
   <p class="note" style="margin:8px 0 0">見る項目（版1）</p><ul class="items">${sp.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
   <div class="acts"><button type="button" class="btn big" id="s-ok">異常なし</button><button type="button" class="btn sub" id="s-ng">気になる点がある</button><button type="button" class="btn sub" id="s-close">閉じる</button></div>
   <p class="note">札の番号 ${esc(sp.code)}（架空）。札には番号も大きく刷ります。</p>
   <p class="note">危ないときは機械を止め、その場で責任者に伝えます。この記録は急ぎの知らせには使いません。</p>`,{type:'spot',id});
   $('s-close').onclick=close;
-  $('s-ok').onclick=()=>{const r=record(sp,'ok','');openSpot(id,r==='dup'?['ok','さきほど記録済みです（二度押しは重ねて記録しません）。']:['ok',r==='pend'?'記録しました。電波がないので、このスマホに預けています。':(openNg(sp).length?'記録しました。前の「要確認」は、責任者が対応済みにするまで一覧に残ります。':'記録しました。事務所の一覧で「済み」になります。')])};
+  $('s-ok').onclick=()=>{const r=record(sp,'ok','');openSpot(id,r==='failed'?['ng','保存できませんでした。事務所には届いていません。']:r==='memory'?['ng',pendingWarning]:r==='dup'?['ok','さきほど記録済みです（二度押しは重ねて記録しません）。']:['ok',r==='pend'?'記録しました。電波がないので、このスマホに預けています。':(openNg(sp).length?'記録しました。前の「要確認」は、責任者が対応済みにするまで一覧に残ります。':'記録しました。事務所の一覧で「済み」になります。')])};
   $('s-ng').onclick=()=>{sheet(`<h2 id="d-title">気になる点：${esc(sp.name)}</h2><label>所見（何がどうなっているか）<textarea id="g-note" maxlength="200" placeholder="例：ブレーキが少し甘い"></textarea></label><p class="note">写真は、見本では保存しません。</p><div class="acts"><button type="button" class="btn" id="g-ok">記録する</button><button type="button" class="btn sub" id="g-no">やめる</button></div>`,{type:'form'});
-    $('g-no').onclick=()=>openSpot(id);$('g-ok').onclick=()=>{const n=$('g-note').value.trim();if(!n)return toast('所見を書きます。');const r=record(sp,'ng',n);openSpot(id,['ok',r==='pend'?'記録しました。電波がないので、このスマホに預けています。':'記録しました。事務所の一覧で「要確認」になります。'])}};
+    $('g-no').onclick=()=>openSpot(id);$('g-ok').onclick=()=>{const n=$('g-note').value.trim();if(!n)return toast('所見を書きます。');const r=record(sp,'ng',n);if(r==='failed')return;openSpot(id,r==='memory'?['ng',pendingWarning]:['ok',r==='pend'?'記録しました。電波がないので、このスマホに預けています。':r==='dup'?'同じ所見は記録済みです。':'記録しました。事務所の一覧で「要確認」になります。'])}};
 }
 function openOffice(id){
   const sp=spot(id),st=status(sp);
@@ -234,7 +295,7 @@ function openOffice(id){
   sheet(`<h2 id="d-title">${esc(st.t)}：${esc(sp.name)}</h2><p>所見：${esc(st.r.note)}<br><span class="note">${esc(st.r.by)} ${dt(st.r.at)}</span></p>${st.vd?'<p class="note">記録した本人が取り消しました。責任者が見て「確認済み」にするまで一覧に残ります。</p>':''}
   ${L.role==='boss'?`<label>${st.vd?'確かめた内容':'直した内容'}<input id="f-text" maxlength="120" placeholder="${st.vd?'例：見間違いと本人に確かめた':'例：カバーを締め直した'}"></label><div class="acts"><button type="button" class="btn" id="f-ok">${st.vd?'確認済みにする':'対応済みにする'}</button><button type="button" class="btn sub" id="f-no">閉じる</button></div>`:`<div class="msg ng">対応済みにできるのは責任者（社長が印を付けた人）です。上の役割を切り替えると確かめられます。</div><div class="acts"><button type="button" class="btn sub" id="f-no">閉じる</button></div>`}`,{type:'form'});
   $('f-no').onclick=close;
-  if($('f-ok'))$('f-ok').onclick=()=>{const t=$('f-text').value.trim();if(!t)return toast('直した内容を書きます。');let ok=false;mutate(()=>{const s2=status(sp);if(s2.k!=='ng'||s2.r.id!==st.r.id)return;S.fixes.push({id:S.seq++,rec:st.r.id,at:now(),by:L.who,text:t});ok=true});close();toast(ok?'対応済みにしました。記録に残ります。':'別の画面で先に変わっていました。一覧を見直します。')};
+  if($('f-ok'))$('f-ok').onclick=()=>{const t=$('f-text').value.trim();if(!t)return toast('直した内容を書きます。');let ok=false;if(!mutate(()=>{const s2=status(sp);if(s2.k!=='ng'||s2.r.id!==st.r.id)return;S.fixes.push({id:S.seq++,rec:st.r.id,at:now(),by:L.who,text:t});ok=true}))return;close();toast(ok?'対応済みにしました。記録に残ります。':'別の画面で先に変わっていました。一覧を見直します。')};
 }
 async function scanTag(btn){
   if(!window.ZXing)return toast('読み取りの部品を読み込めませんでした。一覧から選びます。');
@@ -252,8 +313,8 @@ $('n-off').onclick=()=>{L.online=false;ss.set('online','0');renderAll()};$('n-on
 $('tags').addEventListener('click',e=>{const b=e.target.closest('[data-tag]');b&&scanTag(b)});
 $('field').addEventListener('click',e=>{const b=e.target.closest('[data-spot]');b&&openSpot(+b.dataset.spot)});
 $('office').addEventListener('click',e=>{const b=e.target.closest('[data-office]');b&&openOffice(+b.dataset.office)});
-$('logbody').addEventListener('click',e=>{const u=e.target.closest('[data-unfix]');if(u){const fid=+u.dataset.unfix;sheet(`<h2 id="d-title">対応済みを取り消しますか</h2><p class="note">要確認に戻り、事務所の一覧にまた出ます。取り消したことは記録に残ります。</p><div class="acts"><button type="button" class="btn" id="u-ok">取り消す</button><button type="button" class="btn sub" id="u-no">やめる</button></div>`,{type:'form'});$('u-no').onclick=close;$('u-ok').onclick=()=>{let ok=false;mutate(()=>{const f=S.fixes.find(x=>x.id===fid);if(!f||f.void||L.role!=='boss')return;f.void=true;f.voidBy=L.who;f.voidAt=now();ok=true});close();toast(ok?'対応済みを取り消しました。要確認に戻ります。':'取り消せませんでした。')};return}
-  const b=e.target.closest('[data-void]');if(!b)return;const id=+b.dataset.void;sheet(`<h2 id="d-title">この記録を取り消しますか</h2><p class="note">記録は消さず、取り消したことを書き足します。気になる点の記録は、責任者が確認するまで事務所の一覧に「本人が取り消し」として残ります。正しい記録は、持ち場を開いて入れ直します。</p><div class="acts"><button type="button" class="btn" id="v-ok">取り消す</button><button type="button" class="btn sub" id="v-no">やめる</button></div>`,{type:'form'});$('v-no').onclick=close;$('v-ok').onclick=()=>{let ok=false;mutate(()=>{const r=S.recs.find(x=>x.id===id);if(!r||isVoid(r)||r.by!==L.who||S.fixes.some(f=>f.rec===id&&!f.void))return;S.voids.push(id);ok=true});close();toast(ok?'取り消しました。':'取り消せませんでした（対応済みの記録は取り消せません）。')}});
+$('logbody').addEventListener('click',e=>{const u=e.target.closest('[data-unfix]');if(u){const fid=+u.dataset.unfix;sheet(`<h2 id="d-title">対応済みを取り消しますか</h2><p class="note">要確認に戻り、事務所の一覧にまた出ます。取り消したことは記録に残ります。</p><div class="acts"><button type="button" class="btn" id="u-ok">取り消す</button><button type="button" class="btn sub" id="u-no">やめる</button></div>`,{type:'form'});$('u-no').onclick=close;$('u-ok').onclick=()=>{let ok=false;if(!mutate(()=>{const f=S.fixes.find(x=>x.id===fid);if(!f||f.void||L.role!=='boss')return;f.void=true;f.voidBy=L.who;f.voidAt=now();ok=true}))return;close();toast(ok?'対応済みを取り消しました。要確認に戻ります。':'取り消せませんでした。')};return}
+  const b=e.target.closest('[data-void]');if(!b)return;const id=+b.dataset.void;sheet(`<h2 id="d-title">この記録を取り消しますか</h2><p class="note">記録は消さず、取り消したことを書き足します。気になる点の記録は、責任者が確認するまで事務所の一覧に「本人が取り消し」として残ります。正しい記録は、持ち場を開いて入れ直します。</p><div class="acts"><button type="button" class="btn" id="v-ok">取り消す</button><button type="button" class="btn sub" id="v-no">やめる</button></div>`,{type:'form'});$('v-no').onclick=close;$('v-ok').onclick=()=>{let ok=false;if(!mutate(()=>{const r=S.recs.find(x=>x.id===id);if(!r||isVoid(r)||r.by!==L.who||S.fixes.some(f=>f.rec===id&&!f.void))return;S.voids.push(id);ok=true}))return;close();toast(ok?'取り消しました。':'取り消せませんでした（対応済みの記録は取り消せません）。')}});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('scan-l').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('scan').click()}});
@@ -261,11 +322,11 @@ $('scan').addEventListener('change',async e=>{const f=e.target.files&&e.target.f
   $('scan-note').textContent='読んでいます…';const url=URL.createObjectURL(f);try{const r=await new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(url);handle(r.getText(),'写真')}catch(err){$('scan-note').textContent='読めませんでした。札を大きめに撮るか、一覧から選びます。'}finally{URL.revokeObjectURL(url)}});
 $('b-csv').onclick=async()=>{if(L.role!=='boss')return toast('月ごとの記録を書き出すのは責任者です。上の役割を切り替えると確かめられます。');const m=today().slice(0,7);const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const rows=[['日時','持ち場','名前','点検した人','結果','所見','対応','対応した人','対応日時','取り消し','対応済みの取り消し']].concat(S.recs.filter(r=>day(r.at).startsWith(m)).map(r=>{const sp=spot(r.spot),f=fixedOf(r);return [new Date(r.at).toLocaleString('ja-JP'),sp.label,sp.name,r.by,r.result==='ok'?'異常なし':'気になる点',r.note,f?f.text:'',f?f.by:'',f?new Date(f.at).toLocaleString('ja-JP'):'',isVoid(r)?'取り消し':'',S.fixes.filter(x=>x.rec===r.id&&x.void).map(x=>`${x.text}（対応 ${x.by}、取り消し ${x.voidBy||''} ${x.voidAt?new Date(x.voidAt).toLocaleString('ja-JP'):''}）`).join(' / ')]}));
   try{await navigator.clipboard.writeText(rows.map(r=>r.map(q).join(',')).join('\r\n'));toast('今月の記録をCSVの形でコピーしました。表計算に貼り付けられます。')}catch(e){sheet(`<h2 id="d-title">今月の記録（CSV）</h2><p class="note">この画面ではコピーが使えないため、下の枠から選んでコピーします。</p><textarea id="csv-box" readonly style="min-height:180px">${esc(rows.map(r=>r.map(q).join(',')).join('\n'))}</textarea><div class="acts"><button type="button" class="btn sub" id="c-no">閉じる</button></div>`,{type:'form'});$('c-no').onclick=close;$('csv-box').select()}};
-$('b-reset').onclick=()=>{sheet(`<h2 id="d-title">最初の状態に戻しますか</h2><p>入れた記録はすべて消え、見本の2件だけの状態に戻ります。</p><div class="acts"><button type="button" class="btn" id="z-ok">戻す</button><button type="button" class="btn sub" id="z-no">やめる</button></div>`,{type:'form'});$('z-ok').onclick=()=>{S=seed();write();pending=[];savePending();close();renderAll();toast('最初の状態に戻しました。')};$('z-no').onclick=close};
+$('b-reset').onclick=()=>{sheet(`<h2 id="d-title">最初の状態に戻しますか</h2><p>入れた記録はすべて消え、見本の2件だけの状態に戻ります。</p><div class="acts"><button type="button" class="btn" id="z-ok">戻す</button><button type="button" class="btn sub" id="z-no">やめる</button></div>`,{type:'form'});$('z-ok').onclick=()=>{const fresh=seed();fresh.gen=Math.max(fresh.gen,(S.gen||0)+1);if(!write(fresh)){toast('初期化を保存できませんでした。記録はそのままです。');return}S=fresh;pending=[];pendingSaved=savePending();close();renderAll();toast(pendingSaved?'最初の状態に戻しました。':'点検記録を初期化しました。スマホ側の古い控えは消せませんでしたが、取り込みの対象から外しました。')};$('z-no').onclick=close};
 const tabs=[['tab-field','v-field'],['tab-office','v-office'],['tab-log','v-log']];
 tabs.forEach(([t,v])=>$(t).onclick=()=>{tabs.forEach(([t2,v2])=>{$(t2).setAttribute('aria-selected',String(t2===t));$(v2).hidden=t2!==t});renderAll()});
 window.addEventListener('storage',e=>{if(e.key!==KEY)return;const f=read();if(!f)return;S=f;renderAll();if(view&&view.type==='spot')openSpot(view.id,['ok','別の画面で変更があったので、最新を表示しています。'])});
-if(!canSave)document.querySelector('header').insertAdjacentHTML('beforeend','<div class="msg ng">この画面では保存が使えないため、入れた内容は閉じると消えます。</div>');
+if(!canSave)document.querySelector('header').insertAdjacentHTML('beforeend','<div class="msg ng">この画面では事務所側の保存が使えません。記録が届かない場合は、画面を閉じずに再試行してください。</div>');
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();renderAll()}},60e3);
 renderAll();
 }

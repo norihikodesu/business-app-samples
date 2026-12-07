@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>修理部品の棚表（動く見本）</title>
+<meta name="description" content="品番や通称で部品を探し、使用・持ち出し・返却を記録する流れを架空データで試せる操作デモです。">
+<meta property="og:title" content="修理部品の棚表（動く見本）">
+<meta property="og:description" content="品番や通称で部品を探し、使用・持ち出し・返却を記録する流れを架空データで試せる操作デモです。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="個人サイト">
+<meta property="og:locale" content="ja_JP">
+<meta name="theme-color" content="#f1f4f2">
+
 <style>
 /* VOICE: 小さな修理工場の、使い込まれた棚札。落ち着いて、迷わせない
    IDEA: 棚に貼る札と、作業台のメモ板
@@ -68,10 +76,47 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
 footer p:last-child{font-weight:700}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;display:none;z-index:10;max-width:90vw}
 @media(max-width:640px){.search{grid-template-columns:1fr}.row{grid-template-columns:72px minmax(0,1fr);grid-template-areas:"t n" "t l" "t q"}.row .thumb{grid-area:t;width:72px;height:52px}.row .nm{grid-area:n}.row .loc{grid-area:l}.row .qy{grid-area:q}.grid2{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:no-preference){.card{animation:up .18s ease-out}@keyframes up{from{transform:translateY(16px);opacity:.6}}}
+
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:760px){.tri{grid-template-columns:1fr}}
+.tri>div{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.tri h3{margin:0;font-size:15px;line-height:1.35}
+.tri .who{font-size:12px;font-weight:700;color:var(--muted)}
+.tri pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;font-family:Consolas,"BIZ UDGothic",monospace;font-size:12.5px;background:var(--bg);border-radius:8px;padding:8px;max-height:260px;overflow:auto}
+.tri .mid{border-style:dashed;border-color:var(--accent)}
+.tri .mid pre{color:var(--muted)}
+.tri .tag{white-space:normal}
+.fpk{font-family:Consolas,"BIZ UDGothic",monospace;font-weight:700}
+
+/* Shared visual layer: neutral palette, sans type scale, 8px spacing units. */
+:root{color-scheme:light dark;--bg:#f1f4f2;--card:#fff;--ink:#14231c;--muted:#46554d;--line:#c7d2ca;--accent:#176a49;--accent-ink:#144a33;--accent-soft:#deedd8;--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-5:48px;--space-6:64px;--site-font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}
+@supports(color:light-dark(#000,#fff)){:root{--bg:light-dark(#f1f4f2,#141c17);--card:light-dark(#fff,#202b24);--ink:light-dark(#14231c,#e9efe9);--muted:light-dark(#46554d,#b6c2b8);--line:light-dark(#c7d2ca,#3c4b41);--accent:#176a49;--accent-ink:light-dark(#144a33,#c4e8d2);--accent-soft:light-dark(#deedd8,#263a2e)}}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{color:var(--ink)!important;background:var(--bg)!important;font-family:var(--site-font)!important;font-size:16px!important;line-height:1.7!important;letter-spacing:0!important}
+h1,h2,h3,h4,.scene .say,.sticky,.board{color:var(--ink);font-family:var(--site-font)!important;letter-spacing:0!important}
+h1{font-size:clamp(2rem,4.4vw,3.35rem)!important;font-weight:750!important;line-height:1.22!important}
+h2{font-size:clamp(1.5rem,3vw,2.1rem)!important;font-weight:700!important;line-height:1.35!important}
+h3{font-size:clamp(1.125rem,2.1vw,1.4rem)!important;font-weight:700!important;line-height:1.45!important}
+.sub,.small,.note,.inhouse,.fig-note{color:var(--muted)!important;line-height:1.6!important}
+a{ text-underline-offset:4px }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #176a49!important;outline-offset:3px!important}
+button,input,select,textarea,.btn,.tab,.chip,.tag{font-family:var(--site-font)!important;border-radius:3px!important}
+input,select,textarea{color:var(--ink)!important;background:var(--bg)!important;border-color:var(--line)!important}
+.panel,.card,.row,.fig,.day,.flow .box,.files,.board,.sticky,.tile{border-radius:4px!important;box-shadow:none!important}
+h2 span{background:transparent!important}.fig{background:#e8eeea!important}.day .now{background:#e8eeea!important}
+.sticky,.board{transform:none!important;background:#e1ecd9!important}.sticky:before{display:none!important}.end{border-top-width:2px!important}
+.wrap,.col,.wide{padding-left:clamp(var(--space-2),4vw,var(--space-5))!important;padding-right:clamp(var(--space-2),4vw,var(--space-5))!important}
+.acts,.bar{gap:var(--space-1)!important}.grid2,.grid3,.tiles,.list{gap:var(--space-2)!important}
+@media(max-width:600px){body{font-size:16px!important}h1{font-size:clamp(1.9rem,8vw,2.7rem)!important}h2{font-size:clamp(1.4rem,6vw,1.8rem)!important}.wrap,.col,.wide{padding-left:16px!important;padding-right:16px!important}}
+
+:root{color-scheme:light}
+@supports(color:light-dark(#000,#fff)){:root{color-scheme:light dark}}
+.techband h2 span{background:transparent!important}
 </style>
 </head>
 <body>
+<nav aria-label="&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;"><a href="index.html">&#20491;&#20154;&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;</a></nav>
+
 <div class="wrap">
 <header>
 <h1>修理部品の棚表</h1>
@@ -82,8 +127,9 @@ footer p:last-child{font-weight:700}
 <li>部品を開いて「見本のバーコードで読む」を押す。画面のバーコードを、ブラウザの中の読み取り部品で本当に読みます。</li>
 <li>「使う」「持ち出す」「戻した」を押してから「記録」を開く。誰がいつ何をしたかが残り、自分の記録は行ごとに取り消せます。</li>
 <li>同じブラウザで画面をもう1つ開き、同じ部品を両方で直す。後から保存した方が止まります。</li>
+<li>「鍵をかけたところ」を開く。いま押した記録が、①スマホで入力した内容、②一時保管が預かる暗号文、③会社のパソコンで開いた内容、の3枠で並びます。暗号文を1文字書き換えると、③で開けなくなります。</li>
 </ol>
-<p class="note" style="margin:0"><b>この見本で見せていないこと：</b>中身に鍵をかけて一時保管へ送る流れ、会社のパソコンでの受け取り、複数の人での共有、数の少ない部品の取り置き。これらは見本ページの設計の説明だけで、ここでは動きません（データはこの画面の中だけで完結します）。</p>
+<p class="note" style="margin:0"><b>この見本で見せていないこと：</b>一時保管へ実際に送る通信と、会社のパソコンが取りに行く動き（鍵をかけて開くところは「鍵をかけたところ」で本当に動きます）、会社のパソコンの台帳、複数の人での共有、数の少ない部品の取り置き。これらは見本ページの設計の説明だけで、ここでは動きません（データはこの画面の中だけで完結します）。</p>
 </details>
 </header>
 
@@ -97,10 +143,11 @@ footer p:last-child{font-weight:700}
 <button type="button" class="btn acc" id="b-new">部品を登録</button>
 </div>
 
-<div class="tabs" role="tablist">
+<p class="note">この見本は同じブラウザ内の保存データで動きます。秘密鍵と入力記録はlocalStorageに残り、社内PCだけに秘密鍵を分ける処理や、暗号文の送信・受取は未実装です。架空データで操作してください。</p><p class="note">バーコード生成と読み取りでは外部CDNからスクリプトを取得します。画面の記録を送る処理はありませんが、バーコード機能にはネット接続が要ります。通信なしで使うには、バーコードの読み取り部品も手元に用意する必要があります。</p><div class="tabs" role="tablist">
 <button type="button" role="tab" id="tab-list" aria-selected="true">部品を探す</button>
 <button type="button" role="tab" id="tab-out" aria-selected="false">持ち出し中 <span id="out-n"></span></button>
 <button type="button" role="tab" id="tab-log" aria-selected="false">記録</button>
+<button type="button" role="tab" id="tab-crypt" aria-selected="false">鍵をかけたところ</button>
 </div>
 
 <section id="v-list">
@@ -122,6 +169,26 @@ footer p:last-child{font-weight:700}
 <div class="panel"><p class="note" style="margin:0 0 8px">誰がいつ何をしたかが自動で残ります。各行の「取り消す」で、その1件を確かめてから取り消せます。自分の記録は閲覧役でも取り消せます（記録は消さず、取り消しを書き足します）。</p>
 <div class="acts"><button type="button" class="btn sub" id="b-csv">棚と在庫の一覧をコピー（CSV）</button></div>
 <div id="logbody"></div></div>
+</section>
+
+<section id="v-crypt" hidden>
+<div class="panel">
+<p style="margin:0">スマホで押した記録は、<b>会社のパソコンの公開鍵</b>で中身を閉じてから一時保管へ送ります。一時保管が預かるのは真ん中の読めない文字列だけで、開ける鍵は会社のパソコンにしかありません。下の3枠は、この画面の中で本当に暗号にして、本当に開いたものです。</p>
+<p class="note" style="margin:6px 0 0">会社のパソコンの鍵の印：<span class="fpk" id="c-fp">（作っています）</span>　暗号：記録ごとに使い捨てのAES-GCM 256ビットで閉じ、その鍵をRSA-OAEP 3072ビット（SHA-256）で閉じる。記録の番号とスマホの番号を中身に結び付けてあるので、別の記録に付け替えると開けません。</p>
+<div class="acts"><label style="flex:1 1 260px">どの記録を見るか<select id="c-op"></select></label></div>
+<div class="tri" id="c-tri" aria-live="polite">
+<div><span class="who">① スマホ</span><h3>入力した内容</h3><pre id="c-plain"></pre></div>
+<div class="mid"><span class="who">② 一時保管（外のサービス）</span><h3>預かっている暗号文</h3><pre id="c-cipher"></pre><span class="note" id="c-meta"></span></div>
+<div><span class="who">③ 会社のパソコン</span><h3>開いた内容</h3><pre id="c-open"></pre><span id="c-check"></span></div>
+</div>
+<div class="acts">
+<button type="button" class="btn sub" id="c-tamper">暗号文を1文字書き換えて開いてみる</button>
+<button type="button" class="btn sub" id="c-swap">別の記録の番号に付け替えて開いてみる</button>
+<button type="button" class="btn sub" id="c-again">同じ記録をもう一度暗号にする</button>
+</div>
+<p class="note" style="margin:0"><b>守れること：</b>一時保管の会社や、そこをのぞいた人には中身が見えない。途中で書き換えられたら、会社のパソコンが開くときに気づく。<b>守れないこと：</b>スマホの画面そのものをのぞかれること、会社のパソコンそのものを盗まれること（こちらはディスク暗号化と控えの鍵で守ります）。同じ記録でも、暗号にするたびに真ん中の文字列は変わります。</p>
+<p class="note" style="margin:4px 0 0">この見本では、会社のパソコンの鍵をこのブラウザの保存領域に置いて見立てています（本番は会社のパソコンの中だけにあり、スマホには公開鍵だけを配ります）。</p>
+</div>
 </section>
 
 <footer>
@@ -161,11 +228,14 @@ function seed(){
 let S,view=null;
 const ss={get:(k,d)=>{try{return sessionStorage.getItem(k)||d}catch(e){return d}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
 const read=()=>{try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}};
-const write=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const write=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 S=read()||seed();S.role=ss.get('role','editor');S.who=ss.get('who',PEOPLE[0]);
 let canSave=true;try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(e){canSave=false}
+let lastWriteFailed=false;
 /* どの操作も、保存の直前に最新を読み直してから書く（別の画面の操作を消さない） */
-function mutate(fn){const f=read();if(f){const role=S.role,who=S.who;S=f;S.role=role;S.who=who}const r=fn();write();renderAll();return r}
+function mutate(fn){const f=read();if(f){const role=S.role,who=S.who;S=f;S.role=role;S.who=who}const role=S.role,who=S.who,before=JSON.stringify(S),seqBefore=S.seq,r=fn();
+  if(!write()){S=JSON.parse(before);S.role=role;S.who=who;lastWriteFailed=true;toast('保存できませんでした。変更は元に戻しました。ブラウザの保存領域を確認してください。');renderAll();return false}
+  lastWriteFailed=false;if(S.seq>seqBefore){lastOp=null;const sel=$('c-op');if(sel)sel.value=''}renderAll();return r===undefined?true:r}
 const $=id=>document.getElementById(id);
 const cur=p=>p.locs[p.locs.length-1];
 const shelf=id=>SHELVES.find(s=>s.id===id);
@@ -239,7 +309,7 @@ function renderLog(){
   $('logbody').innerHTML=ops.length?ops.map(o=>{const p=part(o.part);const [ok,why]=canUndo(o);return `<div class="ent logline${o.undone?' undone':''}"><div class="note">${jst(o.at)}・${esc(o.by)}</div><div><span class="no">${esc(o.no||'')}</span> ${esc(p?p.name:'')}</div><div>${esc(KIND[o.kind])}${o.text?'：'+esc(o.text):''}${o.undone?'（取り消し済み）':''}</div>${ok?`<button type="button" class="btn sub" data-undo="${o.id}">取り消す</button>`:(why&&!o.undone&&o.kind!=='undo'&&!o.seed?`<div class="note">${esc(why)}</div>`:'')}</div>`}).join(''):'<p class="empty">まだ記録はありません。部品を開いて「使う」などを押すと、ここに残ります。</p>';
 }
 function renderAll(){
-  renderList();renderOut();renderLog();
+  renderList();renderOut();renderLog();renderCrypt();
   $('r-viewer').setAttribute('aria-pressed',String(!editor()));$('r-editor').setAttribute('aria-pressed',String(editor()));$('b-new').hidden=!editor();$('who').value=S.who;
 }
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
@@ -262,7 +332,7 @@ function askUndo(id){
     if(S.parts.some(q=>avail(q)<0)){S=JSON.parse(snap);res='neg';return}
     if(x.kind==='save'&&x.prev&&p&&S.parts.some(q=>q.id!==p.id&&key(q.no)===key(p.no))){S=JSON.parse(snap);res='dup';return}
     S.ops.push({id:S.seq++,at:now(),by:S.who,kind:'undo',part:x.part,no:x.no,text:`${KIND[x.kind]}（${x.by}・${jst(x.at)}）`});res='ok'});
-    close();toast(res==='ok'?'取り消しました。':res==='short'?'在庫が足りないので、入荷の取り消しはできません。':res==='neg'?'取り消すと棚にある数が足りなくなるため、取り消しませんでした。あとの「使った」などを先に取り消します。':res==='dup'?'同じ品番の部品がほかにあるため、取り消しませんでした。':'別の画面で記録が変わったため、取り消しませんでした。')};
+    if(lastWriteFailed)res='storage';close();toast(res==='ok'?'取り消しました。':res==='short'?'在庫が足りないので、入荷の取り消しはできません。':res==='neg'?'取り消すと棚にある数が足りなくなるため、取り消しませんでした。あとの「使った」などを先に取り消します。':res==='dup'?'同じ品番の部品がほかにあるため、取り消しませんでした。':res==='storage'?'保存できませんでした。変更は元に戻しました。':'別の画面で記録が変わったため、取り消しませんでした。')};
 }
 function sheet(html,v){view=v||null;const c=$('dcard');c.innerHTML=html;$('sheet').classList.add('on');c.scrollTop=0;const f=c.querySelector('h2');if(f){f.tabIndex=-1;f.focus({preventScroll:true})}}
 function close(){view=null;$('sheet').classList.remove('on')}
@@ -297,15 +367,15 @@ function openPart(id,msg){
   try{if(window.JsBarcode)JsBarcode('#bc',p.code,{format:'CODE128',height:56,width:2,fontSize:14,margin:6,background:'#ffffff',lineColor:'#000000'});else $('bc').outerHTML='<span class="note">バーコードを描く部品を読み込めませんでした。</span>'}catch(e){}
   $('a-close').onclick=close;
   $('a-scan').onclick=()=>scanCode(p.code,'見本のバーコード');
-  $('a-use').onclick=()=>qtySheet(p,'使う','使った数',1,avail(p),n=>mutate(()=>{const q=part(id);if(!q||avail(q)<n)return toast('棚にある数より多くは使えません。');q.qty-=n;log('use',q,`${n}個（残り${q.qty}個）`,{n});return 1})&&openPart(id,['ok',`${n}個使いました。`]));
-  $('a-in').onclick=()=>qtySheet(p,'入荷','入った数',1,9999,n=>{mutate(()=>{const q=part(id);if(!q)return;q.qty+=n;log('in',q,`${n}個（${q.qty}個に）`,{n})});openPart(id,['ok',`${n}個入れました。`])});
-  $('a-count').onclick=()=>{const expect=p.qty,expOut=outN(p);qtySheet(p,'数え直し',`棚で数えた数${outN(p)?`（持ち出し中の${outN(p)}個は別に数えます）`:''}`,avail(p),9999,n=>{let ok=false,nowq=null;mutate(()=>{const q=part(id);if(!q)return;nowq=avail(q);if(q.qty!==expect||outN(q)!==expOut)return;const nq=n+outN(q);log('count',q,`棚 ${avail(q)}個 → ${n}個（在庫 ${nq}個）`,{prevQty:q.qty});q.qty=nq;ok=true});openPart(id,ok?['ok',`棚の数を${n}個に合わせました（持ち出し中を含めた在庫は${n+expOut}個）。`]:['ng',`数えている間に別の画面で数や持ち出しが変わりました（今、棚に${nowq}個）。もう一度数えてから入れます。`])},0)};
+  $('a-use').onclick=()=>qtySheet(p,'使う','使った数',1,avail(p),n=>{const saved=mutate(()=>{const q=part(id);if(!q||avail(q)<n)return false;q.qty-=n;log('use',q,`${n}個（残り${q.qty}個）`,{n});return true});if(!saved){openPart(id,['ng',lastWriteFailed?'保存できませんでした。変更は元に戻しました。':'棚にある数より多くは使えません。']);return}openPart(id,['ok',`${n}個使いました。`])});
+  $('a-in').onclick=()=>qtySheet(p,'入荷','入った数',1,9999,n=>{const saved=mutate(()=>{const q=part(id);if(!q)return false;q.qty+=n;log('in',q,`${n}個（${q.qty}個に）`,{n});return true});if(!saved){openPart(id,['ng','保存できませんでした。変更は元に戻しました。']);return}openPart(id,['ok',`${n}個入れました。`])});
+  $('a-count').onclick=()=>{const expect=p.qty,expOut=outN(p);qtySheet(p,'数え直し',`棚で数えた数${outN(p)?`（持ち出し中の${outN(p)}個は別に数えます）`:''}`,avail(p),9999,n=>{let ok=false,nowq=null;mutate(()=>{const q=part(id);if(!q)return false;nowq=avail(q);if(q.qty!==expect||outN(q)!==expOut)return false;const nq=n+outN(q);log('count',q,`棚 ${avail(q)}個 → ${n}個（在庫 ${nq}個）`,{prevQty:q.qty});q.qty=nq;ok=true;return true});if(lastWriteFailed){openPart(id,['ng','保存できませんでした。変更は元に戻しました。']);return}openPart(id,ok?['ok',`棚の数を${n}個に合わせました（持ち出し中を含めた在庫は${n+expOut}個）。`]:['ng',`数えている間に別の画面で数や持ち出しが変わりました（今、棚に${nowq}個）。もう一度数えてから入れます。`])},0)};
   $('a-out').onclick=()=>{sheet(`<h2 id="d-title">持ち出す：${esc(p.no)}</h2><label>持ち出す数<input type="number" id="o-n" min="1" max="${avail(p)}" value="1" inputmode="numeric"></label><label style="margin-top:10px">行き先（なくてもよい）<input id="o-note" maxlength="60" placeholder="例：2号車、客先"></label><div class="acts"><button type="button" class="btn" id="o-ok">持ち出す</button><button type="button" class="btn sub" id="o-cancel">やめる</button></div>`,{type:'form',id});
-    $('o-ok').onclick=()=>{const note=$('o-note').value.trim(),n=parseInt($('o-n').value,10);if(!Number.isInteger(n)||n<1)return toast('1以上の数を入れます。');const ok=mutate(()=>{const q=part(id);if(!q||avail(q)<n)return false;log('out',q,`${n}個${note?' 行き先 '+note:''}`,{note,n});return true});openPart(id,ok?['ok','持ち出しを記録しました。持ち出し中の一覧に出ます。']:['ng','棚にある数より多くは持ち出せません。'])};$('o-cancel').onclick=()=>openPart(id)};
+    $('o-ok').onclick=()=>{const note=$('o-note').value.trim(),n=parseInt($('o-n').value,10);if(!Number.isInteger(n)||n<1)return toast('1以上の数を入れます。');const ok=mutate(()=>{const q=part(id);if(!q||avail(q)<n)return false;log('out',q,`${n}個${note?' 行き先 '+note:''}`,{note,n});return true});openPart(id,ok?['ok','持ち出しを記録しました。持ち出し中の一覧に出ます。']:['ng',lastWriteFailed?'保存できませんでした。変更は元に戻しました。':'棚にある数より多くは持ち出せません。'])};$('o-cancel').onclick=()=>openPart(id)};
   $('dcard').querySelectorAll('[data-back]').forEach(btn=>btn.onclick=()=>{const oid=+btn.dataset.back,c=S.ops.find(x=>x.id===oid);
     sheet(`<h2 id="d-title">戻した：${esc(p.no)}</h2><p class="note">${esc(c.by)}・${jst(c.at)}に持ち出した${c.n||1}個</p><label>戻した棚・段<select id="b-shelf">${shelfOptions(l.shelf,true,'今の置き場のまま')}</select></label><label style="margin-top:10px">持ち出し先で使った数<input type="number" id="b-used" min="0" max="${c.n||1}" value="0" inputmode="numeric"></label><div class="acts"><button type="button" class="btn" id="b-ok">戻した</button><button type="button" class="btn sub" id="b-cancel">やめる</button></div>`,{type:'form',id});
-    $('b-ok').onclick=()=>{const sh=$('b-shelf').value?+$('b-shelf').value:null,used=Math.max(0,parseInt($('b-used').value||'0',10)||0);let res;mutate(()=>{const q=part(id),co=S.ops.find(x=>x.id===oid);if(!q||!co||!opens(q).some(x=>x.id===oid)){res='ng';return}if(used>(co.n||1)){res='over';return}const lq=cur(q);let rev=null;if(sh&&sh!==lq.shelf){rev=lq.rev+1;q.locs.push({rev,shelf:sh,pic:lq.pic,confirmed:today(),at:now(),by:S.who});q.ver++}q.qty-=used;log('back',q,`${co.by}の持ち出し`+(sh&&sh!==lq.shelf?` ${shelf(sh).label} ${shelf(sh).tier}へ`:'')+(used?` 使った${used}個`:''),{used,rev,outId:oid});res='ok'});
-      openPart(id,res==='ok'?['ok','戻したことを記録しました。']:res==='over'?['ng','持ち出した数より多くは使えません。']:['ng','別の画面で先に「戻した」が記録されていました。'])};$('b-cancel').onclick=()=>openPart(id)});
+    $('b-ok').onclick=()=>{const sh=$('b-shelf').value?+$('b-shelf').value:null,used=Math.max(0,parseInt($('b-used').value||'0',10)||0);let res;mutate(()=>{const q=part(id),co=S.ops.find(x=>x.id===oid);if(!q||!co||!opens(q).some(x=>x.id===oid)){res='ng';return false}if(used>(co.n||1)){res='over';return false}const lq=cur(q);let rev=null;if(sh&&sh!==lq.shelf){rev=lq.rev+1;q.locs.push({rev,shelf:sh,pic:lq.pic,confirmed:today(),at:now(),by:S.who});q.ver++}q.qty-=used;log('back',q,`${co.by}の持ち出し`+(sh&&sh!==lq.shelf?` ${shelf(sh).label} ${shelf(sh).tier}へ`:'')+(used?` 使った${used}個`:''),{used,rev,outId:oid});res='ok';return true});
+      if(lastWriteFailed)res='storage';openPart(id,res==='ok'?['ok','戻したことを記録しました。']:res==='over'?['ng','持ち出した数より多くは使えません。']:res==='storage'?['ng','保存できませんでした。変更は元に戻しました。']:['ng','別の画面で先に「戻した」が記録されていました。'])};$('b-cancel').onclick=()=>openPart(id)});
   if($('a-edit'))$('a-edit').onclick=()=>editPart(p);
 }
 function qtySheet(p,title,label,val,max,done,min=1){
@@ -348,6 +418,7 @@ function editPart(p,errs={},vals){
       if(moved){rev=lq.rev+1;fp.locs.push({rev,shelf:sh,pic:lq.pic,confirmed:sh?day:null,at:now(),by:S.who})}
       fp.ver++;const s=sh&&shelf(sh);log('save',fp,[labels?'品番・名前・通称':'',moved?(s?`置き場所を${s.label} ${s.tier}に`:'置き場未確認に'):''].filter(Boolean).join('、'),{prev,rev});result=['saved',fp.id];
     });
+    if(lastWriteFailed){er._='保存できませんでした。変更は元に戻しました。ブラウザの保存領域を確認してください。';return editPart(p&&part(p.id),er,nv)}
     if(Object.keys(er).length)return editPart(p&&part(p.id),er,er._&&er._.startsWith('別の画面')?null:nv);
     if(result[0]==='new')return openPart(result[1],['ok','登録しました。']);
     openPart(result[1],['ok',result[0]==='saved'?'保存しました。':'変更はありません。']);
@@ -360,7 +431,7 @@ function linkCode(code){
   draw();$('lk-q').oninput=draw;$('lk-no').onclick=close;
   if(!editor()){$('lk-q').insertAdjacentHTML('beforebegin','<div class="msg ng">ひも付けと仮登録は更新役だけができます。上の「見本の役割」で更新役に切り替えます。</div>');$('lk-new').disabled=true}
   $('lk-new').onclick=()=>{if(!editor())return toast('仮登録は更新役だけができます。');editPart(null,{},{no:'仮-'+code.slice(-6),name:'仮登録の部品（あとで名前を直す）',aliases:'',shelf:'',confirmed:'',qty:'0',ver:0,code})};
-  $('lk-list').onclick=e=>{const b=e.target.closest('[data-lk]');if(!b)return;if(!editor())return toast('ひも付けは更新役だけができます。');const id=+b.dataset.lk;mutate(()=>{const q=part(id);if(!q)return;log('link',q,code,{prevCode:q.code});q.code=code;q.ver++});openPart(id,['ok','コードをひも付けました。'])};
+   $('lk-list').onclick=e=>{const b=e.target.closest('[data-lk]');if(!b)return;if(!editor())return toast('ひも付けは更新役だけができます。');const id=+b.dataset.lk;const saved=mutate(()=>{const q=part(id);if(!q)return false;log('link',q,code,{prevCode:q.code});q.code=code;q.ver++;return true});if(!saved){openPart(id,['ng',lastWriteFailed?'保存できませんでした。変更は元に戻しました。':'部品が見つかりません。']);return}openPart(id,['ok','コードをひも付けました。'])};
 }
 $('who').innerHTML=PEOPLE.map(p=>`<option>${esc(p)}</option>`).join('');
 $('who').onchange=()=>{S.who=$('who').value;ss.set('who',S.who)};
@@ -376,7 +447,7 @@ $('r-viewer').onclick=()=>{S.role='viewer';ss.set('role','viewer');renderAll();v
 $('b-new').onclick=()=>editPart(null);
 $('logbody').addEventListener('click',e=>{const b=e.target.closest('[data-undo]');b&&askUndo(+b.dataset.undo)});
 $('b-unknown').onclick=()=>scanCode(UNKNOWN,'見本のバーコード');
-$('b-reset').onclick=()=>{sheet(`<h2 id="d-title">最初の状態に戻しますか</h2><p>入れた記録はすべて消え、架空の12品の状態に戻ります。同じブラウザで開いているほかの画面も戻ります。</p><div class="acts"><button type="button" class="btn" id="z-ok">戻す</button><button type="button" class="btn sub" id="z-no">やめる</button></div>`,{type:'form'});$('z-ok').onclick=()=>{const role=S.role,who=S.who;S=seed();S.role=role;S.who=who;write();close();renderAll();toast('最初の状態に戻しました。')};$('z-no').onclick=close};
+$('b-reset').onclick=()=>{sheet(`<h2 id="d-title">最初の状態に戻しますか</h2><p>入れた記録はすべて消え、架空の12品の状態に戻ります。同じブラウザで開いているほかの画面も戻ります。</p><div class="acts"><button type="button" class="btn" id="z-ok">戻す</button><button type="button" class="btn sub" id="z-no">やめる</button></div>`,{type:'form'});$('z-ok').onclick=()=>{const before=JSON.stringify(S),role=S.role,who=S.who;S=seed();S.role=role;S.who=who;if(!write()){S=JSON.parse(before);toast('保存できず、最初の状態に戻せませんでした。');close();renderAll();return}lastOp=null;lastBox=null;cryptRender++;close();renderAll();toast('最初の状態に戻しました。')};$('z-no').onclick=close};
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('この画面ではコピーできませんでした。')}}
 $('b-export').onclick=()=>copy(JSON.stringify(S,null,1),'中身をコピーしました。');
 $('b-csv').onclick=()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const rows=[['品番','部品名','通称','棚','段','確認日','在庫','コード']].concat(S.parts.map(p=>{const l=cur(p),s=l.shelf&&shelf(l.shelf);return [p.no,p.name,p.aliases.join(' / '),s?s.label:'置き場未確認',s?s.tier:'',l.confirmed||'',p.qty,p.code]}));copy(rows.map(r=>r.map(q).join(',')).join('\r\n'),'一覧をCSVの形でコピーしました。表計算に貼り付けられます。')};
@@ -388,7 +459,52 @@ $('scan').addEventListener('change',async e=>{
   catch(err){$('scan-note').textContent='読めませんでした。明るい場所で、バーコードを大きめに撮るか、品番か品名を打って探します。'}
   finally{URL.revokeObjectURL(url)}
 });
-const tabs=[['tab-list','v-list'],['tab-out','v-out'],['tab-log','v-log']];
+/* ===== 3枠表示：本当に暗号にして、本当に開く ===== */
+const CK='tanahyo-company-key-v1',DEV='SP-'+(()=>{let d=ss.get('dev','');if(!d){d=Math.random().toString(36).slice(2,6).toUpperCase();ss.set('dev',d)}return d})();
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=b=>{const a=new Uint8Array(b);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let CKEY=null,CKEY_PROMISE=null,lastBox=null,lastOp=null,cryptRender=0;
+async function companyKey(){if(CKEY)return CKEY;if(CKEY_PROMISE)return CKEY_PROMISE;
+  CKEY_PROMISE=(async()=>{let j=null;try{j=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){}
+    if(!j){const k=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:3072,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);j={pub:await crypto.subtle.exportKey('jwk',k.publicKey),priv:await crypto.subtle.exportKey('jwk',k.privateKey)};localStorage.setItem(CK,JSON.stringify(j))}
+    const h=await crypto.subtle.digest('SHA-256',te.encode(j.pub.n+'.'+j.pub.e));const fp=[...new Uint8Array(h)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{4}/g).join('-');
+    CKEY={pub:await crypto.subtle.importKey('jwk',j.pub,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']),priv:await crypto.subtle.importKey('jwk',j.priv,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']),fp};return CKEY})();
+  try{return await CKEY_PROMISE}catch(e){CKEY_PROMISE=null;throw e}}
+const aad=(id,dev)=>te.encode(`tanahyo|v1|op:${id}|dev:${dev}`);
+async function seal(op){const k=await companyKey();const sk=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));
+  const body={番号:op.id,日時:jst(op.at),誰が:op.by,何を:KIND[op.kind]||op.kind,品番:op.no||'',内容:op.text||'',...(op.n?{本数:op.n}:{})};
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(op.id,DEV)},sk,te.encode(JSON.stringify(body)));
+  const wk=await crypto.subtle.encrypt({name:'RSA-OAEP'},k.pub,await crypto.subtle.exportKey('raw',sk));
+  return {body,box:{v:1,op:op.id,dev:DEV,iv:b64(iv),k:b64(wk),ct:b64(ct)}}}
+async function unseal(box){const k=await companyKey();const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},k.priv,ub64(box.k));const sk=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(box.iv),additionalData:aad(box.op,box.dev)},sk,ub64(box.ct));return JSON.parse(td.decode(pt))}
+const pretty=o=>Object.entries(o).map(([k,v])=>`${k}：${v}`).join('\n');
+async function showCrypt(box,label,request){
+  const c=$('c-check');try{const o=await unseal(box);if(request!==cryptRender)return;$('c-open').textContent=pretty(o);const same=lastOp&&JSON.stringify(o)===JSON.stringify(lastOp.body);c.innerHTML=`<span class="tag t-ok">${same?'①と同じ中身に戻りました':'開けました'}</span>`}
+  catch(e){if(request!==cryptRender)return;$('c-open').textContent='（開けませんでした）';c.innerHTML=`<span class="tag t-ng">${esc(label||'開けません')}</span><span class="note" style="display:block;margin-top:4px">この見本では「開けませんでした」と表示します。本番では壊れた記録を受け取らず、理由を記録します。</span>`}}
+async function renderCrypt(){
+  const request=++cryptRender;if($('v-crypt').hidden)return;
+  if(!(window.crypto&&crypto.subtle)){$('c-plain').textContent='このブラウザでは暗号の部品が使えません（https のページで開きます）。';return}
+  try{
+  const ops=[...S.ops].reverse().slice(0,15);const sel=$('c-op');const prev=sel.value;
+  sel.innerHTML=ops.map(o=>`<option value="${o.id}">${esc(jst(o.at))}　${esc(o.by)}　${esc(KIND[o.kind]||o.kind)}　${esc(o.no||'')}</option>`).join('');
+  if(!ops.length){$('c-plain').textContent='まだ記録がありません。「部品を探す」で使う・持ち出すなどを押すと、ここに出ます。';$('c-cipher').textContent='';$('c-open').textContent='';return}
+  if(prev&&ops.some(o=>String(o.id)===prev))sel.value=prev;
+  const op=S.ops.find(o=>String(o.id)===sel.value)||ops[0];
+  const k=await companyKey();if(request!==cryptRender)return;$('c-fp').textContent=k.fp;
+  if(!lastOp||lastOp.id!==op.id){const r=await seal(op);if(request!==cryptRender)return;lastOp={id:op.id,body:r.body};lastBox=r.box}
+  if(request!==cryptRender)return;
+  $('c-plain').textContent=pretty(lastOp.body);
+  $('c-cipher').textContent=JSON.stringify(lastBox,null,1);
+  $('c-meta').textContent=`暗号文の箱にある記録番号（${lastBox.op}）・スマホ番号（${lastBox.dev}）・暗号文の長さ（${lastBox.ct.length+lastBox.k.length}文字）です。`;
+  await showCrypt(lastBox,'',request)
+  }catch(e){if(request!==cryptRender)return;$('c-plain').textContent='';$('c-cipher').textContent='';$('c-open').textContent='';$('c-check').textContent='';toast('鍵を開けられませんでした。保存領域とブラウザの暗号機能を確認してください。')}}
+$('c-op').onchange=()=>{lastOp=null;renderCrypt()};
+$('c-again').onclick=()=>{lastOp=null;renderCrypt()};
+$('c-tamper').onclick=async()=>{if(!lastBox)return;const request=++cryptRender,ct=lastBox.ct.split('');const i=Math.floor(ct.length/2);ct[i]=ct[i]==='A'?'B':'A';const bad={...lastBox,ct:ct.join('')};$('c-cipher').textContent=JSON.stringify(bad,null,1);await showCrypt(bad,'書き換えに気づいて、開くのを止めました',request)};
+$('c-swap').onclick=async()=>{if(!lastBox)return;const request=++cryptRender,bad={...lastBox,op:lastBox.op+1};$('c-cipher').textContent=JSON.stringify(bad,null,1);await showCrypt(bad,'別の記録の番号では開けません（付け替えに気づきました）',request)};
+const tabs=[['tab-list','v-list'],['tab-out','v-out'],['tab-log','v-log'],['tab-crypt','v-crypt']];
 tabs.forEach(([t,v])=>$(t).onclick=()=>{tabs.forEach(([t2,v2])=>{$(t2).setAttribute('aria-selected',String(t2===t));$(v2).hidden=t2!==t});renderAll()});
 /* 別の画面で変わったら、すぐ最新を読み込む。部品を開いていたら、その札も最新にする（入力中の画面はそのまま） */
 window.addEventListener('storage',e=>{if(e.key!==KEY)return;const f=read();if(!f)return;const role=S.role,who=S.who;S=f;S.role=role;S.who=who;renderAll();if(view&&view.type==='part'){part(view.id)?openPart(view.id,['ok','別の画面で変更があったので、最新を表示しています。']):close()}});

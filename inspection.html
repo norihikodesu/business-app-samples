@@ -26,7 +26,7 @@ h1{margin:0 0 22px;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","No
 .sub{margin:0;font-size:16px;color:#5B6670}
 .scene{padding-top:18px;padding-bottom:8px}
 .scene .say{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:21px;margin:0 0 1em}
-.sticky{position:relative;max-width:330px;margin:34px auto 38px;background:#FFF6C9;padding:22px 24px 20px;transform:rotate(-2.2deg);
+.sticky{position:relative;max-width:330px;margin:34px auto 38px;background:#FFF6C9;padding:22px 24px 20px;transform:none;
   font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:17px;line-height:1.75;color:#3F3A2E;box-shadow:0 2px 0 #E9DDA0}
 .sticky:before{content:"";position:absolute;top:-11px;left:50%;width:84px;height:22px;margin-left:-42px;background:rgba(214,204,186,.75);transform:rotate(3deg)}
 .sticky s{color:#9A9077}
@@ -36,7 +36,7 @@ h1{margin:0 0 22px;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","No
 .also li:before{content:"";position:absolute;left:0;top:.82em;width:.55em;height:2px;background:var(--accent)}
 section{padding:56px 0 8px}
 h2{margin:0 0 22px;font-size:clamp(22px,3.6vw,28px);line-height:1.55;letter-spacing:.03em}
-h2 span{background:linear-gradient(transparent 62%,var(--accent-soft) 62%)}
+h2 span{background:transparent}
 .fig{margin:30px 0 30px;background:#ECE7DE;border-radius:14px;padding:26px 18px 16px}
 .fit{display:flex;justify-content:safe center;overflow-x:auto;width:100%;min-width:0}
 .fit .stage{flex-shrink:0}
@@ -81,7 +81,7 @@ h2 span{background:linear-gradient(transparent 62%,var(--accent-soft) 62%)}
 .files .row{display:flex;gap:10px;padding:6px 16px;border-bottom:1px solid #F0ECE5}
 .files .row i{font-style:normal;width:14px;height:17px;flex-shrink:0;margin-top:3px;border:1.5px solid #9A9184;border-radius:2px}
 .files small{padding:0 16px}
-.sheet{max-width:360px;margin:34px auto 38px;background:#FFFEF8;padding:16px 20px 12px;transform:rotate(1.4deg);border:1px solid #E2DCCB;
+.sheet{max-width:360px;margin:34px auto 38px;background:#FFFEF8;padding:16px 20px 12px;transform:none;border:1px solid #E2DCCB;
   box-shadow:0 2px 0 #E6DFCC;font-size:15px;line-height:1.6}
 .sheet table{width:100%;border-collapse:collapse}
 .sheet td{border-bottom:1px solid #DDD6C4;padding:7px 4px;vertical-align:top}
@@ -142,9 +142,9 @@ h3.mini{margin:34px 0 4px;font-size:18px}
 
 .comic{list-style:none;margin:22px 0 6px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
 .comic li{grid-column:span 2}.comic li:nth-child(n+4){grid-column:span 3}.comic li:nth-child(n+4) svg{max-width:310px;margin:0 auto}
-.comic li{position:relative;background:#fff;border-radius:14px;padding:12px 10px 14px;animation:cm 10s infinite}
-.comic li:nth-child(2){animation-delay:2s}.comic li:nth-child(3){animation-delay:4s}.comic li:nth-child(4){animation-delay:6s}.comic li:nth-child(5){animation-delay:8s}
-@keyframes cm{0%,17%{box-shadow:0 0 0 3px var(--accent)}21%,100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+.comic li{position:relative;background:#fff;border-radius:14px;padding:12px 10px 14px}
+.comic li:nth-child(2){}.comic li:nth-child(3){}.comic li:nth-child(4){}.comic li:nth-child(5){}
+
 @media (prefers-reduced-motion:reduce){.comic li{animation:none}}
 .comic svg{display:block;width:100%;height:auto}
 .comic p{margin:8px 4px 0;font-size:15px;line-height:1.55;font-weight:700}
@@ -154,7 +154,7 @@ h3.mini{margin:34px 0 4px;font-size:18px}
 .techband{background:#26323B;color:#E9E5DC;margin:64px 0 0;padding:34px 0 44px}
 .techband .kick{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
 .techband h2{color:#F4F1EA;margin-top:0}
-.techband h2 span{background:linear-gradient(transparent 62%,rgba(255,255,255,.16) 62%)}
+.techband h2 span{background:transparent}
 .techband p{color:#D9DDE0}
 .techband h3.mini{color:#F4F1EA}
 .where{display:flex;gap:10px;align-items:stretch;margin:18px 0 8px}
@@ -297,9 +297,43 @@ h3.mini{margin:34px 0 4px;font-size:18px}
 .stage .t-pre{background:#ECEAE4;color:#55616B}
 .stage .st-pre{color:#55616B;font-weight:700}
 
-\n.ops > div,.tk dd,.lane li > p,.lane .branch,.v9-sync{overflow-wrap:anywhere;line-break:strict}\n</style>
+\n.ops > div,.tk dd,.lane li > p,.lane .branch,.v9-sync{overflow-wrap:anywhere;line-break:strict}\n
+/* Shared visual layer: neutral palette, sans type scale, 8px spacing units. */
+:root{color-scheme:light dark;--bg:#f1f4f2;--card:#fff;--ink:#14231c;--muted:#46554d;--line:#c7d2ca;--accent:#176a49;--accent-ink:#144a33;--accent-soft:#deedd8;--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-5:48px;--space-6:64px;--site-font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}
+@supports(color:light-dark(#000,#fff)){:root{--bg:light-dark(#f1f4f2,#141c17);--card:light-dark(#fff,#202b24);--ink:light-dark(#14231c,#e9efe9);--muted:light-dark(#46554d,#b6c2b8);--line:light-dark(#c7d2ca,#3c4b41);--accent:#176a49;--accent-ink:light-dark(#144a33,#c4e8d2);--accent-soft:light-dark(#deedd8,#263a2e)}}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{color:var(--ink)!important;background:var(--bg)!important;font-family:var(--site-font)!important;font-size:16px!important;line-height:1.7!important;letter-spacing:0!important}
+h1,h2,h3,h4,.scene .say,.sticky,.board{color:var(--ink);font-family:var(--site-font)!important;letter-spacing:0!important}
+h1{font-size:clamp(2rem,4.4vw,3.35rem)!important;font-weight:750!important;line-height:1.22!important}
+h2{font-size:clamp(1.5rem,3vw,2.1rem)!important;font-weight:700!important;line-height:1.35!important}
+h3{font-size:clamp(1.125rem,2.1vw,1.4rem)!important;font-weight:700!important;line-height:1.45!important}
+.sub,.small,.note,.inhouse,.fig-note{color:var(--muted)!important;line-height:1.6!important}
+a{ text-underline-offset:4px }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #176a49!important;outline-offset:3px!important}
+button,input,select,textarea,.btn,.tab,.chip,.tag{font-family:var(--site-font)!important;border-radius:3px!important}
+input,select,textarea{color:var(--ink)!important;background:var(--bg)!important;border-color:var(--line)!important}
+.panel,.card,.row,.fig,.day,.flow .box,.files,.board,.sticky,.tile{border-radius:4px!important;box-shadow:none!important}
+h2 span{background:transparent!important}.fig{background:#e8eeea!important}.day .now{background:#e8eeea!important}
+.sticky,.board{transform:none!important;background:#e1ecd9!important}.sticky:before{display:none!important}.end{border-top-width:2px!important}
+.wrap,.col,.wide{padding-left:clamp(var(--space-2),4vw,var(--space-5))!important;padding-right:clamp(var(--space-2),4vw,var(--space-5))!important}
+.acts,.bar{gap:var(--space-1)!important}.grid2,.grid3,.tiles,.list{gap:var(--space-2)!important}
+@media(max-width:600px){body{font-size:16px!important}h1{font-size:clamp(1.9rem,8vw,2.7rem)!important}h2{font-size:clamp(1.4rem,6vw,1.8rem)!important}.wrap,.col,.wide{padding-left:16px!important;padding-right:16px!important}}
+
+:root{color-scheme:light!important}
+section{padding-block:var(--space-5) var(--space-1)!important}
+p{margin-bottom:var(--space-2)!important}
+.fig{margin-block:var(--space-3)!important;padding:var(--space-3)!important}
+.end{padding-block:var(--space-3) var(--space-4)!important}
+@media(max-width:600px){section{padding-block:var(--space-4) var(--space-1)!important}}
+
+:root{color-scheme:light}
+@supports(color:light-dark(#000,#fff)){:root{color-scheme:light dark}}
+.techband h2 span{background:transparent!important}
+</style>
 </head>
 <body>
+<nav aria-label="&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;"><a href="index.html">&#20491;&#20154;&#12469;&#12452;&#12488;&#12398;&#20837;&#21475;&#12408;&#25147;&#12427;</a></nav>
+
 <header>
 <div class="col">
 <p class="tag"><b>業務アプリの見本</b>　小さな工場の、毎日の点検の話</p>
@@ -390,7 +424,7 @@ h3.mini{margin:34px 0 4px;font-size:18px}
 </div>
 </section>
 <section aria-labelledby="h-store"><div class="col"><h2 id="h-store"><span>記録の置き場所と、遅れ</span></h2><div aria-label="スマホが中身に鍵をかけて一時保管に置き、会社のパソコンが取りに行きます。" class="ts" role="img"><div><b>スマホ</b>点検の結果・所見・写真に鍵をかけて送る</div><i aria-hidden="true">→</i><div class="cloud"><b>オンラインの一時保管</b>鍵のかかった中身を一時的に預かるだけ</div><i aria-hidden="true">→</i><div class="home"><b>会社のパソコン</b>自分から取りに行き、台帳に書き込む</div></div><p>ふだんの記録は、電波が戻ってから届けば足ります。そのため事務所の一覧は数分遅れます。点検は済んでいてもスマホに預けたままのことがあるので、一覧には「記録なし」と並べて、スマホごとの「最後に届いた時刻」も出します（例：Aさんのスマホは9時10分から届いていない）。危ないときは機械を止め、その場で責任者に伝えます。記録の仕組みは、急ぎの知らせには使いません。</p><p class="small">鍵のかけ方、スマホをなくしたとき・会社のパソコンが止まったときの動き、人の役割は、4つの見本に共通です。<a href="common.html">4つの見本に共通する作り方</a>にまとめています。</p></div></section>
-<section aria-labelledby="h-ops"><div class="col"><h2 id="h-ops"><span>この見本だけの工夫</span></h2><dl class="trouble"><div><dt>札はアプリの中で読む</dt><dd>札のQRは、ホーム画面に追加したアプリの中で読みます。iPhoneの標準カメラで読むと別の画面で開いてしまうため、使いません。札には番号も大きく刷り、読めなければ打てるようにします。</dd></div><div><dt>対象は毎日の始業点検</dt><dd>法律で決まった定期の自主検査の記録は、この見本の対象外です。決まった書式で残す必要があるため、今の書式のまま扱います。</dd></div><div><dt>共用のスマホは使わない</dt><dd>一人ひとりが自分のスマホで記録します。交代のたびに入り直す手間と、他人の名前で記録される間違いを避けるためです。</dd></div><div><dt>始めるときの段取り</dt><dd>今の紙の点検表から持ち場と項目を写します（表1枚10分ほど）。札は普通紙に刷ってラミネートし、持ち場に貼ります（1枚2分ほど）。</dd></div><div><dt>点検表のもと</dt><dd>場所・曜日・項目から、会社のパソコンがその日の一覧を作ります。項目を変えたら版を残し、札を外しても記録は残ります。</dd></div><div><dt>見られる範囲</dt><dd>点検する人は担当分を記録します。責任者（社長が印を付けた人）は担当範囲の確認と対応をします。</dd></div><div><dt>書き出し</dt><dd>責任者が、月ごとの記録を見せる用に書き出します（表計算の形と、印刷できる形）。</dd></div><div><dt>外のAI</dt><dd>このページでは使いません。</dd></div></dl></div></section>
+<section aria-labelledby="h-ops"><div class="col"><h2 id="h-ops"><span>この見本だけの工夫</span></h2><dl class="trouble"><div><dt>札はブラウザで読む</dt><dd>札のQRはスマホのブラウザで開いた画面から読み取ります。アプリストアからのインストールは不要で、ホーム画面へのショートカット追加は任意です。札には番号も大きく刷り、読めなければ打てるようにします。</dd></div><div><dt>対象は毎日の始業点検</dt><dd>法律で決まった定期の自主検査の記録は、この見本の対象外です。決まった書式で残す必要があるため、今の書式のまま扱います。</dd></div><div><dt>共用のスマホは使わない</dt><dd>一人ひとりが自分のスマホで記録します。交代のたびに入り直す手間と、他人の名前で記録される間違いを避けるためです。</dd></div><div><dt>始めるときの段取り</dt><dd>今の紙の点検表から持ち場と項目を写します（表1枚10分ほど）。札は普通紙に刷ってラミネートし、持ち場に貼ります（1枚2分ほど）。</dd></div><div><dt>点検表のもと</dt><dd>場所・曜日・項目から、会社のパソコンがその日の一覧を作ります。項目を変えたら版を残し、札を外しても記録は残ります。</dd></div><div><dt>見られる範囲</dt><dd>点検する人は担当分を記録します。責任者（社長が印を付けた人）は担当範囲の確認と対応をします。</dd></div><div><dt>書き出し</dt><dd>責任者が、月ごとの記録を見せる用に書き出します（表計算の形と、印刷できる形）。</dd></div><div><dt>外のAI</dt><dd>このページでは使いません。</dd></div></dl></div></section>
 <section aria-labelledby="h-tech" class="techband"><div class="col"><h2 id="h-tech"><span>開発者向けの細目（この見本の分）</span></h2><dl class="tk"><div><dt>照合</dt><dd>配ったその日の一覧を、札の番号で照合する。担当が替わったら代わりの人に配る。</dd></div><div><dt>全体を見る</dt><dd>全体の記録なし・要確認・履歴は、社内の画面から会社のパソコンの台帳（SQLite）で探す。</dd></div><div><dt>同じ持ち場に正常と異常</dt><dd>両方残し、責任者が照合する。異常は対応済みになるまで一覧に残る。</dd></div></dl><p>暗号と鍵、社内の画面のHTTPS、iPhoneの決まりは<a href="common.html" style="color:#F4F1EA">4つの見本に共通する作り方</a>に書いています。</p></div></section>
 <section aria-labelledby="h-who"><div class="col"><h2 id="h-who"><span>この見本を作った人</span></h2><p>企業の端末とネットワークの仕組みを、会社員として設計・運用してきた個人です。経歴と考え方は<a href="common.html">4つの見本に共通する作り方</a>の末尾にあります。</p></div></section>
 <div class="col">
