@@ -283,6 +283,32 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 .booking-next p { margin: 0; }
 .booking-next .btn { white-space: normal; }
 @media (max-width: 720px) { .booking-steps { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+.data-map { margin-block: 16px; padding: clamp(12px, 2.5vw, 24px); border-top: 3px solid var(--accent); overflow-wrap: anywhere; }
+.data-map h2 { margin: 0 0 6px; }
+.data-map .map-modes { border: 0; padding: 0; margin: 12px 0 8px; min-inline-size: 0; }
+.data-map .map-modes legend { font-weight: 650; }
+.data-map .map-mode-options { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.data-map .map-mode-options label { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); }
+.data-map .map-mode-options input { margin: 0; accent-color: var(--accent); }
+.data-map .map-notice, .data-map .map-change { padding: 8px 12px; margin: 8px 0; background: var(--wash); border-left: 3px solid var(--accent); }
+.data-map .map-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.data-map .map-card { min-width: 0; padding: 12px; border: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; }
+.data-map h3 { font-size: 1rem; margin: 0; }
+.data-map .map-location { font-size: .9rem; color: var(--muted); }
+.data-map .map-rows { margin: 8px 0 12px; padding: 0; list-style: none; }
+.data-map .map-rows li { border-top: 1px solid var(--line); padding-block: 5px; }
+.data-map .map-rows li:first-child { border-top: 0; }
+.data-map .map-flag { display: inline-block; margin-right: .4em; padding-inline: .34em; font-size: .8em; font-weight: 700; background: var(--wash); }
+.data-map .map-flag[data-kind="追加"], .data-map .map-flag[data-kind="更新"] { color: var(--ok); background: var(--okbg); }
+.data-map .map-flag[data-kind="削除"] { color: var(--warn); background: var(--warnbg); }
+.data-map .map-jump { align-self: flex-start; margin-top: auto; min-height: 44px; text-align: left; }
+.data-map .map-transfer { padding-left: 1.4em; margin: 6px 0 0; }
+.data-map .map-copies { border: 1px dashed var(--strong-line); padding: 10px 12px; margin-block: 10px; }
+.data-map .map-copies ul, .data-map dl { margin: 6px 0 0; }
+.data-map .map-copies ul { padding-left: 1.4em; }
+.data-map dt { font-weight: 650; }
+.data-map dd { margin: 0 0 8px; color: var(--muted); }
+@media (max-width: 720px) { .data-map .map-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body class="demo">
@@ -311,12 +337,88 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <p id="try-booking-status" role="status" style="margin:8px 0 0;font-weight:700">手順1　「社内のパソコン」で「鍵を作る」を押します。</p>
 </section>
 
+<section class="panel data-map" aria-labelledby="map-title" id="data-map">
+  <h2 id="map-title">予約のデータ地図</h2>
+  <p>鍵を作る、予約する、引き上げる、取り消す、設定を保存する。操作のあと、どこに何が残るかをここで確かめられます。</p>
+  <fieldset class="map-modes">
+    <legend>置き場の見方</legend>
+    <div class="map-mode-options">
+      <label><input type="radio" name="map-mode" value="demo" checked> 見本での置き場</label>
+      <label><input type="radio" name="map-mode" value="production"> 本番での置き場</label>
+    </div>
+  </fieldset>
+  <div id="map-demo">
+    <p class="map-notice">この見本の3役は、いま開いている同じブラウザの中にあります。予約データは外部に送りません。表示の役割を切り替えても、同じページ内のコードは両方の保存欄を読めます。</p>
+    <p class="map-change" id="map-change" role="status" aria-atomic="true">現在の状態を確認しています。</p>
+    <p class="map-change" id="map-key-stage" hidden></p>
+    <div class="map-grid" id="map-cards">
+      <section class="map-card" aria-labelledby="map-cust-title">
+        <h3 id="map-cust-title">お客さんのスマホ役</h3>
+        <p class="map-location">開いている画面のメモリ・入力欄</p>
+        <ul class="map-rows" id="map-cust-rows"></ul>
+        <button class="btn sub map-jump" type="button" data-booking-tab="cust" data-booking-focus="c-shop">お客さんの予約へ</button>
+      </section>
+      <section class="map-card" aria-labelledby="map-web-title">
+        <h3 id="map-web-title">Web側の置き場役</h3>
+        <p class="map-location">同じブラウザのWeb用保存欄</p>
+        <ul class="map-rows" id="map-web-rows"></ul>
+        <button class="btn sub map-jump" type="button" data-booking-tab="web" data-booking-focus="w-cipher-title">Web側の置き場へ</button>
+      </section>
+      <section class="map-card" aria-labelledby="map-shop-title">
+        <h3 id="map-shop-title">社内のパソコン役</h3>
+        <p class="map-location">同じブラウザの社内用保存欄。設定フォームと控えの表示は画面内</p>
+        <ul class="map-rows" id="map-shop-rows"></ul>
+        <button class="btn sub map-jump" type="button" data-booking-tab="shop" data-booking-focus="s-keys-title">社内のパソコンへ</button>
+      </section>
+    </div>
+    <section aria-labelledby="map-transfer-title">
+      <h3 id="map-transfer-title">引き上げの3段階</h3>
+      <p class="map-location">引き上げを試すと、結果がここに出ます。</p>
+      <ol class="map-transfer" id="map-transfer">
+        <li>受取。Web用保存欄や手動の複製から暗号文を読む</li>
+        <li>社内保存。社内の秘密鍵で開いて予約台帳に保存</li>
+        <li>Webから削除。保存済みの分の暗号文を消す。予約枠は保持</li>
+      </ol>
+    </section>
+    <aside class="map-copies" aria-labelledby="map-copies-title">
+      <h3 id="map-copies-title">3つの置き場の外に残り得る複製</h3>
+      <p>手動コピーやJSONの書き出しで、クリップボードや保存先に暗号文を複製できます。Web側の削除や見本のリセットのあとも、複製はそれぞれの保存先に残り得ます。</p>
+      <ul id="map-copy-events"></ul>
+    </aside>
+    <details>
+      <summary>誰が読めるか・いつまで残るか</summary>
+      <dl>
+        <dt>画面の入力、空き、受付表示</dt>
+        <dd>お客さんが入力し、空きを確認します。予約が成立すると名前・電話・任意のメール・要望の入力欄は空き、受付番号などが画面に出ます。受付表示は次の操作で上書きされるか、再読み込みなどで消えます。ブラウザの自動入力は別管理です。</dd>
+        <dt>Web側の公開鍵・設定・署名</dt>
+        <dd>お客さんは暗号用の公開鍵を使い、Web役は署名確認用の公開鍵を使います。営業時間・休業日・メニューなどの公開設定は全役割から読め、設定署名はWeb役が確認します。鍵や設定の更新・リセット・ブラウザデータの消去で置き換わるか消えます。初めの設定はページ内にあります。</dd>
+        <dt>Web側の予約枠と暗号文</dt>
+        <dd>Web役には受付番号・日時・占有時間が見えます。お客さんの空き計算には受付番号を除いた枠を使います。暗号文の本文は社内の秘密鍵で開きます。引き上げでは暗号文だけを消し、取り消しでは枠と残っている暗号文を消します。過去日の枠は次回読み込み時に整理されます。暗号文に自動期限はありません。</dd>
+        <dt>社内の鍵と予約台帳</dt>
+        <dd>社内役は公開鍵2本と秘密鍵2本を保管し、開いた予約の明細（名前、電話、任意のメール・要望など）を社内用保存欄に平文で残します。取り消しや完了で変わるのは明細の状態です。リセットやブラウザデータの消去まで明細は残ります。鍵は作り直しや復元で置き換わります。</dd>
+        <dt>鍵の控え・手動移送・保存に失敗したとき</dt>
+        <dd>鍵の控えは公開・秘密の鍵4本（JWK）、鍵の印、作成時刻を合言葉で暗号化したものです。予約台帳は含まれません。別の場所への保存は手動です。社内保存に失敗した暗号文はWeb側に残ります。Web側の削除に失敗すると、社内の明細とWeb側の暗号文が両方に残ります。</dd>
+        <dt>設定の編集中と操作の記録</dt>
+        <dd>編集中の設定とJSONは社内役の画面にあり、保存でWeb側に反映します。入力欄は読み直し・再読み込みなどで置き換わります。Web用保存欄には、署名付き削除・取り消しの再送防止用の印を直近200個まで保持します。操作タブの選択は現在のタブの一時保存に残ります。</dd>
+      </dl>
+    </details>
+  </div>
+  <div id="map-production" hidden>
+    <p class="map-notice"><strong>本番設計案</strong>。別端末で運用するときの構成です。ここでは設計だけを表示します。</p>
+    <div class="map-grid">
+      <section class="map-card"><h3>お客さんのスマホ役</h3><p class="map-location">別端末のスマホで開く予約ページ</p><p>公開設定と空きを見て予約し、端末内で本文を暗号化します。スマホに受付番号を表示します。</p></section>
+      <section class="map-card"><h3>Web側の置き場役</h3><p class="map-location">HTTPS APIとデータベース</p><p>公開鍵、設定、予約枠と暗号文を保管します。社内の保存を確認してから暗号文を削除します。</p></section>
+      <section class="map-card"><h3>社内のパソコン役</h3><p class="map-location">管理端末の鍵保管と予約台帳</p><p>担当者が認証して受け取り、秘密鍵で開いた明細を台帳に保存します。</p></section>
+    </div>
+  </div>
+</section>
+
 <details class="panel">
 <summary>しくみと試せる範囲</summary>
 <ol class="steps">
-<li><b>社内のパソコン</b>で「鍵を作る」を押す。お店の鍵が2つでき、開けるための鍵は社内に残り、閉じるための鍵（公開鍵）だけがWeb側に置かれます。</li>
+<li><b>社内のパソコン</b>で「鍵を作る」を押す。暗号用と署名用の鍵が2組でき、秘密鍵2本は社内に残ります。暗号用と署名確認用の公開鍵2本をWeb側に置きます。</li>
 <li><b>お客さんの予約</b>で、メニュー・日・時刻を選んで名前と電話番号を入れ、「予約する」を押す。入れた内容はこの画面の中で暗号にしてから送ります。</li>
-<li><b>Web側の置き場</b>を開く。埋まった枠と、読めない文字列しかないことが見られます。「まとめてコピー」か「ファイルに書き出す」で、暗号のまま持ち出せます。</li>
+<li><b>Web側の置き場</b>を開く。埋まった枠と、本文を読めない暗号文が見られます。「まとめてコピー」か「ファイルに書き出す」で、暗号のまま持ち出せます。</li>
 <li><b>社内のパソコン</b>で「Web側から引き上げる」（または貼り付けて取り込む）を押す。社内の鍵で開いて、予約一覧に名前と電話番号が出ます。取り消すと、Web側の枠が空きます。</li>
 </ol>
 <p class="note">営業日・時間・枠の長さ・定員・メニュー・休みの日・店名・案内文は、社内のパソコンの「お店の設定」1か所で直せます。保存すると、お客さんの予約画面にすぐ出ます。</p>
@@ -325,7 +427,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 
 <div class="tabs" role="tablist" aria-label="立場の切り替え">
 <button type="button" class="tab" role="tab" id="tab-cust" aria-controls="v-cust">お客さんの予約<small>スマホのブラウザ</small></button>
-<button type="button" class="tab" role="tab" id="tab-web" aria-controls="v-web">Web側の置き場<small>空きと暗号文だけ</small></button>
+<button type="button" class="tab" role="tab" id="tab-web" aria-controls="v-web">Web側の置き場<small>公開設定・枠・暗号文</small></button>
 <button type="button" class="tab" role="tab" id="tab-shop" aria-controls="v-shop">社内のパソコン<small>鍵・予約一覧・設定</small></button>
 </div>
 
@@ -393,10 +495,10 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <!-- 社内のパソコン -->
 <section id="v-shop" role="tabpanel" aria-labelledby="tab-shop" class="hidden">
 <div class="panel shop">
-<p style="margin:0"><span class="tag t-shop">社内</span> お店の鍵（開けるための鍵）と、開いたあとの予約一覧は、ここにだけあります。Web側には置きません。</p>
+<p style="margin:0"><span class="tag t-shop">社内</span> この見本では秘密鍵と開いたあとの予約一覧を、同じブラウザの社内用保存欄に置きます。</p>
 </div>
 
-<h2>お店の鍵</h2>
+<h2 id="s-keys-title" tabindex="-1">お店の鍵</h2>
 <p class="booking-next" id="s-next-key">まず下の「鍵を作る」を押します。</p>
 <p class="booking-next hidden" id="s-next-publish">「この鍵をWeb側に置く」を押して予約の準備をします。</p>
 <div class="panel booking-next hidden" id="s-next-book"><p>鍵の準備ができました。「お客さんの予約」で見本の予約をします。</p><div class="acts"><button type="button" class="btn acc" data-booking-tab="cust" data-booking-focus="c-shop">お客さんの予約へ</button></div></div>
@@ -606,6 +708,7 @@ TABS.forEach(x=>$('tab-'+x).onclick=()=>show(x));
 const C={menu:null,date:null,start:null,busy:false};
 function renderCust(){
   const v=Web.publicView(),cfg=v.cfg;
+  mapCustomerView={cfg:cfg===DEFAULT_CFG ? null : canon(cfg),fp:v.pub?.fp};
   $('c-shop').textContent=cfg.shop;$('c-lead').textContent=cfg.lead;
   const od=cfg.days.map((b,i)=>b?WD[i]:null).filter(Boolean).join('・');
   $('c-info').textContent=`受付：${od}曜 ${cfg.open}〜${cfg.close}${cfg.brkStart&&cfg.brkEnd?`（${cfg.brkStart}〜${cfg.brkEnd}は休憩）`:''}。${cfg.ahead}日先まで。当日は${cfg.cutoff}分前まで。`;
@@ -627,15 +730,15 @@ function renderCust(){
   $('c-slotnote').textContent=menu?`${menu.name}は${menu.mins}分です。${need(cfg,menu.mins)!==menu.mins?`枠は${cfg.slot}分ごとなので${need(cfg,menu.mins)}分ぶん押さえます。`:''}`:'';
   $('c-guard').textContent='この見本は、入力内容をブラウザ内で暗号化し、端末内の「Web側」保存欄に置きます。実際の外部送信や会社PCへの受け取りは行いません。設計では、Web側に置くのは公開設定・公開鍵・埋まった枠・暗号文です。';
 }
-$('c-menus').addEventListener('change',e=>{if(e.target.name==='c-menu'){C.menu=e.target.value;C.start=null;renderCust()}});
-$('c-days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b||b.disabled)return;C.date=b.dataset.day;C.start=null;renderCust()});
-$('c-slots').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;C.start=+b.dataset.t;renderCust()});
+$('c-menus').addEventListener('change',e=>{if(e.target.name==='c-menu'){C.menu=e.target.value;C.start=null;renderCust();updateDataMap()}});
+$('c-days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b||b.disabled)return;C.date=b.dataset.day;C.start=null;renderCust();updateDataMap()});
+$('c-slots').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;C.start=+b.dataset.t;renderCust();updateDataMap()});
 $('c-go').onclick=async()=>{
   if(C.busy)return;const v=Web.publicView(),cfg=v.cfg,menu=cfg.menus.find(m=>m.id===C.menu);const out=$('c-msg');
   const name=$('c-name').value.trim(),tel=$('c-tel').value.trim(),mail=cfg.mail?$('c-mail').value.trim():'',req=$('c-req').value.trim();
   const bad=!menu?'メニューを選びます。':!C.date?'日を選びます。':C.start==null?'時刻を選びます。':!name?'お名前を入れます。':!/^[0-9０-９+\-－ ()（）]{10,20}$/.test(tel)?'電話番号を数字で入れます（10けた以上）。':(mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))?'メールの形を確かめます。':'';
-  if(bad){out.innerHTML=`<p class="msg ng">${esc(bad)}</p>`;return}
-  C.busy=true;$('c-go').disabled=true;out.innerHTML='<p class="msg wait">この画面の中で暗号にしています……</p>';
+  if(bad){out.innerHTML=`<p class="msg ng">${esc(bad)}</p>`;updateDataMap();return}
+  updateDataMap();C.busy=true;$('c-go').disabled=true;out.innerHTML='<p class="msg wait">この画面の中で暗号にしています……</p>';
   try{
     const id=rid(8),date=C.date,start=C.start,choice={...menu},mins=need(cfg,choice.mins),expectedCfg=canon(cfg);
     const payload={id,menu:choice.name,menuMins:choice.mins,date,start:hm(start),name,tel,mail,req,sentAt:new Date().toISOString()};
@@ -646,7 +749,7 @@ $('c-go').onclick=async()=>{
     out.innerHTML=`<div class="msg ok">見本に予約を記録しました。受付番号 ${esc(id)}<br>${esc(when)}　${esc(choice.name)}<br>${esc(cfg.thanks||'')}</div><details><summary>Web側に置く想定（見本は端末内保存）</summary><p class="note">枠：${esc(date)} ${hm(start)}から${mins}分。暗号文（${box.ct.length+box.k.length}文字）：</p><p class="cipher">${esc(box.ct.slice(0,160))}…</p><p class="note">お店の社内のパソコンにある鍵でだけ開けます。この画面にも、もう中身は残していません。</p></details>`;
     ['c-name','c-tel','c-mail','c-req'].forEach(x=>$(x).value='');C.start=null;renderCust();renderBookingGuide();
   }catch(e){out.innerHTML='<p class="msg ng">暗号にできませんでした（このブラウザでは暗号の部品が使えないようです）。</p>'}
-  finally{C.busy=false;$('c-go').disabled=false}
+  finally{C.busy=false;$('c-go').disabled=false;updateDataMap()}
 };
 
 /* ===== Web側の画面 ===== */
@@ -662,21 +765,21 @@ function renderWeb(){
   $('w-cfg').textContent=JSON.stringify(w.cfg||DEFAULT_CFG,null,2);
   $('w-cfgsig').textContent=w.cfg?(w.cfgSig?'お店の鍵の署名つきで受け取った設定です。':'署名なし'):'お店がまだ設定を出していないので、見本の初めの設定を出しています。';
 }
-function fallbackBox(text,why){webOut=`<p class="msg wait">${esc(why)}下の枠を全部選んでコピーします。</p><textarea class="mono" readonly style="min-height:120px" id="w-ta">${esc(text)}</textarea>`;renderWeb();const t=$('w-ta');if(t){t.focus();t.select()}}
-$('w-copy').onclick=async()=>{const t=bundle();try{await navigator.clipboard.writeText(t);webOut='<p class="msg ok">暗号文をまとめてコピーしました。社内のパソコンの「貼り付けて取り込む」に貼ります。</p>';renderWeb()}catch(e){fallbackBox(t,'この画面ではコピーが使えません。')}};
-$('w-file').onclick=()=>{const t=bundle();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=`yoyaku-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);webOut='<p class="msg ok">ファイルに書き出しました（ブラウザがファイルの保存を止めている場合は、下の「まとめてコピー」を使います）。</p>';renderWeb()}catch(e){fallbackBox(t,'この画面ではファイルに書き出せません。')}};
+function fallbackBox(text,why){webOut=`<p class="msg wait">${esc(why)}下の枠を全部選んでコピーします。</p><textarea class="mono" readonly style="min-height:120px" id="w-ta">${esc(text)}</textarea>`;renderWeb();const t=$('w-ta');if(t){t.focus();t.select()}mapCopy('fallback')}
+$('w-copy').onclick=async()=>{const t=bundle();try{await navigator.clipboard.writeText(t);webOut='<p class="msg ok">暗号文をまとめてコピーしました。社内のパソコンの「貼り付けて取り込む」に貼ります。</p>';renderWeb();mapCopy('clipboard')}catch(e){fallbackBox(t,'この画面ではコピーが使えません。')}};
+$('w-file').onclick=()=>{const t=bundle();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=`yoyaku-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);webOut='<p class="msg ok">ファイルに書き出しました（ブラウザがファイルの保存を止めている場合は、下の「まとめてコピー」を使います）。</p>';renderWeb();mapCopy('download')}catch(e){fallbackBox(t,'この画面ではファイルに書き出せません。')}};
 
 /* ===== 社内の画面 ===== */
 function renderKeys(){
   const s=shop(),w=Web.raw();
-  if(!s.keys){$('s-keys').innerHTML=`<p style="margin-top:0">まだお店の鍵がありません。「鍵を作る」を押すと、このパソコンの中で鍵が2組でき、閉じるための鍵（公開鍵）だけをWeb側に置きます。</p><div class="acts"><button type="button" class="btn acc" id="k-make">鍵を作る</button><button type="button" class="btn sub" id="k-restore-open">控えから戻す</button></div>${restoreForm()}`;bindKeys();return}
+  if(!s.keys){$('s-keys').innerHTML=`<p style="margin-top:0">まだお店の鍵がありません。「鍵を作る」を押すと、このパソコンの中で暗号用と署名用の鍵が2組でき、閉じるための公開鍵と署名を確かめるための公開鍵をWeb側に置きます。</p><div class="acts"><button type="button" class="btn acc" id="k-make">鍵を作る</button><button type="button" class="btn sub" id="k-restore-open">控えから戻す</button></div>${restoreForm()}`;bindKeys();return}
   const onWeb=w.pub&&w.pub.fp===s.keys.fp;
   $('s-keys').innerHTML=`<p style="margin-top:0">鍵の印 <span class="fp">${esc(s.keys.fp)}</span> <span class="tag ${onWeb?'t-ok':'t-ng'}">${onWeb?'Web側に置いてある鍵と同じ':'Web側の鍵と違う'}</span></p>
   <p class="note">この印を店頭の掲示や紙の案内に載せておくと、お客さんは予約画面の印と見比べて、正しいお店の鍵かを確かめられます。</p>
   ${onWeb?'':'<div class="acts"><button type="button" class="btn acc" id="k-put">この鍵をWeb側に置く</button></div>'}
   <details><summary>鍵の控え（このパソコンが壊れたときのため）</summary>
   <p class="note">開けるための鍵をなくすと、届いた予約を誰も読めなくなります。合言葉で閉じた控えを作り、USBか紙で金庫に入れておきます。合言葉は控えとは別の場所に書いておきます。</p>
-  <p class="note">鍵の控えに含まれるのは秘密鍵だけで、予約一覧は含まれません。元の秘密鍵がなく、鍵の控えと合言葉をそろえられないと、暗号文から予約を戻せません。控えと合言葉は別々に保管し、復元できるか定期的に確かめます。</p>
+  <p class="note">鍵の控えには、暗号用と署名用の公開鍵・秘密鍵（JWKで計4本）、鍵の印と作成時刻が入ります。予約一覧は含まれません。元の秘密鍵がなく、鍵の控えと合言葉をそろえられないと、暗号文から予約を戻せません。控えと合言葉は別々に保管し、復元できるか定期的に確かめます。</p>
   <div class="grid2"><label>控えの合言葉（12文字以上）<input id="k-pass" type="password" autocomplete="new-password"></label><div class="acts" style="align-items:end;margin:0"><button type="button" class="btn sub" id="k-backup">控えを作る</button></div></div>
   <div id="k-out"></div></details>
   <details><summary>鍵を作り直す</summary><p class="note">鍵が漏れたおそれがあるときに使います。今の鍵で署名してWeb側の鍵を置き換えます。前の鍵で閉じた予約は、前の鍵の控えがないと開けなくなるので、先に引き上げておきます。</p><div class="acts"><button type="button" class="btn sub" id="k-remake">鍵を作り直す</button></div></details>`;
@@ -700,9 +803,12 @@ function bindKeys(){
     try{const w=Web.raw();if(w.pub){toast('Web側に別の鍵があります。前の鍵の控えから戻してください。');renderAll();return}
       const keys=await makeKeys(),previous=shop().keys;
       if(!shopMutate(s=>{s.keys=keys;return true})){toast('鍵を社内側に保存できませんでした。Web側には公開鍵を置いていません。');renderAll();return}
+      mapKeyStage('鍵を作る。社内に保存しました。次に公開鍵と署名付き設定をWeb側に置きます。');updateDataMap(true);
       const r=await putOnWeb(keys,null);
       if(!r.ok){const restored=shopMutate(s=>{s.keys=previous;return true});toast(restored?r.why:'Web側に置けず、社内側の鍵も元に戻せませんでした。保存領域を確認してください。')}
-      else toast('鍵を作り、公開鍵をWeb側に置きました。')}catch(e){toast('鍵を作れませんでした。')}renderAll()});
+      else toast('鍵を作り、公開鍵をWeb側に置きました。')}catch(e){toast('鍵を作れませんでした。')}
+    const local=readJSON(SHOP_KEY)?.keys, published=readJSON(WEB_KEY)?.pub;
+    mapKeyStage(local && published?.fp===local.fp ? '鍵を作る。社内に鍵を保存し、Web側に公開鍵と署名付き設定を保存しました。' : '鍵を作る。いま残っている鍵は下の地図で確認できます。');renderAll()});
   on('k-put',async()=>{const s=shop();const r=await putOnWeb(s.keys,null);toast(r.ok?'Web側に置きました。':r.why);renderAll()});
   on('k-restore-open',()=>$('k-restore').classList.toggle('hidden'));
   on('k-restore-go',async()=>{const m=$('k-rmsg');try{const o=JSON.parse($('k-rt').value.trim());if(o.kind!=='yoyaku-key-backup')throw 0;
@@ -714,7 +820,7 @@ function bindKeys(){
     try{const s=shop();const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await passKey(p,salt);
       const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(s.keys)));
       const t=JSON.stringify({kind:'yoyaku-key-backup',v:1,fp:s.keys.fp,kdf:'PBKDF2-SHA256-600000',salt:b64(salt),iv:b64(iv),ct:b64(ct)});
-      out.innerHTML=`<p class="msg ok">鍵の控えを作りました（鍵の印 ${esc(s.keys.fp)}）。この控えは鍵だけです。下の文字列を別の場所に保存し、合言葉も別に保管してください。</p><textarea class="mono" readonly style="min-height:120px">${esc(t)}</textarea>`;$('k-pass').value=''}
+      out.innerHTML=`<p class="msg ok">鍵の控えを作りました（鍵の印 ${esc(s.keys.fp)}）。公開鍵・秘密鍵の4本と鍵の印、作成時刻を閉じた控えです。予約一覧は含まれません。下の文字列を別の場所に保存し、合言葉も別に保管してください。</p><textarea class="mono" readonly style="min-height:120px">${esc(t)}</textarea>`;$('k-pass').value='';updateDataMap()}
     catch(e){out.innerHTML='<p class="msg ng">控えを作れませんでした。</p>'}finally{const b=$('k-backup');if(b)b.disabled=false}});
   on('k-remake',async()=>{const s=shop();const left=Web.boxes().length;if(left){toast(`Web側に引き上げていない予約が${left}件あります。先に引き上げます。`);return}
     const b=$('k-remake');b.disabled=true;b.textContent='作っています……';
@@ -732,6 +838,8 @@ function validBundle(o){return !!o&&typeof o==='object'&&!Array.isArray(o)&&o.ki
 async function importBoxes(list,from){
   const s=shop(),m=$('s-pullmsg');if(!s.keys){m.innerHTML='<p class="msg ng">先に店の鍵を作ります。</p>';return false}
   if(!Array.isArray(list)||!list.length||(from!=='web'&&!list.every(validBox))){m.innerHTML='<p class="msg ng">予約データの形が違うか、暗号文が壊れています。元のデータを残して確認してください。</p>';return false}
+  mapReceive(list.length,from);
+  if(from!=='web')mapCopy(from);
   let added=0,dup=0,bad=0,other=0,saveFail=0;const got=[];
   for(const b of list){
     if(!validBox(b)){bad++;continue}
@@ -741,13 +849,16 @@ async function importBoxes(list,from){
       let inserted=false,alreadySaved=false;const saved=shopMutate(x=>{if(x.list.find(y=>y.id===b.id)){alreadySaved=true;return true}x.list.push({id:b.id,date:b.date,startMin:b.start,mins:b.mins,menu:p.menu,name:p.name,tel:p.tel,mail:p.mail,req:p.req,sentAt:p.sentAt,got:new Date().toISOString(),status:'new'});inserted=true;return true});
       if(!saved){saveFail++;continue}if(inserted)added++;else if(alreadySaved)dup++;got.push(b.id)}
     catch(e){bad++}}
+  mapSaved(added,dup,saveFail,bad+other,from,got);
+  const was=mapWebBoxes();
   let dropMsg='';
   if(from==='web'&&got.length){try{const r=await signedOp('drop',got);dropMsg=r.ok?'Web側の暗号文'+r.n+'件は、取り込み済みなので削除しました（枠はそのまま残っています）。':'Web側の暗号文は削除できませんでした：'+r.why}catch(e){dropMsg='Web側の暗号文を削除できませんでした。会社側の一覧を確認してください。'}}
+  if(from==='web'&&got.length)mapDeleted(was,[...new Set(got)]);
   const complete=bad===0&&other===0&&saveFail===0&&added+dup===list.length;
   m.innerHTML='<p class="msg '+(bad||other||saveFail?'wait':'ok')+'">新しく開けた予約 '+added+'件'+(dup?'、取り込み済み '+dup+'件':'')+(bad?'、開けなかったもの '+bad+'件（鍵やデータを確かめます）':'')+(other?'、別の鍵のもの '+other+'件':'')+(saveFail?'、社内に保存できなかったもの '+saveFail+'件（Web側の暗号文は残しています）':'')+'。'+esc(dropMsg)+'</p>'+(from!=='web'&&got.length?'<div class="acts"><button type="button" class="btn sub" id="s-drop">取り込んだ分の暗号文をWeb側から消す</button></div>':'');
-  const d=$('s-drop');if(d)d.onclick=async()=>{try{const r=await signedOp('drop',got);toast(r.ok?'Web側の暗号文'+r.n+'件を削除しました。':r.why)}catch(e){toast('Web側の暗号文を削除できませんでした。会社側の一覧を確かめてください。')}renderAll()};
+  const d=$('s-drop');if(d)d.onclick=async()=>{const before=mapWebBoxes();try{const r=await signedOp('drop',got);toast(r.ok?'Web側の暗号文'+r.n+'件を削除しました。':r.why)}catch(e){toast('Web側の暗号文を削除できませんでした。会社側の一覧を確かめてください。')}mapDeleted(before,[...new Set(got)]);renderAll()};
   renderAll(true);return complete}
-$('s-pull').onclick=async()=>{const bx=Web.boxes();if(!bx.length){$('s-pullmsg').innerHTML='<p class="msg ok">Web側に新しい予約はありません。</p>';return}try{await importBoxes(bx,'web')}catch(e){$('s-pullmsg').innerHTML='<p class="msg ng">Web側から取り込めませんでした。会社側の一覧を確認してください。</p>'}};
+$('s-pull').onclick=async()=>{const bx=Web.boxes();if(!bx.length){$('s-pullmsg').innerHTML='<p class="msg ok">Web側に新しい予約はありません。</p>';mapTransferStage(1,'受取。Web用保存欄に暗号文はありません。');mapTransferStage(2,'社内保存。新しい保存はありません。');mapTransferStage(3,'Webから削除。対象はありません。');updateDataMap();return}try{await importBoxes(bx,'web')}catch(e){$('s-pullmsg').innerHTML='<p class="msg ng">Web側から取り込めませんでした。会社側の一覧を確認してください。</p>'}};
 $('s-paste-open').onclick=()=>$('s-paste').classList.toggle('hidden');
 $('s-paste-no').onclick=()=>{$('s-paste').classList.add('hidden');$('s-paste-t').value=''};
 $('s-paste-go').onclick=async()=>{try{const raw=$('s-paste-t').value.trim();if(raw.length>2e7)throw 0;const o=JSON.parse(raw);if(!validBundle(o))throw 0;const done=await importBoxes(o.boxes,'paste');if(done){$('s-paste').classList.add('hidden');$('s-paste-t').value=''}}catch(e){$('s-pullmsg').innerHTML='<p class="msg ng">読み込めませんでした。データは消していないので、形式を確かめてください。</p>'}};
@@ -800,21 +911,195 @@ function check(c){
   for(const m of c.menus){if(!m.name)return 'メニューの名前を入れます。';if(!(Number.isInteger(m.mins)&&m.mins>=5&&m.mins<=480&&m.mins%5===0))return `${m.name}の時間は5〜480分にします。`;if(need(c,m.mins)>toMin(c.close)-toMin(c.open))return `${m.name}は営業時間に収まりません。`}
   return ''}
 $('f-days').addEventListener('change',()=>{});
-$('f-hol-add').onclick=()=>{const d=$('f-hol-d').value;if(!d)return;F=readForm();if(!F.holidays.includes(d))F.holidays.push(d);formDirty=true;$('f-hol-d').value='';renderHol();$('f-json').value=JSON.stringify(readForm(),null,2)};
-$('f-hol').addEventListener('click',e=>{const b=e.target.closest('[data-delhol]');if(!b)return;F=readForm();F.holidays=F.holidays.filter(x=>x!==b.dataset.delhol);formDirty=true;renderHol();$('f-json').value=JSON.stringify(readForm(),null,2)});
-$('f-menu-add').onclick=()=>{F=readForm();F.menus.push({id:'m'+rid(5),name:'新しいメニュー',mins:30,note:''});formDirty=true;renderMenus()};
-$('f-menus').addEventListener('click',e=>{const b=e.target.closest('[data-delmenu]');if(!b)return;F=readForm();if(F.menus.length<=1){toast('メニューは1つ以上置きます。');return}F.menus.splice(+b.dataset.delmenu,1);formDirty=true;renderMenus()});
+$('f-hol-add').onclick=()=>{const d=$('f-hol-d').value;if(!d)return;F=readForm();if(!F.holidays.includes(d))F.holidays.push(d);formDirty=true;$('f-hol-d').value='';renderHol();$('f-json').value=JSON.stringify(readForm(),null,2);updateDataMap()};
+$('f-hol').addEventListener('click',e=>{const b=e.target.closest('[data-delhol]');if(!b)return;F=readForm();F.holidays=F.holidays.filter(x=>x!==b.dataset.delhol);formDirty=true;renderHol();$('f-json').value=JSON.stringify(readForm(),null,2);updateDataMap()});
+$('f-menu-add').onclick=()=>{F=readForm();F.menus.push({id:'m'+rid(5),name:'新しいメニュー',mins:30,note:''});formDirty=true;renderMenus();updateDataMap()};
+$('f-menus').addEventListener('click',e=>{const b=e.target.closest('[data-delmenu]');if(!b)return;F=readForm();if(F.menus.length<=1){toast('メニューは1つ以上置きます。');return}F.menus.splice(+b.dataset.delmenu,1);formDirty=true;renderMenus();updateDataMap()});
 $('f-save').onclick=async()=>{const c=readForm(),bad=check(c),m=$('f-msg');if(bad){m.innerHTML=`<p class="msg ng">${esc(bad)}</p>`;return}
   const s=shop();if(!s.keys){m.innerHTML='<p class="msg ng">先に「鍵を作る」を押します。設定にはお店の鍵の署名が要ります。</p>';return}
   const sig=await signWith(s.keys.sigPriv,canon(c));const r=await Web.setConfig(c,sig);
   if(!r.ok){m.innerHTML=`<p class="msg ng">${esc(r.why)}</p>`;return}
   const v=Web.publicView();const clash=v.holds.filter(h=>!isOpenDay(c,h.date)).length;
   F=c;formDirty=false;$('f-json').value=JSON.stringify(c,null,2);m.innerHTML=`<p class="msg ok">保存してWebに出しました。お客さんの予約画面に、もう出ています。${clash?`ただし、休みにした日にすでに${clash}件の予約があります。予約一覧で確かめて、必要ならお客さんに電話します。`:''}</p>`;renderAll()};
-$('f-load').onclick=()=>{fillForm(cfgFromWeb());formDirty=false;$('f-msg').innerHTML='<p class="msg ok">Webに出ている設定に戻しました。</p>'};
-$('f-json-load').onclick=()=>{try{const o=JSON.parse($('f-json').value);if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).some(k=>!Object.prototype.hasOwnProperty.call(DEFAULT_CFG,k)))throw 0;const c={...DEFAULT_CFG,...o};const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;if(!Array.isArray(c.days)||c.days.length!==7||c.days.some(x=>typeof x!=='boolean')||!Array.isArray(c.holidays)||c.holidays.some(d=>!validDate(d))||!Array.isArray(c.menus)||!c.menus.length||c.menus.length>20)throw 0;if(c.holidays.length>366||new Set(c.holidays).size!==c.holidays.length)throw 0;c.menus=c.menus.map(m=>{if(!m||typeof m!=='object'||Array.isArray(m)||Object.keys(m).some(k=>!['id','name','mins','note'].includes(k)))throw 0;return {id:typeof m.id==='string'&&/^[\w-]{1,24}$/.test(m.id)?m.id:'m'+rid(5),name:typeof m.name==='string'?m.name:'',mins:Number(m.mins),note:typeof m.note==='string'?m.note:''}});if(typeof c.shop!=='string'||typeof c.ahead!=='number'||typeof c.lead!=='string'||typeof c.thanks!=='string'||typeof c.open!=='string'||typeof c.close!=='string'||typeof c.slot!=='number'||typeof c.brkStart!=='string'||typeof c.brkEnd!=='string'||typeof c.cap!=='number'||typeof c.cutoff!=='number'||typeof c.mail!=='boolean'||! /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.open)||! /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.close)||!['10','15','20','30','60'].includes(String(c.slot))||(c.brkStart&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.brkStart))||(c.brkEnd&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.brkEnd))||c.menus.some(m=>m.name.length>30||m.note.length>60)||new Set(c.menus.map(m=>m.id)).size!==c.menus.length||check(c))throw 0;fillForm(c);formDirty=true;$('f-msg').innerHTML='<p class="msg ok">上の欄に読み込みました。「保存してWebに出す」で反映します。</p>'}catch(e){$('f-msg').innerHTML='<p class="msg ng">読み込めませんでした。項目名と内容を確かめます。</p>'}};
+$('f-load').onclick=()=>{fillForm(cfgFromWeb());formDirty=false;$('f-msg').innerHTML='<p class="msg ok">Webに出ている設定に戻しました。</p>';updateDataMap()};
+$('f-json-load').onclick=()=>{try{const o=JSON.parse($('f-json').value);if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).some(k=>!Object.prototype.hasOwnProperty.call(DEFAULT_CFG,k)))throw 0;const c={...DEFAULT_CFG,...o};const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;if(!Array.isArray(c.days)||c.days.length!==7||c.days.some(x=>typeof x!=='boolean')||!Array.isArray(c.holidays)||c.holidays.some(d=>!validDate(d))||!Array.isArray(c.menus)||!c.menus.length||c.menus.length>20)throw 0;if(c.holidays.length>366||new Set(c.holidays).size!==c.holidays.length)throw 0;c.menus=c.menus.map(m=>{if(!m||typeof m!=='object'||Array.isArray(m)||Object.keys(m).some(k=>!['id','name','mins','note'].includes(k)))throw 0;return {id:typeof m.id==='string'&&/^[\w-]{1,24}$/.test(m.id)?m.id:'m'+rid(5),name:typeof m.name==='string'?m.name:'',mins:Number(m.mins),note:typeof m.note==='string'?m.note:''}});if(typeof c.shop!=='string'||typeof c.ahead!=='number'||typeof c.lead!=='string'||typeof c.thanks!=='string'||typeof c.open!=='string'||typeof c.close!=='string'||typeof c.slot!=='number'||typeof c.brkStart!=='string'||typeof c.brkEnd!=='string'||typeof c.cap!=='number'||typeof c.cutoff!=='number'||typeof c.mail!=='boolean'||! /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.open)||! /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.close)||!['10','15','20','30','60'].includes(String(c.slot))||(c.brkStart&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.brkStart))||(c.brkEnd&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.brkEnd))||c.menus.some(m=>m.name.length>30||m.note.length>60)||new Set(c.menus.map(m=>m.id)).size!==c.menus.length||check(c))throw 0;fillForm(c);formDirty=true;$('f-msg').innerHTML='<p class="msg ok">上の欄に読み込みました。「保存してWebに出す」で反映します。</p>';updateDataMap()}catch(e){$('f-msg').innerHTML='<p class="msg ng">読み込めませんでした。項目名と内容を確かめます。</p>'}};
 $('f-json-copy').onclick=async()=>{const value=jsonEdited?$('f-json').value:JSON.stringify(readForm(),null,2);try{await navigator.clipboard.writeText(value);toast('現在の設定をコピーしました。')}catch(e){$('f-json').value=value;$('f-json').focus();$('f-json').select();toast('コピーできないため、現在の設定を選びました。')}};
 
 /* ===== 試し方の表示 ===== */
+/* ===== データ地図（読み取り専用の表示） ===== */
+const mapRoles = {cust:'お客さんの画面', web:'Web側', shop:'社内'};
+let mapCustomerView;
+const mapCopies = new Set();
+let mapPrevious;
+let mapPreview = false;
+const mapBookingId = id => typeof id === 'string' && /^[A-HJ-NP-Z2-9]{8}$/.test(id) ? '受付番号 '+id : '受付番号は一覧で確認';
+const mapFingerprint = fp => typeof fp === 'string' && /^[0-9A-F]{4}(?:-[0-9A-F]{4}){3}$/.test(fp) ? ' · 鍵の印 '+fp : '';
+
+function mapSnapshot(){
+  // Web.raw() は過去日の枠を書き戻すことがある。地図では既存の保存欄を読むだけにする。
+  const web = readJSON(WEB_KEY);
+  const local = readJSON(SHOP_KEY);
+  const rows = {cust:new Map(), web:new Map(), shop:new Map()};
+  const add = (role, id, title, description, version = description) => {
+    rows[role].set(id, {title, description, version});
+  };
+  if (mapCustomerView) {
+    const {cfg, fp} = mapCustomerView;
+    add('cust', 'cfg', '画面の設定', cfg ? '営業時間・休業日・メニューなど' : 'ページに入っている初めの設定', cfg);
+    if (fp) {
+      add('cust', 'key', '暗号用の公開鍵', '本文を閉じる'+mapFingerprint(fp), fp);
+      add('cust', 'slots', '空きと選択', '公開設定と予約枠から画面内で計算',
+        JSON.stringify([C.menu, C.date, C.start, $('c-days').textContent, $('c-slots').textContent]));
+    }
+  }
+  if (['c-name','c-tel','c-mail','c-req'].some(id=>$(id).value !== '')) {
+    add('cust', 'input', '連絡先などの入力途中', '名前・電話・任意のメール・要望。入力欄だけ');
+  }
+  const receipt = $('c-msg').querySelector('.msg.ok');
+  if (receipt) {
+    const number = receipt.firstChild?.textContent.match(/受付番号 ([A-HJ-NP-Z2-9]{8})$/)?.[1];
+    add('cust', 'ticket', '受付表示', mapBookingId(number)+' · 画面だけに残る');
+  }
+  if (web?.pub) add('web', 'key', '公開鍵2本', '暗号用と署名確認用'+mapFingerprint(web.pub.fp)+' · 公開時刻を保存', JSON.stringify([web.pub.fp,web.pub.at]));
+  if (web?.cfg) add('web', 'cfg', '公開設定', '営業時間・休業日・メニューなど', canon(web.cfg));
+  if (web?.cfgSig) add('web', 'sig', '設定の署名', 'Web役が署名を確認', web.cfgSig);
+  for (const hold of web?.holds || []) {
+    add('web', 'hold-'+hold.id, '埋まった枠', mapBookingId(hold.id)+' · 日時と占有時間はWeb役に見える');
+  }
+  for (const box of web?.boxes || []) {
+    add('web', 'box-'+box.id, '暗号文', mapBookingId(box.id)+mapFingerprint(box.fp)+' · 本文は社内鍵で開く');
+  }
+  if (web?.nonces?.length) add('web', 'nonce', '再送防止用の印', web.nonces.length+'件 · Web役が使用', web.nonces.at(-1));
+  if (local?.keys) {
+    add('shop', 'key', '公開鍵と秘密鍵', '暗号用と署名用の各2本'+mapFingerprint(local.keys.fp), JSON.stringify([local.keys.fp,local.keys.made]));
+  }
+  for (const booking of local?.list || []) {
+    const status = {new:'受付中',done:'完了',cancel:'取り消し済み'}[booking.status] || '一覧で確認';
+    add('shop', 'booking-'+booking.id, '復号済みの予約明細', mapBookingId(booking.id)+' · '+status+' · 社内用保存欄に平文で保存');
+  }
+  if (F) {
+    let description = '画面に読み込んだ設定・現在のWeb側の設定と異なる';
+    if (formDirty) description = '編集中・画面の中に保持';
+    else if (!web?.cfg) {
+      const shown = canon(F) === canon(DEFAULT_CFG) ? '初めの設定を画面に表示中' : '読み込んだ設定が画面に残っています';
+      description = shown+'・Web側は未公開';
+    } else if (canon(F) === canon(web.cfg)) description = 'Web側に保存済みの設定を画面に表示中';
+    add('shop', 'form', '設定フォーム', description);
+  }
+  if ($('k-out')?.querySelector('textarea')) add('shop', 'backup', '合言葉で閉じた鍵の控え', '控えの文字列を画面に表示中');
+  return rows;
+}
+
+function mapLine(flag, title, description){
+  const item = document.createElement('li');
+  const badge = document.createElement('span');
+  badge.className = 'map-flag';
+  badge.dataset.kind = flag;
+  badge.textContent = flag;
+  item.append(badge, document.createTextNode(title+(description ? ' — '+description : '')));
+  return item;
+}
+
+function renderDataMap(preview = false){
+  const current = mapSnapshot();
+  const summary = [];
+  const cardLines = {};
+  for (const [role, rows] of Object.entries(current)) {
+    const previous = mapPrevious?.[role] || rows;
+    const changes = {追加:0,削除:0,更新:0,保持:0};
+    const lines = [];
+    for (const [id, row] of rows) {
+      const old = previous.get(id);
+      const flag = !old ? '追加' : old.version !== row.version ? '更新' : '保持';
+      changes[flag]++;
+      lines.push(mapLine(flag, row.title, row.description));
+    }
+    for (const [id, row] of previous) {
+      if (rows.has(id)) continue;
+      changes.削除++;
+      lines.push(mapLine('削除', row.title, '以前の内容 · '+row.description));
+    }
+    if (changes.追加+changes.削除+changes.更新) {
+      summary.push(mapRoles[role]+'で'+Object.entries(changes).filter(([,count])=>count).map(([flag,count])=>flag+count+'件').join('、'));
+    }
+    if (!rows.size) lines.unshift(mapLine('なし',role==='web' ? '現在Web用保存欄に項目はありません' : '現在表示する項目はありません',''));
+    cardLines[role] = lines;
+  }
+  if (!mapPrevious || summary.length || mapPreview) {
+    for (const [role, lines] of Object.entries(cardLines)) $('map-'+role+'-rows').replaceChildren(...lines);
+    $('map-change').textContent = summary.length ? '直前の変化。'+summary.join('。')+'。'
+      : '現在の置き場を表示しています。操作すると、追加・削除・更新が出ます。';
+  }
+  mapPreview = preview;
+  if (!preview) mapPrevious = current;
+}
+
+function updateDataMap(preview = false){
+  try { renderDataMap(preview); }
+  catch (e) { $('map-change').textContent = 'データ地図を読み取れませんでした。各役割の操作欄で状態を確かめてください。'; }
+}
+
+function mapTransferStage(step, text){
+  $('map-transfer').children[step-1].textContent = text;
+}
+function mapReceive(count, from){
+  const source = {web:'Web用保存欄',paste:'貼り付け欄',file:'選んだファイル'}[from];
+  mapTransferStage(1, '受取。'+source+'から暗号文 '+count+'件を読み取りました。');
+  mapTransferStage(2, '社内保存。処理中。');
+  mapTransferStage(3, 'Webから削除。社内保存の確認待ち。');
+}
+function mapSaved(added, dup, saveFail, left, from, got){
+  let result = '社内保存。追加 '+added+'件、保存済み '+dup+'件。';
+  if (saveFail) result += '保存できなかった '+saveFail+'件。';
+  if (left) result += '読み込めなかった '+left+'件。';
+  if (from === 'web' && (saveFail || left)) result += '未保存分の暗号文はWeb側に残ります。';
+  mapTransferStage(2, result);
+  mapTransferStage(3, got.length === 0 ? 'Webから削除。削除対象はありません。'
+    : from === 'web' ? 'Webから削除。保存済み分の削除を確認中。' : 'Webから削除。手動取り込みでは別のボタンで削除します。');
+  if (from === 'web' && got.length) updateDataMap(true);
+}
+function mapWebBoxes(){
+  return new Set((readJSON(WEB_KEY)?.boxes || []).map(box=>box.id));
+}
+function mapDeleted(was, ids){
+  const remaining = mapWebBoxes();
+  const removed = ids.filter(id=>was.has(id) && !remaining.has(id)).length;
+  const left = ids.filter(id=>remaining.has(id)).length;
+  let result = 'Webから削除。'+(removed ? '暗号文 '+removed+'件がWeb側から消えました。枠は保持します。' : '今回Web側から消えた暗号文は0件です。');
+  if (left) result += ' '+left+'件の明細は社内に保存済みで、暗号文もWeb側に残っています。';
+  mapTransferStage(3, result);
+}
+function mapCopy(kind){
+  const descriptions = {
+    clipboard:'暗号文をクリップボードにコピーしました。履歴やコピー先は別管理です。',
+    download:'暗号文ファイルの保存をブラウザに依頼しました。保存結果と残存はダウンロード先で確認します。',
+    fallback:'暗号文のコピー用欄を開きました。手でコピーすると複製が残ります。',
+    paste:'貼り付けた暗号文を読み取りました。元の複製は別管理です。',
+    file:'選んだファイルから暗号文を読み取りました。元のファイルは別管理です。'
+  };
+  mapCopies.add(descriptions[kind]);
+  $('map-copy-events').replaceChildren(...[...mapCopies].map(description=>{
+    const node = document.createElement('li');
+    node.textContent = description;
+    return node;
+  }));
+}
+
+document.querySelectorAll('input[name="map-mode"]').forEach(input=>input.addEventListener('change',()=>{
+  const production = document.querySelector('input[name="map-mode"]:checked').value === 'production';
+  $('map-demo').hidden = production;
+  $('map-production').hidden = !production;
+}));
+$('v-cust').addEventListener('input', event=>{
+  if (['c-name','c-tel','c-mail','c-req'].includes(event.target.id)) updateDataMap();
+});
+const mapTransferInitial = [...$('map-transfer').children].map(item=>item.textContent);
+function mapKeyStage(text){
+  $('map-key-stage').textContent = text;
+  $('map-key-stage').hidden = !text;
+}
+
+
 function renderBookingGuide(){
   const web = Web.raw();
   const local = shop();
@@ -856,6 +1141,7 @@ function renderBookingGuide(){
     's-next-check': canceled && !active
   };
   Object.entries(next).forEach(([id, visible]) => $(id).classList.toggle('hidden', !visible));
+  updateDataMap();
 }
 document.querySelector('.wrap').addEventListener('click', event => {
   const button = event.target.closest('[data-booking-tab]');
@@ -872,10 +1158,13 @@ function renderShop(keepForm){renderKeys();renderList();if(!keepForm||!F)fillFor
 let formDirty=false;
 document.getElementById('v-shop').addEventListener('input',e=>{if(e.target.closest('.panel')&&e.target.id&&e.target.id.startsWith('f-')||e.target.dataset.mf||e.target.dataset.wd!=null){formDirty=true;if(e.target.id!=='f-json')jsonEdited=false}});
 document.getElementById('f-json').addEventListener('input',()=>{jsonEdited=true;formDirty=true});
+$('v-shop').addEventListener('input', event=>{
+  if (event.target.id.startsWith('f-') || event.target.dataset.mf || event.target.dataset.wd != null) updateDataMap();
+});
 function renderAll(keepForm){renderCust();renderWeb();renderShop(keepForm||formDirty);renderBookingGuide()}
-window.addEventListener('storage',e=>{if(e.key===WEB_KEY||e.key===SHOP_KEY)renderAll(true)});
-$('b-reset').onclick=()=>{const b=$('b-reset');if(!confirmInline(b,'Web側と社内の両方を消す'))return;try{localStorage.removeItem(WEB_KEY);localStorage.removeItem(SHOP_KEY)}catch(e){}webOut='';formDirty=false;F=null;$('c-msg').innerHTML='';$('s-pullmsg').innerHTML='';$('f-msg').innerHTML='';toast('最初の状態に戻しました。');renderAll()};
-setInterval(()=>{if(!$('v-cust').classList.contains('hidden'))renderCust()},60e3);
+window.addEventListener('storage',e=>{if(e.key===WEB_KEY||e.key===SHOP_KEY)renderAll(true);else if(e.key===null)updateDataMap()});
+$('b-reset').onclick=()=>{const b=$('b-reset');if(!confirmInline(b,'Web側と社内の両方を消す'))return;try{localStorage.removeItem(WEB_KEY);localStorage.removeItem(SHOP_KEY)}catch(e){}webOut='';formDirty=false;F=null;$('c-msg').innerHTML='';$('s-pullmsg').innerHTML='';$('f-msg').innerHTML='';toast('最初の状態に戻しました。');mapKeyStage('');mapTransferInitial.forEach((text,index)=>mapTransferStage(index+1,text));renderAll()};
+setInterval(()=>{if(!$('v-cust').classList.contains('hidden')){renderCust();updateDataMap()}},60e3);
 if(!(window.crypto&&crypto.subtle)){document.querySelector('.wrap').insertAdjacentHTML('afterbegin','<p class="msg ng">このブラウザでは暗号の部品が使えないため、この見本は動きません（https のページで開きます）。</p>')}
 let t0='cust';try{t0=sessionStorage.getItem('yoyaku-tab')||(shop().keys?'cust':'shop')}catch(e){}
 show(TABS.includes(t0)?t0:'cust');

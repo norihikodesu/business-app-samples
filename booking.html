@@ -184,6 +184,16 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 @media (max-width: 350px) {
   .article-head h1, .demo .page-heading h1 { font-size: 26px; }
 }
+.booking-map-preview { padding: 10px 0 20px; margin: 0; }
+.booking-map-preview figcaption { margin: 0 0 8px; font-weight: 650; }
+.booking-map-preview .booking-map-roles {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  list-style: none; padding: 0; margin: 0;
+}
+.booking-map-roles li { background: var(--card); border-top: 2px solid var(--accent); padding: 8px 10px; }
+.booking-map-roles b { display: block; }
+.booking-map-roles span { font-size: .9em; color: var(--muted); }
+@media (max-width: 620px) { .booking-map-preview .booking-map-roles { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body class="reference">
@@ -198,6 +208,15 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <p class="article-kicker">予約の受付</p>
 <h1><span class="heading-phrase">空き時間を見て、</span><span class="heading-phrase">お客さんが自分で予約</span></h1>
 <p class="answer">作業中でも、お客さんがスマホで空き時間を見つけて自分で予約できます。電話で台帳を開く手間が減るよう、AIを活用して予約画面と店内で見る一覧をそろえました。入力された名前と電話番号は鍵をかけて送り、店内のパソコンで開きます。</p>
+<figure class="booking-map-preview">
+<figcaption>予約データの3つの置き場</figcaption>
+<ol class="booking-map-roles" role="list">
+<li><b>お客さんのスマホ役</b><span>入力して暗号化・受付を確認</span></li>
+<li><b>Web側の置き場役</b><span>設定・予約枠・暗号文を預かる</span></li>
+<li><b>社内のパソコン役</b><span>鍵を保管し、開いた明細を保存</span></li>
+</ol>
+</figure>
+<p>公開版は同じブラウザ内で3役を体験できます。</p>
 <a class="action" href="demo-booking.html">操作見本を開く</a>
 </div></header>
 <div class="reading article-flow">
@@ -215,7 +234,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 </section>
 <section aria-labelledby="h-limits">
 <h2 id="h-limits">実際に仕事で使う前に</h2>
-<p>操作見本では、お客さん側と店内側を同じ端末で切り替えます。実際に店で使うには、店内のパソコンと受付を分け、別の端末から同時に予約が入っても枠が重ならないことを確かめます。鍵をなくしたときに戻せるよう、合言葉つきの控えも用意します。</p>
+<p>操作見本では、3つの役割を同じブラウザで切り替えます。実際に店で使うには、店内のパソコンと受付を分け、別の端末から同時に予約が入っても枠が重ならないことを確かめます。鍵をなくしたときに戻せるよう、合言葉つきの控えも用意します。</p>
 </section>
 <details><summary>外注の参考費用（他社公開資料）</summary>
 <div class="market" id="outsourcing-cost"><div class="big">掲載の目安は小規模（表計算の置き換えなど、画面10程度）<span class="nb">100万〜300万円</span>、中規模<span class="nb">300万〜1,000万円</span>、大規模<span class="nb">1,000万円以上</span>。期間は、何を作るか決める作業から使い始めるまで<span class="nb">1〜3か月</span>、発注先選びから数えると<span class="nb">3〜6か月</span>が目安です（金額は税別、2026年10月時点の掲載）。条件で変わります。 <a href="https://overx.co.jp/cost-guide/">他社の公開資料を読む</a></div></div>
