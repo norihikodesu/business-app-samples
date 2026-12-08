@@ -270,6 +270,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 .demo-try { margin: 12px 0; }
 .demo-try .start { margin: 0 0 8px; }
 .demo-try .btn { white-space: normal; }
+.demo details > summary { display: list-item; align-content: center; }
 </style>
 </head>
 <body class="demo">
@@ -284,12 +285,13 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <header class="page-heading">
 <p class="article-kicker"><a href="parts-shelf.html">修理部品の棚の説明</a> / 操作見本</p>
 <h1><span class="heading-phrase">いつもの呼び名で、</span><span class="heading-phrase">部品の棚まで分かる</span></h1>
-<p>呼び名で棚の場所を探し、持ち出しや返却を記録できます。見本のバーコードも読み取れます。</p>
 <div class="demo-try panel">
 <p class="start"><b>試し方</b>　「部品を探す」に <b>細リング</b> と入力します。見つかった部品の行を押すと、棚と在庫が見られます。</p>
 <button class="btn sub" type="button" id="demo-start">部品を探す欄へ</button>
 </div>
-<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">画面の使い方と試せる範囲</summary>
+<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">詳しい試し方・データの置き場</summary>
+<p class="note"><b>データの置き場</b>　部品と操作の記録は、このブラウザ内に保存します。</p>
+<p>呼び名で棚の場所を探し、持ち出しや返却を記録できます。見本のバーコードも読み取れます。</p>
 <ol style="margin:8px 0;padding-left:1.3em">
 <li>「細リング」と打つ。通称でも2品が出ます。「ＲＮＧ－０２０」のように全角で打っても当たります。</li>
 <li>部品を開いて「見本のバーコードで読む」を押す。画面のバーコードを、ブラウザの中の読み取り部品で本当に読みます。</li>
@@ -298,6 +300,9 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <li>「鍵をかけたところ」を開く。いま押した記録が、①スマホで入力した内容、②一時保管が預かる暗号文、③会社のパソコンで開いた内容、の3枠で並びます。暗号文を1文字書き換えると、③で開けなくなります。</li>
 </ol>
 <p class="note" style="margin:0"><b>実際に仕事で使う前に用意すること</b>一時保管へ実際に送る通信と、会社のパソコンが取りに行く動き（鍵をかけて開くところは「鍵をかけたところ」で本当に動きます）、会社のパソコンの台帳、複数の人での共有、数の少ない部品の取り置き。これらは見本ページの設計の説明だけで、ここでは動きません（データはこの画面の中だけで完結します）。</p>
+<p class="note">この見本は同じブラウザ内の保存データで動きます。入力記録と開けるための鍵は同じ端末に残ります。実際に別の端末へ記録を送ったり、受け取ったりすることはできません。操作確認は画面に用意した内容で行ってください。</p><p class="note">バーコードの生成と読み取りは、このページ内で行います。画面の記録を送る処理はありません。</p>
+<p class="note">結果は入力するとすぐ下に出ます。部品の行を押して「見本のバーコードで読む」も試せます。</p>
+<p class="note">バーコードはブラウザの中で読み、写真は外に送りません。この確認用の画面ではカメラを直接使えないため、写真のファイルか、画面に出した見本のバーコードから読みます。詳しくは<a href="parts-shelf.html">修理部品の棚の説明</a>をご覧ください。</p>
 </details>
 </header>
 
@@ -311,7 +316,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <button type="button" class="btn acc" id="b-new">部品を登録</button>
 </div>
 
-<p class="note">この見本は同じブラウザ内の保存データで動きます。入力記録と開けるための鍵は同じ端末に残ります。実際に別の端末へ記録を送ったり、受け取ったりすることはできません。操作確認は画面に用意した内容で行ってください。</p><p class="note">バーコードの生成と読み取りは、このページ内で行います。画面の記録を送る処理はありません。</p><div class="tabs" role="tablist">
+<div class="tabs" role="tablist">
 <button type="button" role="tab" id="tab-list" aria-selected="true">部品を探す</button>
 <button type="button" role="tab" id="tab-out" aria-selected="false">持ち出し中 <span id="out-n"></span></button>
 <button type="button" role="tab" id="tab-log" aria-selected="false">記録</button>
@@ -319,7 +324,6 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 </div>
 
 <section id="v-list">
-<p class="note">結果は入力するとすぐ下に出ます。部品の行を押して「見本のバーコードで読む」も試せます。</p>
 <form class="panel search" id="f-search">
 <label>部品を探す<input type="search" id="q" maxlength="160" placeholder="品番・部品名・通称（例：細リング）" autocomplete="off"></label>
 <label>棚・段<select id="shelf-filter"></select></label>
@@ -365,7 +369,6 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button>
 <button type="button" class="btn sub" id="b-export">中身をコピー（JSON）</button>
 </div>
-<p class="note">バーコードはブラウザの中で読み、写真は外に送りません。この確認用の画面ではカメラを直接使えないため、写真のファイルか、画面に出した見本のバーコードから読みます。詳しくは<a href="parts-shelf.html">修理部品の棚の説明</a>をご覧ください。</p>
 <p></p>
 </footer>
 </div>

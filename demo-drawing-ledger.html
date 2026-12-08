@@ -283,6 +283,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 .demo-try { margin: 12px 0; }
 .demo-try .start { margin: 0 0 8px; }
 .demo-try .btn { white-space: normal; }
+.demo details > summary { display: list-item; align-content: center; }
 </style>
 </head>
 <body class="demo">
@@ -297,12 +298,13 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <header class="page-heading">
 <p class="article-kicker"><a href="drawing-ledger.html">図面と見積の説明</a> / 操作見本</p>
 <h1><span class="heading-phrase">前の見積と図面が</span><span class="heading-phrase">型番で見つかる</span></h1>
-<p>前回の見積と図面を探し、届いた見積書を図面と組にして残すところまで試せます。</p>
 <div class="demo-try panel">
 <p class="start"><b>試し方</b>　「型式で探す」に <b>KB-220</b> を入力し、結果の「最新の図面を見る」を開きます。</p>
 <button class="btn sub" type="button" id="demo-start">型式で探す欄へ</button>
 </div>
-<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">画面の使い方と試せる範囲</summary>
+<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">詳しい試し方・データの置き場</summary>
+<p class="note"><b>データの置き場</b>　台帳や操作の記録は、このブラウザ内に保存します。</p>
+<p>前回の見積と図面を探し、届いた見積書を図面と組にして残すところまで試せます。</p>
 <ol style="margin:8px 0;padding-left:1.3em">
 <li>「社内の画面」の検索に <b>kb220</b> と打つ（ハイフンや大文字小文字は気にしません）。前回の組（図面の版と見積）が出て、「前回の見積はB版、今の最新はC版」と図面が変わったことも出ます。</li>
 <li>「決まったフォルダ」に届いている見積書を開く。読み取った型式の候補と図面の版が一覧で出るので、選んで「この組で残す」を押す。見積書の版と最新の版が食い違うと、社長の確定待ちになります。</li>
@@ -312,6 +314,9 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <li>「作業場」を開く。図面だけが出て、金額は出ません。古い版には「古い版」の印が付きます。</li>
 </ol>
 <p class="note" style="margin:0"><b>実際に仕事で使う前に用意すること</b>会社のパソコンがフォルダを見張って見積書のPDFやExcelの文字を読み取る動き（ここでは見本の見積書の文字と、置いたファイルの名前から候補を出します）、紙の図面のスキャン、中身に鍵をかけて一時保管へ送る流れ、複数の人での共有、PDFの書き出し、控え。これらは見本ページの設計の説明だけで、ここでは動きません。</p>
+<p class="note">見積書を試すなら、届いた見積書の「組にする」を押します。確認画面で図面の版を選び、「この組で残す」を押します。</p>
+<p class="note" style="margin:0 0 6px">最初から並んでいるファイルは、会社名や日付も含めて架空の見本です。見積書の文字やファイル名から、製品の型番の候補を出します。図面と組にして残すまで、ここに並びます。</p>
+<p class="note">版は取引先の版番号と発行日で決め、ファイル名の「最新」や保存した時刻では決めません。仕組みの説明は<a href="drawing-ledger.html">図面・見積台帳の見本の紹介</a>、鍵のかけ方・控え・取り消しは<a href="common.html">共通の作り方</a>にあります。</p>
 </details>
 </header>
 
@@ -336,8 +341,6 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <label>型式で探す<input id="q" class="search" placeholder="例：KB-220" autocomplete="off" inputmode="latin"></label>
 <div id="results" class="list" style="margin-top:8px"></div>
 <h2>決まったフォルダに届いたもの</h2>
-<p class="note">見積書を試すなら、届いた見積書の「組にする」を押します。確認画面で図面の版を選び、「この組で残す」を押します。</p>
-<p class="note" style="margin:0 0 6px">最初から並んでいるファイルは、会社名や日付も含めて架空の見本です。見積書の文字やファイル名から、製品の型番の候補を出します。図面と組にして残すまで、ここに並びます。</p>
 <div id="inbox" class="list"></div>
 <div class="acts">
 <button type="button" class="btn sub" id="add-q">見本の見積書を保存する</button>
@@ -382,7 +385,6 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 
 <footer class="demo-footer">
 <div class="acts"><button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button></div>
-<p class="note">版は取引先の版番号と発行日で決め、ファイル名の「最新」や保存した時刻では決めません。仕組みの説明は<a href="drawing-ledger.html">図面・見積台帳の見本の紹介</a>、鍵のかけ方・控え・取り消しは<a href="common.html">共通の作り方</a>にあります。</p>
 <p></p>
 </footer>
 </div>

@@ -274,24 +274,38 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 @media (max-width: 350px) {
   .article-head h1, .demo .page-heading h1 { font-size: 26px; }
 }
-.booking-try { margin-bottom: 12px; }
+.demo .page-heading { padding-block: 10px; margin-bottom: 10px; }
+.booking-try { margin-bottom: 10px; }
+.booking-try h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.booking-try .booking-steps li { padding-block: 4px; }
+.demo .tabs { margin-top: 8px; }
+#s-keys-title { margin-top: 12px; }
 .booking-steps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .booking-steps li { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; line-height: 1.4; }
 .booking-steps li[aria-current="step"] { border-color: var(--ink); background: var(--ink); color: #fff; }
-.booking-steps small { display: block; }
 .booking-next { margin: 0 0 12px; }
 .booking-next p { margin: 0; }
 .booking-next .btn { white-space: normal; }
+.booking-guide-links { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
+.booking-guide-links p { margin: 8px 0 0; font-weight: 700; }
+.booking-guide-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.demo details > summary { display: list-item; align-content: center; }
+.demo #map-cards details[open] > summary { margin-bottom: 6px; }
 @media (max-width: 720px) { .booking-steps { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .data-map { margin-block: 16px; padding: clamp(12px, 2.5vw, 24px); border-top: 3px solid var(--accent); overflow-wrap: anywhere; }
+#data-map { scroll-margin-block-start: 112px; }
 .data-map h2 { margin: 0 0 6px; }
-.data-map .map-modes { border: 0; padding: 0; margin: 12px 0 8px; min-inline-size: 0; }
-.data-map .map-modes legend { font-weight: 650; }
+.data-map .map-modes { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.data-map .map-mode-label, .data-map [data-visually-hidden] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .data-map .map-mode-options { display: flex; flex-wrap: wrap; column-gap: 20px; }
 .data-map .map-mode-options label { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); }
 .data-map .map-mode-options input { margin: 0; accent-color: var(--accent); }
 .data-map .map-notice, .data-map .map-change { padding: 8px 12px; margin: 8px 0; background: var(--wash); border-left: 3px solid var(--accent); }
 .data-map .map-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.data-map #map-cards { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.demo .data-map #map-cards .map-card { display: block; margin: 0; padding: 2px 10px; }
+.data-map #map-cards summary { min-height: 44px; }
+.data-map #map-demo > .map-location { margin: 0; }
 .data-map .map-card { min-width: 0; padding: 12px; border: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; }
 .data-map h3 { font-size: 1rem; margin: 0; }
 .data-map .map-location { font-size: .9rem; color: var(--muted); }
@@ -323,112 +337,26 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <header class="page-heading">
 <p class="article-kicker"><a href="booking.html">予約の受付の説明</a> / 操作見本</p>
 <h1><span class="heading-phrase">空き時間を見て、</span><span class="heading-phrase">お客さんが自分で予約</span></h1>
-<p>画面を切り替えて、店の鍵を作るところから予約を受け、店内で一覧を見るところまで試せます。</p>
 </header>
 
 <section class="panel booking-try" aria-labelledby="try-booking-title">
-<h2 id="try-booking-title" style="margin:0 0 8px">試し方</h2>
+<h2 id="try-booking-title">試し方</h2>
 <ol class="booking-steps" role="list" id="try-booking-steps">
-<li aria-current="step"><b>1. 鍵を作る</b><small>社内のパソコン</small></li>
-<li><b>2. 予約する</b><small>お客さんの予約</small></li>
-<li><b>3. 暗号文を見る</b><small>Web側の置き場</small></li>
-<li><b>4. 引き上げて一覧を見る</b><small>社内のパソコン</small></li>
+<li aria-current="step">1. 鍵を作る</li>
+<li>2. 予約する</li>
+<li>3. 暗号文を見る</li>
+<li>4. 引き上げる</li>
 </ol>
-<p id="try-booking-status" role="status" style="margin:8px 0 0;font-weight:700">手順1　「社内のパソコン」で「鍵を作る」を押します。</p>
+<div class="booking-guide-links">
+  <p id="try-booking-status" role="status">最初に「鍵を作る」を押す。</p>
+  <a href="#data-map">データの置き場を見る</a>
+</div>
 </section>
-
-<section class="panel data-map" aria-labelledby="map-title" id="data-map">
-  <h2 id="map-title">予約のデータ地図</h2>
-  <p>鍵を作る、予約する、引き上げる、取り消す、設定を保存する。操作のあと、どこに何が残るかをここで確かめられます。</p>
-  <fieldset class="map-modes">
-    <legend>置き場の見方</legend>
-    <div class="map-mode-options">
-      <label><input type="radio" name="map-mode" value="demo" checked> 見本での置き場</label>
-      <label><input type="radio" name="map-mode" value="production"> 本番での置き場</label>
-    </div>
-  </fieldset>
-  <div id="map-demo">
-    <p class="map-notice">この見本の3役は、いま開いている同じブラウザの中にあります。予約データは外部に送りません。表示の役割を切り替えても、同じページ内のコードは両方の保存欄を読めます。</p>
-    <p class="map-change" id="map-change" role="status" aria-atomic="true">現在の状態を確認しています。</p>
-    <p class="map-change" id="map-key-stage" hidden></p>
-    <div class="map-grid" id="map-cards">
-      <section class="map-card" aria-labelledby="map-cust-title">
-        <h3 id="map-cust-title">お客さんのスマホ役</h3>
-        <p class="map-location">開いている画面のメモリ・入力欄</p>
-        <ul class="map-rows" id="map-cust-rows"></ul>
-        <button class="btn sub map-jump" type="button" data-booking-tab="cust" data-booking-focus="c-shop">お客さんの予約へ</button>
-      </section>
-      <section class="map-card" aria-labelledby="map-web-title">
-        <h3 id="map-web-title">Web側の置き場役</h3>
-        <p class="map-location">同じブラウザのWeb用保存欄</p>
-        <ul class="map-rows" id="map-web-rows"></ul>
-        <button class="btn sub map-jump" type="button" data-booking-tab="web" data-booking-focus="w-cipher-title">Web側の置き場へ</button>
-      </section>
-      <section class="map-card" aria-labelledby="map-shop-title">
-        <h3 id="map-shop-title">社内のパソコン役</h3>
-        <p class="map-location">同じブラウザの社内用保存欄。設定フォームと控えの表示は画面内</p>
-        <ul class="map-rows" id="map-shop-rows"></ul>
-        <button class="btn sub map-jump" type="button" data-booking-tab="shop" data-booking-focus="s-keys-title">社内のパソコンへ</button>
-      </section>
-    </div>
-    <section aria-labelledby="map-transfer-title">
-      <h3 id="map-transfer-title">引き上げの3段階</h3>
-      <p class="map-location">引き上げを試すと、結果がここに出ます。</p>
-      <ol class="map-transfer" id="map-transfer">
-        <li>受取。Web用保存欄や手動の複製から暗号文を読む</li>
-        <li>社内保存。社内の秘密鍵で開いて予約台帳に保存</li>
-        <li>Webから削除。保存済みの分の暗号文を消す。予約枠は保持</li>
-      </ol>
-    </section>
-    <aside class="map-copies" aria-labelledby="map-copies-title">
-      <h3 id="map-copies-title">3つの置き場の外に残り得る複製</h3>
-      <p>手動コピーやJSONの書き出しで、クリップボードや保存先に暗号文を複製できます。Web側の削除や見本のリセットのあとも、複製はそれぞれの保存先に残り得ます。</p>
-      <ul id="map-copy-events"></ul>
-    </aside>
-    <details>
-      <summary>誰が読めるか・いつまで残るか</summary>
-      <dl>
-        <dt>画面の入力、空き、受付表示</dt>
-        <dd>お客さんが入力し、空きを確認します。予約が成立すると名前・電話・任意のメール・要望の入力欄は空き、受付番号などが画面に出ます。受付表示は次の操作で上書きされるか、再読み込みなどで消えます。ブラウザの自動入力は別管理です。</dd>
-        <dt>Web側の公開鍵・設定・署名</dt>
-        <dd>お客さんは暗号用の公開鍵を使い、Web役は署名確認用の公開鍵を使います。営業時間・休業日・メニューなどの公開設定は全役割から読め、設定署名はWeb役が確認します。鍵や設定の更新・リセット・ブラウザデータの消去で置き換わるか消えます。初めの設定はページ内にあります。</dd>
-        <dt>Web側の予約枠と暗号文</dt>
-        <dd>Web役には受付番号・日時・占有時間が見えます。お客さんの空き計算には受付番号を除いた枠を使います。暗号文の本文は社内の秘密鍵で開きます。引き上げでは暗号文だけを消し、取り消しでは枠と残っている暗号文を消します。過去日の枠は次回読み込み時に整理されます。暗号文に自動期限はありません。</dd>
-        <dt>社内の鍵と予約台帳</dt>
-        <dd>社内役は公開鍵2本と秘密鍵2本を保管し、開いた予約の明細（名前、電話、任意のメール・要望など）を社内用保存欄に平文で残します。取り消しや完了で変わるのは明細の状態です。リセットやブラウザデータの消去まで明細は残ります。鍵は作り直しや復元で置き換わります。</dd>
-        <dt>鍵の控え・手動移送・保存に失敗したとき</dt>
-        <dd>鍵の控えは公開・秘密の鍵4本（JWK）、鍵の印、作成時刻を合言葉で暗号化したものです。予約台帳は含まれません。別の場所への保存は手動です。社内保存に失敗した暗号文はWeb側に残ります。Web側の削除に失敗すると、社内の明細とWeb側の暗号文が両方に残ります。</dd>
-        <dt>設定の編集中と操作の記録</dt>
-        <dd>編集中の設定とJSONは社内役の画面にあり、保存でWeb側に反映します。入力欄は読み直し・再読み込みなどで置き換わります。Web用保存欄には、署名付き削除・取り消しの再送防止用の印を直近200個まで保持します。操作タブの選択は現在のタブの一時保存に残ります。</dd>
-      </dl>
-    </details>
-  </div>
-  <div id="map-production" hidden>
-    <p class="map-notice"><strong>本番設計案</strong>。別端末で運用するときの構成です。ここでは設計だけを表示します。</p>
-    <div class="map-grid">
-      <section class="map-card"><h3>お客さんのスマホ役</h3><p class="map-location">別端末のスマホで開く予約ページ</p><p>公開設定と空きを見て予約し、端末内で本文を暗号化します。スマホに受付番号を表示します。</p></section>
-      <section class="map-card"><h3>Web側の置き場役</h3><p class="map-location">HTTPS APIとデータベース</p><p>公開鍵、設定、予約枠と暗号文を保管します。社内の保存を確認してから暗号文を削除します。</p></section>
-      <section class="map-card"><h3>社内のパソコン役</h3><p class="map-location">管理端末の鍵保管と予約台帳</p><p>担当者が認証して受け取り、秘密鍵で開いた明細を台帳に保存します。</p></section>
-    </div>
-  </div>
-</section>
-
-<details class="panel">
-<summary>しくみと試せる範囲</summary>
-<ol class="steps">
-<li><b>社内のパソコン</b>で「鍵を作る」を押す。暗号用と署名用の鍵が2組でき、秘密鍵2本は社内に残ります。暗号用と署名確認用の公開鍵2本をWeb側に置きます。</li>
-<li><b>お客さんの予約</b>で、メニュー・日・時刻を選んで名前と電話番号を入れ、「予約する」を押す。入れた内容はこの画面の中で暗号にしてから送ります。</li>
-<li><b>Web側の置き場</b>を開く。埋まった枠と、本文を読めない暗号文が見られます。「まとめてコピー」か「ファイルに書き出す」で、暗号のまま持ち出せます。</li>
-<li><b>社内のパソコン</b>で「Web側から引き上げる」（または貼り付けて取り込む）を押す。社内の鍵で開いて、予約一覧に名前と電話番号が出ます。取り消すと、Web側の枠が空きます。</li>
-</ol>
-<p class="note">営業日・時間・枠の長さ・定員・メニュー・休みの日・店名・案内文は、社内のパソコンの「お店の設定」1か所で直せます。保存すると、お客さんの予約画面にすぐ出ます。</p>
-<p class="note">この見本は、Web側と社内側の役割を1つのブラウザの保存領域でまねています。データはこの端末内にとどまり、外部には送信しません。予約一覧と開けるための鍵は、同じ端末の中に読める形で残ります。別端末との共有や、会社のパソコンへの受け渡しは行いません。実データを入れず、架空の内容で操作してください。</p>
-</details>
 
 <div class="tabs" role="tablist" aria-label="立場の切り替え">
-<button type="button" class="tab" role="tab" id="tab-cust" aria-controls="v-cust">お客さんの予約<small>スマホのブラウザ</small></button>
-<button type="button" class="tab" role="tab" id="tab-web" aria-controls="v-web">Web側の置き場<small>公開設定・枠・暗号文</small></button>
-<button type="button" class="tab" role="tab" id="tab-shop" aria-controls="v-shop">社内のパソコン<small>鍵・予約一覧・設定</small></button>
+<button type="button" class="tab" role="tab" id="tab-cust" aria-controls="v-cust">お客さんの予約</button>
+<button type="button" class="tab" role="tab" id="tab-web" aria-controls="v-web">Web側の置き場</button>
+<button type="button" class="tab" role="tab" id="tab-shop" aria-controls="v-shop">社内のパソコン</button>
 </div>
 
 <!-- お客さんの予約 -->
@@ -457,7 +385,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <label id="c-mail-l" style="margin-top:10px">メール（任意）<input id="c-mail" maxlength="80" inputmode="email" autocomplete="email"></label>
 <label style="margin-top:10px">ご要望（任意）<textarea id="c-req" maxlength="300" placeholder="例：前輪から音がする"></textarea></label>
 <p class="note" id="c-guard" style="margin:10px 0 0"></p>
-<p class="note" style="margin:4px 0 0">お店の鍵の印：<span class="fp" id="c-fp"></span>（お店の店頭や紙の案内に同じ印があれば、正しいお店の鍵です）</p>
+<p class="note" style="margin:4px 0 0">お店の鍵の印：<span class="fp" id="c-fp"></span></p>
 <div class="acts"><button type="button" class="btn acc" id="c-go">予約する</button></div>
 <div id="c-msg" role="status"></div>
 <div class="hidden" id="c-next-web"><div class="acts"><button type="button" class="btn acc" data-booking-tab="web" data-booking-focus="w-cipher-title">Web側の置き場で暗号文を見る</button></div></div>
@@ -471,14 +399,11 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <div class="panel booking-next hidden" id="w-next-book"><p>「お客さんの予約」で見本の予約をすると、ここに暗号文が届きます。</p><div class="acts"><button type="button" class="btn acc" data-booking-tab="cust" data-booking-focus="c-shop">お客さんの予約へ</button></div></div>
 <div class="panel booking-next hidden" id="w-next-cipher"><p>下の「届いた暗号文」を見ます。その下のボタンで社内の画面へ進めます。</p></div>
 <div class="panel booking-next hidden" id="w-next-list"><p>引き上げた予約は、社内の予約一覧で見られます。</p><div class="acts"><button type="button" class="btn acc" data-booking-tab="shop" data-booking-focus="s-list-title">社内の予約一覧へ</button></div></div>
-<div class="panel web">
-<p style="margin:0"><span class="tag t-web">Web側</span> 本番のWeb側に置く想定は、お店の公開設定・公開鍵・埋まった枠・暗号文です。秘密鍵と復号後の予約一覧は社内側に置く設計です。この見本では同じブラウザ内に両方があり、この分離は実現していません。</p>
-</div>
 <h3>お店の公開鍵</h3>
 <div class="panel web" id="w-key"></div>
 <h3>埋まった枠（空きの計算に使う）</h3>
 <div class="panel web" id="w-holds"></div>
-<h3 id="w-cipher-title" tabindex="-1">届いた暗号文（社内のパソコンが引き上げるまで預かる）</h3>
+<h3 id="w-cipher-title" tabindex="-1">届いた暗号文</h3>
 <div class="panel web">
 <div id="w-boxes"></div>
 <div class="hidden" id="w-next-pull"><div class="acts"><button type="button" class="btn acc" data-booking-tab="shop" data-booking-focus="s-pull">社内のパソコンへ進む</button></div></div>
@@ -488,18 +413,16 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 </div>
 <div id="w-out"></div>
 </div>
-<h3>お店の設定（公開してよいもの）</h3>
-<div class="panel web"><pre class="cipher" id="w-cfg" style="white-space:pre-wrap;margin:0"></pre><p class="note" id="w-cfgsig" style="margin:6px 0 0"></p></div>
+<details class="panel web">
+<summary>Web側の公開設定</summary>
+<pre class="cipher" id="w-cfg" style="white-space:pre-wrap;margin:0"></pre>
+<p class="note" id="w-cfgsig" style="margin:6px 0 0"></p>
+</details>
 </section>
 
 <!-- 社内のパソコン -->
 <section id="v-shop" role="tabpanel" aria-labelledby="tab-shop" class="hidden">
-<div class="panel shop">
-<p style="margin:0"><span class="tag t-shop">社内</span> この見本では秘密鍵と開いたあとの予約一覧を、同じブラウザの社内用保存欄に置きます。</p>
-</div>
-
 <h2 id="s-keys-title" tabindex="-1">お店の鍵</h2>
-<p class="booking-next" id="s-next-key">まず下の「鍵を作る」を押します。</p>
 <p class="booking-next hidden" id="s-next-publish">「この鍵をWeb側に置く」を押して予約の準備をします。</p>
 <div class="panel booking-next hidden" id="s-next-book"><p>鍵の準備ができました。「お客さんの予約」で見本の予約をします。</p><div class="acts"><button type="button" class="btn acc" data-booking-tab="cust" data-booking-focus="c-shop">お客さんの予約へ</button></div></div>
 <div class="panel shop" id="s-keys"></div>
@@ -509,6 +432,10 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <p class="booking-next hidden" id="s-next-pull">「Web側から引き上げる」を押すと、この下の一覧で予約を見られます。</p>
 <div class="acts">
 <button type="button" class="btn acc" id="s-pull">Web側から引き上げる</button>
+</div>
+<details>
+<summary>コピー・ファイルから取り込む</summary>
+<div class="acts">
 <button type="button" class="btn sub" id="s-paste-open">貼り付けて取り込む</button>
 <label class="btn sub" for="s-file" style="flex-direction:row;align-items:center;color:var(--ink)">ファイルから取り込む</label>
 <input type="file" id="s-file" accept=".json,application/json,text/plain" class="hidden">
@@ -517,6 +444,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <label>Web側の「まとめてコピー」で写した文字列<textarea id="s-paste-t" style="min-height:120px" class="mono"></textarea></label>
 <div class="acts"><button type="button" class="btn" id="s-paste-go">取り込む</button><button type="button" class="btn sub" id="s-paste-no">やめる</button></div>
 </div>
+</details>
 <div id="s-pullmsg" role="status"></div>
 <div class="acts" style="margin-top:0"><label class="chk" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="s-showall">取り消しと終わったものも出す</label></div>
 <p class="booking-next hidden" id="s-next-cancel">取り消しを試すには、予約の「取り消す」を押し、続けて「本当に取り消す」を押します。</p>
@@ -524,9 +452,8 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <div id="s-list" style="display:grid;gap:8px"></div>
 </div>
 
-<h2>お店の設定</h2>
-<div class="panel shop">
-<p class="note" style="margin-top:0">ここを直して「保存してWebに出す」を押すと、お客さんの予約画面にすぐ出ます。プログラムは触りません。保存するときは、お店の鍵で印（署名）を付けて送り、Web側は印が合うときだけ受け取ります。</p>
+<details class="panel shop">
+<summary>お店の設定</summary>
 <div class="grid2">
 <label>店名<input id="f-shop" maxlength="40"></label>
 <label>何日先まで受け付けるか<input id="f-ahead" type="number" min="1" max="90"></label>
@@ -559,13 +486,100 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <textarea id="f-json" class="mono" style="min-height:220px"></textarea>
 <div class="acts"><button type="button" class="btn sub" id="f-json-load">この内容を読み込む</button><button type="button" class="btn sub" id="f-json-copy">コピーする</button></div>
 </details>
-</div>
+</details>
 </section>
+
+<section class="panel data-map" aria-labelledby="map-title" id="data-map" tabindex="-1">
+  <h2 id="map-title">予約のデータ地図</h2>
+  <fieldset class="map-modes">
+    <legend class="map-mode-label">置き場の見方</legend>
+    <div class="map-mode-options">
+      <label><input type="radio" name="map-mode" value="demo" checked> 見本での置き場</label>
+      <label><input type="radio" name="map-mode" value="production"> 本番設計案</label>
+    </div>
+  </fieldset>
+  <div id="map-demo">
+    <p class="map-location" id="map-change" role="status" aria-atomic="true" data-visually-hidden>現在の状態を確認しています。</p>
+    <p class="map-location">3役とも同じブラウザ内にあります。</p>
+    <div class="map-grid" id="map-cards">
+      <details class="map-card">
+        <summary><strong>お客さんのスマホ役</strong> <span class="map-location">（画面のメモリ・入力欄）</span> <span id="map-cust-summary"></span></summary>
+        <ul class="map-rows" id="map-cust-rows"></ul>
+        <button class="btn sub map-jump" type="button" data-booking-tab="cust" data-booking-focus="c-shop">お客さんの予約へ</button>
+      </details>
+      <details class="map-card">
+        <summary><strong>Web側の置き場役</strong> <span class="map-location">（Web用保存欄）</span> <span id="map-web-summary"></span></summary>
+        <ul class="map-rows" id="map-web-rows"></ul>
+        <button class="btn sub map-jump" type="button" data-booking-tab="web" data-booking-focus="w-cipher-title">Web側の置き場へ</button>
+      </details>
+      <details class="map-card">
+        <summary><strong>社内のパソコン役</strong> <span class="map-location">（社内用保存欄と画面）</span> <span id="map-shop-summary"></span></summary>
+        <ul class="map-rows" id="map-shop-rows"></ul>
+        <button class="btn sub map-jump" type="button" data-booking-tab="shop" data-booking-focus="s-keys-title">社内のパソコンへ</button>
+      </details>
+    </div>
+    <details>
+      <summary>引き上げの経過・暗号文のコピー</summary>
+      <p class="map-notice">この見本の3役は、いま開いている同じブラウザの中にあります。予約データは外部に送りません。表示の役割を切り替えても、同じページ内のコードは両方の保存欄を読めます。</p>
+      <p class="map-change" id="map-key-stage" hidden></p>
+      <h3>引き上げの3段階</h3>
+      <p class="map-location">引き上げを試すと、結果がここに出ます。</p>
+      <ol class="map-transfer" id="map-transfer">
+        <li>受取。Web用保存欄や手動の複製から暗号文を読む</li>
+        <li>社内保存。社内の秘密鍵で開いて予約台帳に保存</li>
+        <li>Webから削除。保存済みの分の暗号文を消す。予約枠は保持</li>
+      </ol>
+      <aside class="map-copies" aria-labelledby="map-copies-title">
+        <h3 id="map-copies-title">3つの置き場の外に残り得る複製</h3>
+        <p>手動コピーやJSONの書き出しで、クリップボードや保存先に暗号文を複製できます。Web側の削除や見本のリセットのあとも、複製はそれぞれの保存先に残り得ます。</p>
+        <ul id="map-copy-events"></ul>
+      </aside>
+    </details>
+    <details>
+      <summary>誰が読めるか・いつまで残るか</summary>
+      <dl>
+        <dt>画面の入力、空き、受付表示</dt>
+        <dd>お客さんが入力し、空きを確認します。予約が成立すると名前・電話・任意のメール・要望の入力欄は空き、受付番号などが画面に出ます。受付表示は次の操作で上書きされるか、再読み込みなどで消えます。ブラウザの自動入力は別管理です。</dd>
+        <dt>Web側の公開鍵・設定・署名</dt>
+        <dd>お客さんは暗号用の公開鍵を使い、Web役は署名確認用の公開鍵を使います。営業時間・休業日・メニューなどの公開設定は全役割から読め、設定署名はWeb役が確認します。鍵や設定の更新・リセット・ブラウザデータの消去で置き換わるか消えます。初めの設定はページ内にあります。</dd>
+        <dt>Web側の予約枠と暗号文</dt>
+        <dd>Web役には受付番号・日時・占有時間が見えます。お客さんの空き計算には受付番号を除いた枠を使います。暗号文の本文は社内の秘密鍵で開きます。引き上げでは暗号文だけを消し、取り消しでは枠と残っている暗号文を消します。過去日の枠は次回読み込み時に整理されます。暗号文に自動期限はありません。</dd>
+        <dt>社内の鍵と予約台帳</dt>
+        <dd>社内役は公開鍵2本と秘密鍵2本を保管し、開いた予約の明細（名前、電話、任意のメール・要望など）を社内用保存欄に平文で残します。取り消しや完了で変わるのは明細の状態です。リセットやブラウザデータの消去まで明細は残ります。鍵は作り直しや復元で置き換わります。</dd>
+        <dt>鍵の控え・手動移送・保存に失敗したとき</dt>
+        <dd>鍵の控えは公開・秘密の鍵4本（JWK）、鍵の印、作成時刻を合言葉で暗号化したものです。予約台帳は含まれません。別の場所への保存は手動です。社内保存に失敗した暗号文はWeb側に残ります。Web側の削除に失敗すると、社内の明細とWeb側の暗号文が両方に残ります。</dd>
+        <dt>設定の編集中と操作の記録</dt>
+        <dd>編集中の設定とJSONは社内役の画面にあり、保存でWeb側に反映します。入力欄は読み直し・再読み込みなどで置き換わります。Web用保存欄には、署名付き削除・取り消しの再送防止用の印を直近200個まで保持します。操作タブの選択は現在のタブの一時保存に残ります。</dd>
+      </dl>
+    </details>
+  </div>
+  <div id="map-production" hidden>
+    <p class="map-notice"><strong>本番設計案</strong>。別端末で運用するときの構成です。ここでは設計だけを表示します。</p>
+    <div class="map-grid">
+      <section class="map-card"><h3>お客さんのスマホ役</h3><p class="map-location">別端末のスマホで開く予約ページ</p><p>公開設定と空きを見て予約し、端末内で本文を暗号化します。スマホに受付番号を表示します。</p></section>
+      <section class="map-card"><h3>Web側の置き場役</h3><p class="map-location">HTTPS APIとデータベース</p><p>公開鍵、設定、予約枠と暗号文を保管します。社内の保存を確認してから暗号文を削除します。</p></section>
+      <section class="map-card"><h3>社内のパソコン役</h3><p class="map-location">管理端末の鍵保管と予約台帳</p><p>担当者が認証して受け取り、秘密鍵で開いた明細を台帳に保存します。</p></section>
+    </div>
+  </div>
+</section>
+<details class="panel">
+<summary>しくみと試せる範囲</summary>
+<ol class="steps">
+<li><b>社内のパソコン</b>で「鍵を作る」を押す。暗号用と署名用の鍵が2組でき、秘密鍵2本は社内に残ります。暗号用と署名確認用の公開鍵2本をWeb側に置きます。</li>
+<li><b>お客さんの予約</b>で、メニュー・日・時刻を選んで名前と電話番号を入れ、「予約する」を押す。入れた内容はこの画面の中で暗号にしてから送ります。</li>
+<li><b>Web側の置き場</b>を開く。埋まった枠と、本文を読めない暗号文が見られます。「まとめてコピー」か「ファイルに書き出す」で、暗号のまま持ち出せます。</li>
+<li><b>社内のパソコン</b>で「Web側から引き上げる」（または貼り付けて取り込む）を押す。社内の鍵で開いて、予約一覧に名前と電話番号が出ます。取り消すと、Web側の枠が空きます。</li>
+</ol>
+<p class="note">営業日・時間・枠の長さ・定員・メニュー・休みの日・店名・案内文は、社内のパソコンの「お店の設定」1か所で直せます。保存すると、お客さんの予約画面にすぐ出ます。</p>
+<p class="note">この見本は、Web側と社内側の役割を1つのブラウザの保存領域でまねています。データはこの端末内にとどまり、外部には送信しません。予約一覧と開けるための鍵は、同じ端末の中に読める形で残ります。別端末との共有や、会社のパソコンへの受け渡しは行いません。実データを入れず、架空の内容で操作してください。</p>
+<p class="note" style="margin-top:0">ここを直して「保存してWebに出す」を押すと、お客さんの予約画面にすぐ出ます。プログラムは触りません。保存するときは、お店の鍵で印（署名）を付けて送り、Web側は印が合うときだけ受け取ります。</p>
+<p class="note">お店が店頭の掲示や紙の案内に鍵の印を載せていれば、予約画面の印と見比べて、お店の鍵を確かめられます。</p>
+<p class="note">暗号の中身：予約ごとに使い捨ての鍵（AES-GCM 256ビット）で中身を閉じ、その使い捨ての鍵をお店の公開鍵（RSA-OAEP 3072ビット、SHA-256）で閉じます。枠の日時と受付番号を、閉じた中身と結び付けてあるので、暗号文を別の枠に付け替えると開けません。設定の保存・枠の取り消し・引き上げ済みの暗号文の削除には、お店の鍵の署名（ECDSA P-256）が要ります。どれもブラウザに入っている暗号の部品（Web Crypto）だけで動き、外からプログラムを読み込みません。</p>
+<p class="note">Webに置くもの・社内にだけ置くもの、入れる前と後の違いは<a href="booking.html">予約の見本の紹介</a>、共通の作り方（端末の鍵、控え、取り消し）は<a href="common.html">共通の作り方</a>にあります。</p>
+</details>
 
 <footer class="demo-footer">
 <div class="acts"><button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button></div>
-<p class="note">暗号の中身：予約ごとに使い捨ての鍵（AES-GCM 256ビット）で中身を閉じ、その使い捨ての鍵をお店の公開鍵（RSA-OAEP 3072ビット、SHA-256）で閉じます。枠の日時と受付番号を、閉じた中身と結び付けてあるので、暗号文を別の枠に付け替えると開けません。設定の保存・枠の取り消し・引き上げ済みの暗号文の削除には、お店の鍵の署名（ECDSA P-256）が要ります。どれもブラウザに入っている暗号の部品（Web Crypto）だけで動き、外からプログラムを読み込みません。</p>
-<p class="note">Webに置くもの・社内にだけ置くもの、入れる前と後の違いは<a href="booking.html">予約の見本の紹介</a>、共通の作り方（端末の鍵、控え、取り消し）は<a href="common.html">共通の作り方</a>にあります。</p>
 <p></p>
 </footer>
 </div>
@@ -701,8 +715,29 @@ async function signedOp(type,ids){const s=shop();if(!s.keys)return {ok:false,why
 
 /* ===== タブ ===== */
 const TABS=['cust','web','shop'];
-function show(t){TABS.forEach(x=>{$('tab-'+x).setAttribute('aria-selected',String(x===t));$('v-'+x).classList.toggle('hidden',x!==t)});try{sessionStorage.setItem('yoyaku-tab',t)}catch(e){}renderAll()}
-TABS.forEach(x=>$('tab-'+x).onclick=()=>show(x));
+function show(t){
+  for (const role of TABS) {
+    const selected = role === t;
+    const tab = $('tab-'+role);
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    $('v-'+role).classList.toggle('hidden', !selected);
+  }
+  try{sessionStorage.setItem('yoyaku-tab',t)}catch(e){}
+  renderAll();
+}
+TABS.forEach((role, index)=>{
+  const tab = $('tab-'+role);
+  tab.onclick = ()=>show(role);
+  tab.addEventListener('keydown', event=>{
+    const destination = {ArrowLeft:(index+TABS.length-1)%TABS.length, ArrowRight:(index+1)%TABS.length, Home:0, End:TABS.length-1}[event.key];
+    if (destination === undefined) return;
+    event.preventDefault();
+    const next = TABS[destination];
+    show(next);
+    $('tab-'+next).focus();
+  });
+});
 
 /* ===== お客さんの画面 ===== */
 const C={menu:null,date:null,start:null,busy:false};
@@ -757,7 +792,7 @@ let webOut='';
 function bundle(){return JSON.stringify({kind:'yoyaku-boxes',v:1,at:new Date().toISOString(),boxes:Web.boxes()})}
 function renderWeb(){
   const w=Web.raw();
-  $('w-key').innerHTML=w.pub?`<p style="margin:0">鍵の印 <span class="fp">${esc(w.pub.fp)}</span>（置いた日時 ${esc(new Date(w.pub.at).toLocaleString('ja-JP'))}）</p><p class="note" style="margin:4px 0 0">閉じるための鍵（RSA-OAEP 3072ビット）と、署名を確かめるための鍵（ECDSA P-256）だけです。開けるための鍵はここにありません。</p><details><summary>鍵の中身を見る</summary><p class="cipher">${esc(JSON.stringify(w.pub.enc).slice(0,300))}…</p></details>`:'<p class="note" style="margin:0">まだ鍵が置かれていません。</p>';
+  $('w-key').innerHTML=w.pub?`<p style="margin:0">鍵の印 <span class="fp">${esc(w.pub.fp)}</span>（置いた日時 ${esc(new Date(w.pub.at).toLocaleString('ja-JP'))}）</p><details><summary>鍵の中身を見る</summary><p class="note" style="margin:4px 0 0">閉じるための鍵（RSA-OAEP 3072ビット）と、署名を確かめるための鍵（ECDSA P-256）だけです。開けるための鍵はここにありません。</p><p class="cipher">${esc(JSON.stringify(w.pub.enc).slice(0,300))}…</p></details>`:'<p class="note" style="margin:0">まだ鍵が置かれていません。</p>';
   $('w-holds').innerHTML=w.holds.length?`<table><thead><tr><th>日</th><th>時刻</th><th>押さえる長さ</th><th>受付番号</th></tr></thead><tbody>${[...w.holds].sort((a,b)=>(a.date+hm(a.start))<(b.date+hm(b.start))?-1:1).map(h=>`<tr><td>${esc(dayLabel(h.date))}</td><td>${hm(h.start)}</td><td>${h.mins}分</td><td class="mono">${esc(h.id)}</td></tr>`).join('')}</tbody></table><p class="note">名前・電話番号・メニューの名前はありません。受付番号は、お店が取り消すときにどの枠かを指すための番号です。</p>`:'<p class="note" style="margin:0">埋まった枠はありません。</p>';
   $('w-boxes').innerHTML=w.boxes.length?w.boxes.map(b=>`<div style="margin:6px 0"><span class="tag t-web">受付番号 ${esc(b.id)}</span> <span class="note">${esc(dayLabel(b.date))} ${hm(b.start)}／鍵の印 ${esc(b.fp)}</span><p class="cipher" style="margin:4px 0 0">${esc(b.ct.slice(0,140))}…（${b.ct.length}文字）</p></div>`).join(''):'<p class="note" style="margin:0">預かっている暗号文はありません（社内に引き上げて消したか、まだ届いていません）。</p>';
   $('w-copy').disabled=$('w-file').disabled=!w.boxes.length;
@@ -772,10 +807,9 @@ $('w-file').onclick=()=>{const t=bundle();try{const a=document.createElement('a'
 /* ===== 社内の画面 ===== */
 function renderKeys(){
   const s=shop(),w=Web.raw();
-  if(!s.keys){$('s-keys').innerHTML=`<p style="margin-top:0">まだお店の鍵がありません。「鍵を作る」を押すと、このパソコンの中で暗号用と署名用の鍵が2組でき、閉じるための公開鍵と署名を確かめるための公開鍵をWeb側に置きます。</p><div class="acts"><button type="button" class="btn acc" id="k-make">鍵を作る</button><button type="button" class="btn sub" id="k-restore-open">控えから戻す</button></div>${restoreForm()}`;bindKeys();return}
+  if(!s.keys){$('s-keys').innerHTML=`<div class="acts" style="margin:0"><button type="button" class="btn acc" id="k-make">鍵を作る</button><button type="button" class="btn sub" id="k-restore-open">控えから戻す</button></div>${restoreForm()}`;bindKeys();return}
   const onWeb=w.pub&&w.pub.fp===s.keys.fp;
   $('s-keys').innerHTML=`<p style="margin-top:0">鍵の印 <span class="fp">${esc(s.keys.fp)}</span> <span class="tag ${onWeb?'t-ok':'t-ng'}">${onWeb?'Web側に置いてある鍵と同じ':'Web側の鍵と違う'}</span></p>
-  <p class="note">この印を店頭の掲示や紙の案内に載せておくと、お客さんは予約画面の印と見比べて、正しいお店の鍵かを確かめられます。</p>
   ${onWeb?'':'<div class="acts"><button type="button" class="btn acc" id="k-put">この鍵をWeb側に置く</button></div>'}
   <details><summary>鍵の控え（このパソコンが壊れたときのため）</summary>
   <p class="note">開けるための鍵をなくすと、届いた予約を誰も読めなくなります。合言葉で閉じた控えを作り、USBか紙で金庫に入れておきます。合言葉は控えとは別の場所に書いておきます。</p>
@@ -799,7 +833,10 @@ async function putOnWeb(keys,oldSigPriv){
   return Web.setKeys(pub,sig,cfg,cs)}
 function bindKeys(){
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
-  on('k-make',async()=>{const b=$('k-make');b.disabled=true;b.textContent='鍵を作っています……';
+  on('k-make',async()=>{
+    const b=$('k-make');
+    const hadFocus = document.activeElement === b;
+    b.disabled=true;b.textContent='鍵を作っています……';
     try{const w=Web.raw();if(w.pub){toast('Web側に別の鍵があります。前の鍵の控えから戻してください。');renderAll();return}
       const keys=await makeKeys(),previous=shop().keys;
       if(!shopMutate(s=>{s.keys=keys;return true})){toast('鍵を社内側に保存できませんでした。Web側には公開鍵を置いていません。');renderAll();return}
@@ -808,7 +845,15 @@ function bindKeys(){
       if(!r.ok){const restored=shopMutate(s=>{s.keys=previous;return true});toast(restored?r.why:'Web側に置けず、社内側の鍵も元に戻せませんでした。保存領域を確認してください。')}
       else toast('鍵を作り、公開鍵をWeb側に置きました。')}catch(e){toast('鍵を作れませんでした。')}
     const local=readJSON(SHOP_KEY)?.keys, published=readJSON(WEB_KEY)?.pub;
-    mapKeyStage(local && published?.fp===local.fp ? '鍵を作る。社内に鍵を保存し、Web側に公開鍵と署名付き設定を保存しました。' : '鍵を作る。いま残っている鍵は下の地図で確認できます。');renderAll()});
+    mapKeyStage(local && published?.fp===local.fp ? '鍵を作る。社内に鍵を保存し、Web側に公開鍵と署名付き設定を保存しました。' : '鍵を作る。いま残っている鍵は下の地図で確認できます。');
+    const keepFocus = hadFocus && [b,document.body].includes(document.activeElement);
+    renderAll();
+    if (keepFocus && $('tab-shop').getAttribute('aria-selected') === 'true') {
+      const next = $('s-next-book');
+      const control = next.classList.contains('hidden') ? $('k-put') || $('k-make') : next.querySelector('button');
+      control?.focus();
+    }
+  });
   on('k-put',async()=>{const s=shop();const r=await putOnWeb(s.keys,null);toast(r.ok?'Web側に置きました。':r.why);renderAll()});
   on('k-restore-open',()=>$('k-restore').classList.toggle('hidden'));
   on('k-restore-go',async()=>{const m=$('k-rmsg');try{const o=JSON.parse($('k-rt').value.trim());if(o.kind!=='yoyaku-key-backup')throw 0;
@@ -1000,10 +1045,21 @@ function mapLine(flag, title, description){
   return item;
 }
 
+function mapCardSummary(role, rows, changes){
+  const count = prefix => [...rows.keys()].filter(id=>id.startsWith(prefix)).length;
+  const inventory = {
+    cust: () => rows.has('ticket') ? '受付表示1件' : rows.has('input') ? '入力中' : '受付表示なし',
+    web: () => rows.size ? '枠'+count('hold-')+'件・暗号文'+count('box-')+'件' : '保存なし',
+    shop: () => (rows.has('key') ? '鍵あり' : '鍵未作成')+'・予約明細'+count('booking-')+'件'
+  }[role]();
+  const activity = ['追加','削除','更新'].filter(flag=>changes[flag]).map(flag=>flag+changes[flag]+'件');
+  return inventory + (activity.length ? '｜' + activity.join('・') : '');
+}
+
 function renderDataMap(preview = false){
   const current = mapSnapshot();
   const summary = [];
-  const cardLines = {};
+  const cards = {};
   for (const [role, rows] of Object.entries(current)) {
     const previous = mapPrevious?.[role] || rows;
     const changes = {追加:0,削除:0,更新:0,保持:0};
@@ -1020,13 +1076,17 @@ function renderDataMap(preview = false){
       lines.push(mapLine('削除', row.title, '以前の内容 · '+row.description));
     }
     if (changes.追加+changes.削除+changes.更新) {
-      summary.push(mapRoles[role]+'で'+Object.entries(changes).filter(([,count])=>count).map(([flag,count])=>flag+count+'件').join('、'));
+      summary.push(mapRoles[role]+'で'+['追加','削除','更新'].filter(flag=>changes[flag]).map(flag=>flag+changes[flag]+'件').join('、'));
     }
     if (!rows.size) lines.unshift(mapLine('なし',role==='web' ? '現在Web用保存欄に項目はありません' : '現在表示する項目はありません',''));
-    cardLines[role] = lines;
+    cards[role] = {lines, text:mapCardSummary(role, rows, changes)};
   }
   if (!mapPrevious || summary.length || mapPreview) {
-    for (const [role, lines] of Object.entries(cardLines)) $('map-'+role+'-rows').replaceChildren(...lines);
+    for (const [role, card] of Object.entries(cards)) {
+      $('map-'+role+'-rows').replaceChildren(...card.lines);
+      $('map-'+role+'-summary').textContent = card.text;
+    }
+    $('map-change').setAttribute('data-visually-hidden','');
     $('map-change').textContent = summary.length ? '直前の変化。'+summary.join('。')+'。'
       : '現在の置き場を表示しています。操作すると、追加・削除・更新が出ます。';
   }
@@ -1036,7 +1096,15 @@ function renderDataMap(preview = false){
 
 function updateDataMap(preview = false){
   try { renderDataMap(preview); }
-  catch (e) { $('map-change').textContent = 'データ地図を読み取れませんでした。各役割の操作欄で状態を確かめてください。'; }
+  catch (e) {
+    $('map-change').removeAttribute('data-visually-hidden');
+    $('map-change').textContent = 'データ地図を読み取れませんでした。各役割の操作欄で状態を確かめてください。';
+    for (const role of Object.keys(mapRoles)) {
+      $('map-'+role+'-summary').textContent = '読み取り不可';
+      $('map-'+role+'-rows').replaceChildren();
+    }
+    mapPrevious = undefined;
+  }
 }
 
 function mapTransferStage(step, text){
@@ -1113,8 +1181,9 @@ function renderBookingGuide(){
   const status = complete
     ? '予約の取り消しまで試せました。もう一度試すなら「お客さんの予約」へ進みます。'
     : [
-    local.keys ? '手順1　「社内のパソコン」で「この鍵をWeb側に置く」を押します。'
-      : '手順1　「社内のパソコン」で「鍵を作る」を押します。',
+    local.keys ? '「社内のパソコン」で「この鍵をWeb側に置く」。'
+      : inShop ? '最初に「鍵を作る」を押す。'
+      : '「社内のパソコン」で「鍵を作る」。',
     '手順2　「お客さんの予約」で空き時刻を選び、予約します。',
     '手順3　「Web側の置き場」で、届いた暗号文を見ます。',
     pending ? '手順4　「社内のパソコン」で「Web側から引き上げる」を押します。'
@@ -1133,7 +1202,6 @@ function renderBookingGuide(){
     'w-next-cipher': pending,
     'w-next-pull': pending,
     'w-next-list': !pending && active,
-    's-next-key': !local.keys,
     's-next-publish': !!local.keys && !keyMatches,
     's-next-book': keyMatches && !pending && !active,
     's-next-pull': pending && keyMatches,

@@ -270,6 +270,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 .demo-try { margin: 12px 0; }
 .demo-try .start { margin: 0 0 8px; }
 .demo-try .btn { white-space: normal; }
+.demo details > summary { display: list-item; align-content: center; }
 </style>
 </head>
 <body class="demo">
@@ -284,12 +285,13 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <header class="page-heading">
 <p class="article-kicker"><a href="site-report.html">現場写真の報告の説明</a> / 操作見本</p>
 <h1><span class="heading-phrase">現場を離れる前に、</span><span class="heading-phrase">足りない写真が分かる</span></h1>
-<p>見本の写真を欄に入れ、撮り忘れの表示や事務所の報告書を試せます。</p>
 <div class="demo-try panel">
 <p class="start"><b>試し方</b>　「空欄」のある案件を開き、「見本の写真」を1枚入れます。「報告する」を押すと、足りない写真が分かります。</p>
 <button class="btn sub" type="button" id="demo-start">見本の案件へ</button>
 </div>
-<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">画面の使い方と試せる範囲</summary>
+<details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">詳しい試し方・データの置き場</summary>
+<p class="note"><b>データの置き場</b>　案件、写真、報告の記録は、このブラウザ内に保存します。</p>
+<p>見本の写真を欄に入れ、撮り忘れの表示や事務所の報告書を試せます。</p>
 <ol style="margin:8px 0;padding-left:1.3em">
 <li>「現場のスマホ」で案件を開く。欄（作業前・直した箇所など）が並び、空欄は黄色です。</li>
 <li>空欄の「撮る」を押す（スマホならカメラが開きます）。手元で撮れないときは「見本の写真」を押すと、その欄の見本の写真がその場でできます。欄から撮るので、振り分けはもう済んでいます。</li>
@@ -299,6 +301,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <li>事務所で「確認済みにする」→「報告書を書き出す」。欄ごとに選んだ写真が並んだ報告書になります。</li>
 </ol>
 <p class="note" style="margin:0"><b>実際に仕事で使う前に用意すること</b>中身に鍵をかけて一時保管へ送る流れ、会社のパソコンでの受け取りと台帳、複数のスマホでの共有、予定表（表計算）からの案件の読み込み、欄のひな形を作る画面、担当が替わったときの配布の止め方、控え。これらは見本ページの設計の説明だけで、ここでは動きません。実際は一人ひとりが自分のスマホを使い、上の「誰のスマホとして見るか」は見本の中で人を切り替えるためのものです。「電波なし」は、同じ画面の中で預ける動きをまねたものです。写真はこの見本の中で小さく縮めて保存します。</p>
+<p class="note">カメラで撮った写真はこの画面の中でだけ使い、写真アプリには保存しません（本番のアプリも同じ作りにし、機種ごとに確かめます）。仕組みの説明は<a href="site-report.html">現場報告の見本の紹介</a>、鍵のかけ方・控え・取り消しは<a href="common.html">共通の作り方</a>にあります。</p>
 </details>
 </header>
 
@@ -322,7 +325,6 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 </div>
 
 <section id="v-field">
-<p class="note">下の一覧で「空欄」のある案件を押します。カメラがなくても「見本の写真」で試せます。</p>
 <div id="offline-note"></div>
 <div id="retake-box"></div>
 <p class="note" id="field-title" style="margin:0 0 6px"></p>
@@ -356,7 +358,6 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 
 <footer class="demo-footer">
 <div class="acts"><button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button></div>
-<p class="note">カメラで撮った写真はこの画面の中でだけ使い、写真アプリには保存しません（本番のアプリも同じ作りにし、機種ごとに確かめます）。仕組みの説明は<a href="site-report.html">現場報告の見本の紹介</a>、鍵のかけ方・控え・取り消しは<a href="common.html">共通の作り方</a>にあります。</p>
 <p></p>
 </footer>
 </div>
