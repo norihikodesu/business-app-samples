@@ -253,6 +253,9 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 @media (max-width: 350px) {
   .article-head h1, .demo .page-heading h1 { font-size: 26px; }
 }
+.demo-try { margin: 12px 0; }
+.demo-try .start { margin: 0 0 8px; }
+.demo-try .btn { white-space: normal; }
 </style>
 </head>
 <body class="demo">
@@ -268,7 +271,10 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <p class="article-kicker"><a href="inspection.html">毎日の点検の説明</a> / 操作見本</p>
 <h1><span class="heading-phrase">点検の報告を、</span><span class="heading-phrase">一覧で確かめる</span></h1>
 <p>札を読んで点検結果を残し、事務所の一覧で届いた報告や異常を確かめられます。</p>
-<p class="start">「持ち場に貼った札」から一つ押してみてください。</p>
+<div class="demo-try panel">
+<p class="start"><b>試し方</b>　「記録なし」の見本の札（QR）を押し、「異常なし」を記録します。「閉じる」を押し、「事務所の一覧」で「済み」を確かめます。</p>
+<button class="btn sub" type="button" id="demo-start">見本の札へ</button>
+</div>
 <details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">画面の使い方と試せる範囲</summary>
 <ol style="margin:8px 0;padding-left:1.3em">
 <li>「現場のスマホ」の上にある「持ち場に貼った札」のどれかを押す。画面に出た札の絵（QR）を、スマホで使うのと同じ読み取り部品で読み、その持ち場が開きます。</li>
@@ -301,6 +307,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 </div>
 
 <section id="v-field">
+<p class="note">「持ち場に貼った札」の中から「記録なし」の札を押します。点検が開いたら「異常なし」を押します。</p>
 <div class="panel" style="margin-bottom:10px"><p class="note" style="margin:0 0 6px"><b>持ち場に貼った札</b>（押すと、その札の絵を読み取り部品で読みます）</p><div id="tags" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px"></div></div>
 <p class="note" id="field-title"></p>
 <div class="list" id="field"></div>
@@ -308,6 +315,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 </section>
 
 <section id="v-office" hidden>
+<p class="note">点検した持ち場の表示を見ます。記録するには「現場のスマホ」に戻って札を押します。</p>
 <div class="tiles" id="tiles"></div>
 <div class="panel"><p class="note" style="margin:0 0 8px" id="office-note"></p><div class="list" id="office"></div></div>
 <div class="panel" style="margin-top:10px"><p class="note" style="margin:0 0 6px"><b>スマホごとの、最後に届いた時刻</b>（点検は済んでいても、電波がなくてスマホに預けたままのことがあります）</p><div id="phones"></div></div>
@@ -666,6 +674,13 @@ function renderField(){
   const mine=SPOTS.filter(s=>PEOPLE[s.owner]===L.who);
   $('field-title').textContent=`${L.who}の今日の担当（${mine.length}か所）`;
   $('tags').innerHTML=mine.map(sp=>`<button type="button" class="btn sub" data-tag="${sp.id}" style="flex:0 0 auto;flex-direction:column;align-items:center;padding:6px;width:96px" aria-label="${esc(sp.label)} ${esc(sp.name)}の札を読む"><span class="qr" style="width:64px;height:64px;display:block">${qrSvg(sp.code)}</span><span class="note" style="margin:2px 0 0;font-size:12px;line-height:1.3;white-space:normal">${esc(sp.label)} ${esc(sp.name)}</span></button>`).join('');
+  $('tags').querySelectorAll('[data-tag]').forEach(button => {
+    const current = status(spot(Number(button.dataset.tag)));
+    if (current.k !== 'wait' || current.pend) return;
+    button.dataset.demoUnrecorded = 'true';
+    button.insertAdjacentHTML('beforeend', '<span class="tag t-wait">記録なし</span>');
+    button.setAttribute('aria-label', button.getAttribute('aria-label') + '（記録なし）');
+  });
   $('field').innerHTML=mine.map(sp=>{const st=status(sp);return `<button type="button" class="row" data-spot="${sp.id}"><div><div class="code">${esc(sp.label)}・${esc(sp.place)}</div><div class="name">${esc(sp.name)}</div></div><span class="tag t-${st.k}">${st.pend?(pendingSaved?'スマホに預け中':'この画面だけに一時保持中'):esc(st.t)}</span></button>`}).join('');
 }
 function lastLine(sp){const p=PEOPLE[sp.owner],t=S.last[p];return `担当 ${esc(p)}：スマホから最後に届いたのは ${t?(day(t)===today()?hm(t):dt(t)):'—'}${!t||day(t)!==today()?'（今日はまだ届いていない）':''}`}
@@ -721,7 +736,7 @@ function openSpot(id,msg){
   <p class="note">札の番号 ${esc(sp.code)}（架空）。札には番号も大きく刷ります。</p>
   <p class="note">危ないときは機械を止め、その場で責任者に伝えます。この記録は急ぎの知らせには使いません。</p>`,{type:'spot',id});
   $('s-close').onclick=close;
-  $('s-ok').onclick=()=>{const r=record(sp,'ok','');openSpot(id,r==='failed'?['ng','保存できませんでした。事務所には届いていません。']:r==='memory'?['ng',pendingWarning]:r==='dup'?['ok','さきほど記録済みです（二度押しは重ねて記録しません）。']:['ok',r==='pend'?'記録しました。電波がないので、このスマホに預けています。':(openNg(sp).length?'記録しました。前の「要確認」は、責任者が対応済みにするまで一覧に残ります。':'記録しました。事務所の一覧で「済み」になります。')])};
+  $('s-ok').onclick=()=>{const r=record(sp,'ok','');openSpot(id,r==='failed'?['ng','保存できませんでした。事務所には届いていません。']:r==='memory'?['ng',pendingWarning]:r==='dup'?['ok','さきほど記録済みです（二度押しは重ねて記録しません）。']:['ok',r==='pend'?'記録しました。電波がないので、このスマホに預けています。':(openNg(sp).length?'記録しました。前の「要確認」は、責任者が対応済みにするまで一覧に残ります。':'記録しました。「閉じる」を押してから「事務所の一覧」で「済み」を確かめます。')])};
   $('s-ng').onclick=()=>{sheet(`<h2 id="d-title">気になる点：${esc(sp.name)}</h2><label>所見（何がどうなっているか）<textarea id="g-note" maxlength="200" placeholder="例：ブレーキが少し甘い"></textarea></label><p class="note">写真は、見本では保存しません。</p><div class="acts"><button type="button" class="btn" id="g-ok">記録する</button><button type="button" class="btn sub" id="g-no">やめる</button></div>`,{type:'form'});
     $('g-no').onclick=()=>openSpot(id);$('g-ok').onclick=()=>{const n=$('g-note').value.trim();if(!n)return toast('所見を書きます。');const r=record(sp,'ng',n);if(r==='failed')return;openSpot(id,r==='memory'?['ng',pendingWarning]:['ok',r==='pend'?'記録しました。電波がないので、このスマホに預けています。':r==='dup'?'同じ所見は記録済みです。':'記録しました。事務所の一覧で「要確認」になります。'])}};
 }
@@ -770,5 +785,14 @@ renderAll();
 <footer class="site-footer"><div class="shell site-bar">
 <a class="site-name" href="index.html">アプリの制作ノート</a><a href="index.html#contact">お問い合わせ</a>
 </div></footer>
+<script>
+document.getElementById('demo-start').addEventListener('click', () => {
+  const tab = document.getElementById('tab-field');
+  if (tab.getAttribute('aria-selected') !== 'true') tab.click();
+  const target = document.querySelector('#tags [data-demo-unrecorded]') || document.querySelector('#tags button') || tab;
+  target.focus();
+  target.scrollIntoView({block:'center'});
+});
+</script>
 </body>
 </html>

@@ -274,6 +274,15 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 @media (max-width: 350px) {
   .article-head h1, .demo .page-heading h1 { font-size: 26px; }
 }
+.booking-try { margin-bottom: 12px; }
+.booking-steps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.booking-steps li { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; line-height: 1.4; }
+.booking-steps li[aria-current="step"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.booking-steps small { display: block; }
+.booking-next { margin: 0 0 12px; }
+.booking-next p { margin: 0; }
+.booking-next .btn { white-space: normal; }
+@media (max-width: 720px) { .booking-steps { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 </style>
 </head>
 <body class="demo">
@@ -289,11 +298,21 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <p class="article-kicker"><a href="booking.html">予約の受付の説明</a> / 操作見本</p>
 <h1><span class="heading-phrase">空き時間を見て、</span><span class="heading-phrase">お客さんが自分で予約</span></h1>
 <p>画面を切り替えて、店の鍵を作るところから予約を受け、店内で一覧を見るところまで試せます。</p>
-<p class="start">まず「社内のパソコン」を開いて「鍵を作る」を押します。</p>
 </header>
 
+<section class="panel booking-try" aria-labelledby="try-booking-title">
+<h2 id="try-booking-title" style="margin:0 0 8px">試し方</h2>
+<ol class="booking-steps" role="list" id="try-booking-steps">
+<li aria-current="step"><b>1. 鍵を作る</b><small>社内のパソコン</small></li>
+<li><b>2. 予約する</b><small>お客さんの予約</small></li>
+<li><b>3. 暗号文を見る</b><small>Web側の置き場</small></li>
+<li><b>4. 引き上げて一覧を見る</b><small>社内のパソコン</small></li>
+</ol>
+<p id="try-booking-status" role="status" style="margin:8px 0 0;font-weight:700">手順1　「社内のパソコン」で「鍵を作る」を押します。</p>
+</section>
+
 <details class="panel">
-<summary>画面の使い方</summary>
+<summary>しくみと試せる範囲</summary>
 <ol class="steps">
 <li><b>社内のパソコン</b>で「鍵を作る」を押す。お店の鍵が2つでき、開けるための鍵は社内に残り、閉じるための鍵（公開鍵）だけがWeb側に置かれます。</li>
 <li><b>お客さんの予約</b>で、メニュー・日・時刻を選んで名前と電話番号を入れ、「予約する」を押す。入れた内容はこの画面の中で暗号にしてから送ります。</li>
@@ -313,12 +332,13 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <!-- お客さんの予約 -->
 <section id="v-cust" role="tabpanel" aria-labelledby="tab-cust">
 <div class="panel">
-<h2 id="c-shop" style="margin-top:0"></h2>
+<h2 id="c-shop" tabindex="-1" style="margin-top:0"></h2>
 <p id="c-lead" style="margin:4px 0 0;white-space:pre-wrap"></p>
 <p id="c-info" class="note" style="margin:6px 0 0"></p>
 </div>
-<div id="c-notready" class="msg wait hidden">お店の準備がまだです（社内のパソコンで「鍵を作る」を押すと、予約を受け付けられるようになります）。</div>
+<div id="c-notready" class="msg wait hidden"><b>お店の準備がまだです</b><p style="margin:4px 0 0">「社内のパソコン」で「鍵を作る」を押すと、予約できるようになります。</p><div class="acts"><button type="button" class="btn acc" data-booking-tab="shop" data-booking-focus="k-make">社内のパソコンへ</button></div></div>
 <div id="c-form">
+<p class="booking-next">メニュー・「空きあり」の日・「空き」の時刻を選びます。お名前は「見本」、電話番号は「000-0000-0000」で試せます。</p>
 <h3>1. メニューを選ぶ</h3>
 <div class="menus" id="c-menus" role="radiogroup" aria-label="メニュー"></div>
 <h3>2. 日を選ぶ</h3>
@@ -338,12 +358,17 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <p class="note" style="margin:4px 0 0">お店の鍵の印：<span class="fp" id="c-fp"></span>（お店の店頭や紙の案内に同じ印があれば、正しいお店の鍵です）</p>
 <div class="acts"><button type="button" class="btn acc" id="c-go">予約する</button></div>
 <div id="c-msg" role="status"></div>
+<div class="hidden" id="c-next-web"><div class="acts"><button type="button" class="btn acc" data-booking-tab="web" data-booking-focus="w-cipher-title">Web側の置き場で暗号文を見る</button></div></div>
 </div>
 </div>
 </section>
 
 <!-- Web側の置き場 -->
 <section id="v-web" role="tabpanel" aria-labelledby="tab-web" class="hidden">
+<div class="panel booking-next hidden" id="w-next-key"><p>暗号文を見るには、まず「社内のパソコン」で「鍵を作る」を押します。</p><div class="acts"><button type="button" class="btn acc" data-booking-tab="shop" data-booking-focus="k-make">社内のパソコンへ</button></div></div>
+<div class="panel booking-next hidden" id="w-next-book"><p>「お客さんの予約」で見本の予約をすると、ここに暗号文が届きます。</p><div class="acts"><button type="button" class="btn acc" data-booking-tab="cust" data-booking-focus="c-shop">お客さんの予約へ</button></div></div>
+<div class="panel booking-next hidden" id="w-next-cipher"><p>下の「届いた暗号文」を見ます。その下のボタンで社内の画面へ進めます。</p></div>
+<div class="panel booking-next hidden" id="w-next-list"><p>引き上げた予約は、社内の予約一覧で見られます。</p><div class="acts"><button type="button" class="btn acc" data-booking-tab="shop" data-booking-focus="s-list-title">社内の予約一覧へ</button></div></div>
 <div class="panel web">
 <p style="margin:0"><span class="tag t-web">Web側</span> 本番のWeb側に置く想定は、お店の公開設定・公開鍵・埋まった枠・暗号文です。秘密鍵と復号後の予約一覧は社内側に置く設計です。この見本では同じブラウザ内に両方があり、この分離は実現していません。</p>
 </div>
@@ -351,9 +376,10 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <div class="panel web" id="w-key"></div>
 <h3>埋まった枠（空きの計算に使う）</h3>
 <div class="panel web" id="w-holds"></div>
-<h3>届いた暗号文（社内のパソコンが引き上げるまで預かる）</h3>
+<h3 id="w-cipher-title" tabindex="-1">届いた暗号文（社内のパソコンが引き上げるまで預かる）</h3>
 <div class="panel web">
 <div id="w-boxes"></div>
+<div class="hidden" id="w-next-pull"><div class="acts"><button type="button" class="btn acc" data-booking-tab="shop" data-booking-focus="s-pull">社内のパソコンへ進む</button></div></div>
 <div class="acts">
 <button type="button" class="btn sub" id="w-copy">まとめてコピー</button>
 <button type="button" class="btn sub" id="w-file">ファイルに書き出す</button>
@@ -371,10 +397,14 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 </div>
 
 <h2>お店の鍵</h2>
+<p class="booking-next" id="s-next-key">まず下の「鍵を作る」を押します。</p>
+<p class="booking-next hidden" id="s-next-publish">「この鍵をWeb側に置く」を押して予約の準備をします。</p>
+<div class="panel booking-next hidden" id="s-next-book"><p>鍵の準備ができました。「お客さんの予約」で見本の予約をします。</p><div class="acts"><button type="button" class="btn acc" data-booking-tab="cust" data-booking-focus="c-shop">お客さんの予約へ</button></div></div>
 <div class="panel shop" id="s-keys"></div>
 
-<h2>予約一覧</h2>
+<h2 id="s-list-title" tabindex="-1">予約一覧</h2>
 <div class="panel shop">
+<p class="booking-next hidden" id="s-next-pull">「Web側から引き上げる」を押すと、この下の一覧で予約を見られます。</p>
 <div class="acts">
 <button type="button" class="btn acc" id="s-pull">Web側から引き上げる</button>
 <button type="button" class="btn sub" id="s-paste-open">貼り付けて取り込む</button>
@@ -387,6 +417,8 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 </div>
 <div id="s-pullmsg" role="status"></div>
 <div class="acts" style="margin-top:0"><label class="chk" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="s-showall">取り消しと終わったものも出す</label></div>
+<p class="booking-next hidden" id="s-next-cancel">取り消しを試すには、予約の「取り消す」を押し、続けて「本当に取り消す」を押します。</p>
+<p class="booking-next hidden" id="s-next-check">「取り消しと終わったものも出す」にチェックを入れると、取り消した予約を確認できます。</p>
 <div id="s-list" style="display:grid;gap:8px"></div>
 </div>
 
@@ -612,7 +644,7 @@ $('c-go').onclick=async()=>{
     if(!saved.ok){const message=saved.why==='storage'?'この画面の保存領域に書き込めませんでした。空き容量を確認して、もう一度お試しください。':saved.why==='settings'?'予約の設定が変わりました。日と時刻を選び直してください。':'ひと足先にこの枠が埋まりました。別の時刻を選びます。';out.innerHTML=`<p class="msg ng">${esc(message)}</p>`;if(saved.why!=='storage'){C.start=null;renderCust()}return}
     const when=`${dayLabel(date)} ${hm(start)}`;
     out.innerHTML=`<div class="msg ok">見本に予約を記録しました。受付番号 ${esc(id)}<br>${esc(when)}　${esc(choice.name)}<br>${esc(cfg.thanks||'')}</div><details><summary>Web側に置く想定（見本は端末内保存）</summary><p class="note">枠：${esc(date)} ${hm(start)}から${mins}分。暗号文（${box.ct.length+box.k.length}文字）：</p><p class="cipher">${esc(box.ct.slice(0,160))}…</p><p class="note">お店の社内のパソコンにある鍵でだけ開けます。この画面にも、もう中身は残していません。</p></details>`;
-    ['c-name','c-tel','c-mail','c-req'].forEach(x=>$(x).value='');C.start=null;renderCust();
+    ['c-name','c-tel','c-mail','c-req'].forEach(x=>$(x).value='');C.start=null;renderCust();renderBookingGuide();
   }catch(e){out.innerHTML='<p class="msg ng">暗号にできませんでした（このブラウザでは暗号の部品が使えないようです）。</p>'}
   finally{C.busy=false;$('c-go').disabled=false}
 };
@@ -730,7 +762,7 @@ $('s-list').addEventListener('click',async e=>{
   if(c){const id=c.dataset.cancel;if(!confirmInline(c,'本当に取り消す'))return;
     if(!shopMutate(s=>{const x=s.list.find(y=>y.id===id);if(!x||x.status!=='new')return false;x.status='cancel';return true})){toast('社内側に取り消しを保存できませんでした。Web側の枠はそのままです。');return}
     const r=await signedOp('release',[id]);if(!r.ok){const restored=shopMutate(s=>{const x=s.list.find(y=>y.id===id);if(x)x.status='new';return true});toast(restored?'Web側の枠を空けられませんでした。予約一覧を元に戻しました。':'Web側の枠を空けられず、予約一覧も戻せませんでした。両方の状態を確認してください。');renderAll(true);return}
-    toast('取り消しました。Web側の枠が空きました。お客さんへは電話で伝えます。');renderAll(true)}
+    $('s-pullmsg').textContent='';toast('取り消しました。Web側の枠が空きました。お客さんへは電話で伝えます。');renderAll(true)}
   if(d){const id=d.dataset.done;if(!shopMutate(s=>{const x=s.list.find(y=>y.id===id);if(!x)return false;x.status='done';return true})){toast('社内側に保存できませんでした。');return}renderAll(true)}
   if(u){const id=u.dataset.undo;if(!shopMutate(s=>{const x=s.list.find(y=>y.id===id);if(!x||x.status!=='done')return false;x.status='new';return true})){toast('社内側に保存できませんでした。');return}renderAll(true)}
 });
@@ -782,12 +814,65 @@ $('f-load').onclick=()=>{fillForm(cfgFromWeb());formDirty=false;$('f-msg').inner
 $('f-json-load').onclick=()=>{try{const o=JSON.parse($('f-json').value);if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).some(k=>!Object.prototype.hasOwnProperty.call(DEFAULT_CFG,k)))throw 0;const c={...DEFAULT_CFG,...o};const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;if(!Array.isArray(c.days)||c.days.length!==7||c.days.some(x=>typeof x!=='boolean')||!Array.isArray(c.holidays)||c.holidays.some(d=>!validDate(d))||!Array.isArray(c.menus)||!c.menus.length||c.menus.length>20)throw 0;if(c.holidays.length>366||new Set(c.holidays).size!==c.holidays.length)throw 0;c.menus=c.menus.map(m=>{if(!m||typeof m!=='object'||Array.isArray(m)||Object.keys(m).some(k=>!['id','name','mins','note'].includes(k)))throw 0;return {id:typeof m.id==='string'&&/^[\w-]{1,24}$/.test(m.id)?m.id:'m'+rid(5),name:typeof m.name==='string'?m.name:'',mins:Number(m.mins),note:typeof m.note==='string'?m.note:''}});if(typeof c.shop!=='string'||typeof c.ahead!=='number'||typeof c.lead!=='string'||typeof c.thanks!=='string'||typeof c.open!=='string'||typeof c.close!=='string'||typeof c.slot!=='number'||typeof c.brkStart!=='string'||typeof c.brkEnd!=='string'||typeof c.cap!=='number'||typeof c.cutoff!=='number'||typeof c.mail!=='boolean'||! /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.open)||! /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.close)||!['10','15','20','30','60'].includes(String(c.slot))||(c.brkStart&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.brkStart))||(c.brkEnd&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.brkEnd))||c.menus.some(m=>m.name.length>30||m.note.length>60)||new Set(c.menus.map(m=>m.id)).size!==c.menus.length||check(c))throw 0;fillForm(c);formDirty=true;$('f-msg').innerHTML='<p class="msg ok">上の欄に読み込みました。「保存してWebに出す」で反映します。</p>'}catch(e){$('f-msg').innerHTML='<p class="msg ng">読み込めませんでした。項目名と内容を確かめます。</p>'}};
 $('f-json-copy').onclick=async()=>{const value=jsonEdited?$('f-json').value:JSON.stringify(readForm(),null,2);try{await navigator.clipboard.writeText(value);toast('現在の設定をコピーしました。')}catch(e){$('f-json').value=value;$('f-json').focus();$('f-json').select();toast('コピーできないため、現在の設定を選びました。')}};
 
+/* ===== 試し方の表示 ===== */
+function renderBookingGuide(){
+  const web = Web.raw();
+  const local = shop();
+  const pending = web.boxes.length > 0;
+  const active = local.list.some(booking => booking.status === 'new');
+  const canceled = local.list.some(booking => booking.status === 'cancel');
+  const keyMatches = !!local.keys && web.pub?.fp === local.keys.fp;
+  const inShop = $('tab-shop').getAttribute('aria-selected') === 'true';
+  const step = !web.pub ? 1 : pending ? (inShop ? 4 : 3) : active ? 4 : 2;
+  const complete = step === 2 && canceled;
+  const status = complete
+    ? '予約の取り消しまで試せました。もう一度試すなら「お客さんの予約」へ進みます。'
+    : [
+    local.keys ? '手順1　「社内のパソコン」で「この鍵をWeb側に置く」を押します。'
+      : '手順1　「社内のパソコン」で「鍵を作る」を押します。',
+    '手順2　「お客さんの予約」で空き時刻を選び、予約します。',
+    '手順3　「Web側の置き場」で、届いた暗号文を見ます。',
+    pending ? '手順4　「社内のパソコン」で「Web側から引き上げる」を押します。'
+      : '手順4　「社内のパソコン」で、引き上げた予約を一覧で見ます。'
+  ][step-1];
+  $('try-booking-steps').querySelectorAll('li').forEach((item, index) => {
+    if (!complete && index === step-1) item.setAttribute('aria-current','step');
+    else item.removeAttribute('aria-current');
+  });
+  if ($('try-booking-status').textContent !== status) $('try-booking-status').textContent = status;
+
+  const next = {
+    'c-next-web': pending,
+    'w-next-key': !web.pub,
+    'w-next-book': !!web.pub && !pending && !active,
+    'w-next-cipher': pending,
+    'w-next-pull': pending,
+    'w-next-list': !pending && active,
+    's-next-key': !local.keys,
+    's-next-publish': !!local.keys && !keyMatches,
+    's-next-book': keyMatches && !pending && !active,
+    's-next-pull': pending && keyMatches,
+    's-next-cancel': active,
+    's-next-check': canceled && !active
+  };
+  Object.entries(next).forEach(([id, visible]) => $(id).classList.toggle('hidden', !visible));
+}
+document.querySelector('.wrap').addEventListener('click', event => {
+  const button = event.target.closest('[data-booking-tab]');
+  if (!button) return;
+  const tab = button.dataset.bookingTab;
+  show(tab);
+  const target = $(button.dataset.bookingFocus) || $('tab-'+tab);
+  target.focus();
+  target.scrollIntoView({block:'center'});
+});
+
 /* ===== 全体 ===== */
 function renderShop(keepForm){renderKeys();renderList();if(!keepForm||!F)fillForm(cfgFromWeb())}
 let formDirty=false;
 document.getElementById('v-shop').addEventListener('input',e=>{if(e.target.closest('.panel')&&e.target.id&&e.target.id.startsWith('f-')||e.target.dataset.mf||e.target.dataset.wd!=null){formDirty=true;if(e.target.id!=='f-json')jsonEdited=false}});
 document.getElementById('f-json').addEventListener('input',()=>{jsonEdited=true;formDirty=true});
-function renderAll(keepForm){renderCust();renderWeb();renderShop(keepForm||formDirty)}
+function renderAll(keepForm){renderCust();renderWeb();renderShop(keepForm||formDirty);renderBookingGuide()}
 window.addEventListener('storage',e=>{if(e.key===WEB_KEY||e.key===SHOP_KEY)renderAll(true)});
 $('b-reset').onclick=()=>{const b=$('b-reset');if(!confirmInline(b,'Web側と社内の両方を消す'))return;try{localStorage.removeItem(WEB_KEY);localStorage.removeItem(SHOP_KEY)}catch(e){}webOut='';formDirty=false;F=null;$('c-msg').innerHTML='';$('s-pullmsg').innerHTML='';$('f-msg').innerHTML='';toast('最初の状態に戻しました。');renderAll()};
 setInterval(()=>{if(!$('v-cust').classList.contains('hidden'))renderCust()},60e3);

@@ -267,6 +267,9 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 @media (max-width: 350px) {
   .article-head h1, .demo .page-heading h1 { font-size: 26px; }
 }
+.demo-try { margin: 12px 0; }
+.demo-try .start { margin: 0 0 8px; }
+.demo-try .btn { white-space: normal; }
 </style>
 </head>
 <body class="demo">
@@ -282,7 +285,10 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <p class="article-kicker"><a href="site-report.html">現場写真の報告の説明</a> / 操作見本</p>
 <h1><span class="heading-phrase">現場を離れる前に、</span><span class="heading-phrase">足りない写真が分かる</span></h1>
 <p>見本の写真を欄に入れ、撮り忘れの表示や事務所の報告書を試せます。</p>
-<p class="start">「現場のスマホ」で仕事を一つ開いてください。</p>
+<div class="demo-try panel">
+<p class="start"><b>試し方</b>　「空欄」のある案件を開き、「見本の写真」を1枚入れます。「報告する」を押すと、足りない写真が分かります。</p>
+<button class="btn sub" type="button" id="demo-start">見本の案件へ</button>
+</div>
 <details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">画面の使い方と試せる範囲</summary>
 <ol style="margin:8px 0;padding-left:1.3em">
 <li>「現場のスマホ」で案件を開く。欄（作業前・直した箇所など）が並び、空欄は黄色です。</li>
@@ -316,6 +322,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 </div>
 
 <section id="v-field">
+<p class="note">下の一覧で「空欄」のある案件を押します。カメラがなくても「見本の写真」で試せます。</p>
 <div id="offline-note"></div>
 <div id="retake-box"></div>
 <p class="note" id="field-title" style="margin:0 0 6px"></p>
@@ -323,6 +330,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 </section>
 
 <section id="v-office" class="hidden">
+<p class="note">報告を確かめるには、役割を「事務所」にして、一覧の「報告」が付いた案件を開きます。</p>
 <p class="note" id="office-note" style="margin:0 0 6px"></p>
 <div class="tiles" id="tiles"></div>
 <div class="panel" style="margin-bottom:10px"><p class="note" style="margin:0" id="lastbox"></p></div>
@@ -478,6 +486,7 @@ function openJob(id,msg){
   ${msg?`<p class="msg ${msg[0]}">${esc(msg[1])}</p>`:''}
   ${slots}
   <div class="slot"><h3>欄の外の写真 <span class="note">（どの欄か迷ったら、ここに撮れば事務所が欄へ動かします）</span></h3><div class="thumbs">${out.map(p=>thumb(p)).join('')||'<span class="note">なし</span>'}</div>${mineJob&&!j.confirmed?'<div class="acts" style="margin:8px 0 0"><button type="button" class="btn sub small" data-shoot="out">欄の外に撮る</button><button type="button" class="btn sub small" data-sample="out">見本の写真</button></div>':''}</div>
+  <p class="note">空欄を「見本の写真」で埋めて「報告する」を押します。報告後は「閉じる」を押し、役割を「事務所」にして「事務所の画面」で確認できます。</p>
   <div id="rep-area">${j.confirmed?`<p class="msg ok">事務所が確認済みにしました（${esc(j.confirmed.by)} ${hm(j.confirmed.at)}）。</p>`:mineJob?`<div class="acts"><button type="button" class="btn" id="j-report">報告する</button></div>${st.reported?`<p class="note">報告済み（${hm(st.lastRep.at)}）。撮り直したら、もう一度「報告する」を押します。</p>`:''}`:'<p class="note">この案件の担当ではないので、見るだけです。</p>'}</div>
   <div class="acts"><button type="button" class="btn sub" id="j-close">閉じる</button></div>`);
   $('j-close').onclick=close;
@@ -618,5 +627,14 @@ renderAll();
 <footer class="site-footer"><div class="shell site-bar">
 <a class="site-name" href="index.html">アプリの制作ノート</a><a href="index.html#contact">お問い合わせ</a>
 </div></footer>
+<script>
+document.getElementById('demo-start').addEventListener('click', () => {
+  const tab = document.getElementById('tab-field');
+  if (tab.getAttribute('aria-selected') !== 'true') tab.click();
+  const target = document.querySelector('#field button:has(.t-wait)') || tab;
+  target.focus();
+  target.scrollIntoView({block:'center'});
+});
+</script>
 </body>
 </html>
