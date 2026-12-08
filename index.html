@@ -62,6 +62,7 @@ a:hover { text-decoration-thickness: 2px; }
 .intro-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); align-items: start; gap: clamp(28px, 5vw, 72px); padding-block: clamp(30px, 4.2vw, 56px); }
 .intro h1 { margin: 0 0 14px; font-size: clamp(29px, 4vw, 50px); }
 .intro h1 span { display: block; }
+.intro h1::after { content: ""; display: block; width: 42px; height: 2px; margin-top: 12px; background: var(--accent); }
 .intro-text { max-width: 34em; font-size: clamp(16px, 1.4vw, 18px); }
 .index { padding-left: clamp(18px, 3vw, 36px); border-left: 1px solid var(--strong-line); }
 .index h2 { margin: 0 0 4px; font: 600 15px/1.5 var(--sans); }
@@ -191,7 +192,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <main>
 <section class="intro" aria-labelledby="intro-title"><div class="shell intro-grid">
 <div>
-<h1 id="intro-title"><span>小さなお店と現場の</span><span>手間を減らすアプリ</span></h1>
+<h1 id="intro-title"><span>小さなお店と現場の</span><span>アプリ作り</span></h1>
 <p class="intro-text">電話を取らなくても、お客さんが空きを見て予約できる。現場を離れる前に、足りない写真が分かる。そんな仕事用のアプリを、AIを使って作っています。</p>
 </div>
 <nav class="index" aria-labelledby="index-title">
@@ -199,7 +200,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <ul>
 <li><a href="#booking">電話なしの予約受付</a></li>
 <li><a href="#drawing-ledger">見積と図面を探す</a></li>
-<li><a href="#inspection">点検の漏れが分かる</a></li>
+<li><a href="#inspection">点検の報告を確かめる</a></li>
 <li><a href="#parts-shelf">呼び名で部品を探す</a></li>
 <li><a href="#site-report">写真の撮り忘れ確認</a></li>
 <li><a href="#kinia">家族の到着を知る</a></li>
@@ -211,16 +212,16 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <div class="work-head"><h2 id="work-title">仕事のアプリの見本</h2>
 <p class="scope-note">業務アプリの見本5つは架空データを使った動作例で、導入実績ではありません。</p></div>
 <ul class="project-list">
-<li id="booking" class="project"><h3><a href="booking.html">予約の受付</a></h3><p class="project-summary">電話で台帳をめくらなくても、お客さんがスマホで空きを見て予約できます。AIを使って、予約する画面とお店が一覧で見る画面を作りました。お客さんが入れた名前と電話番号は鍵をかけて送り、お店は台帳を開くように店内のパソコンで確認します。</p></li>
-<li id="drawing-ledger" class="project"><h3><a href="drawing-ledger.html">図面と見積</a></h3><p class="project-summary">「前と同じものを見積もって」と言われたら、製品の番号を入れるだけで前回の見積と図面が出ます。AIの助けを借りて、別々に保管された記録をひとつの画面で探せる見本を作りました。前回と今とで図面が違えば、見積を出す前に気づけます。</p></li>
-<li id="inspection" class="project"><h3><a href="inspection.html">毎日の点検</a></h3><p class="project-summary">現場の札にスマホをかざすと、その場所の点検画面が開きます。AIを使って、スマホで残した記録を事務所の一覧で見られるようにしました。紙を集めて照らし合わせる手間が減り、記録がまだ届いていない場所と、異常の報告があった場所を見分けられます。</p></li>
-<li id="parts-shelf" class="project"><h3><a href="parts-shelf.html">修理部品の棚</a></h3><p class="project-summary">部品の正式な名前を知らなくても、「細リング」と入れると棚の段まで分かります。現場で使う呼び名も探せるよう、AIの助けを借りて検索画面を作りました。持ち出しや返却も同じ画面で記録できるので、棚にないときは誰が持ち出したかを調べられます。</p></li>
-<li id="site-report" class="project"><h3><a href="site-report.html">現場写真の報告</a></h3><p class="project-summary">帰社してから撮り忘れに気づくと、現場に戻る手間がかかります。AIを使って、仕事ごとに「作業前」「直した箇所」「作業後」の欄を並べた撮影画面を作りました。空欄に気づいたらその場で撮り足せます。写真は仕事ごとにまとまり、報告書にも使えます。</p></li>
+<li id="booking" class="project"><h3><a href="booking.html">予約の受付</a></h3><p class="project-summary">空き時間はお客さんがスマホで確かめ、そのまま予約できます。店の人は仕事の手を止めて電話に出る手間が減ります。予約画面と店内の一覧を作るのにAIを使いました。入力された名前と電話番号は鍵をかけて送り、店内のパソコンで開きます。</p></li>
+<li id="drawing-ledger" class="project"><h3><a href="drawing-ledger.html">図面と見積</a></h3><p class="project-summary">「前と同じもので」と頼まれたら、型番を入れるだけで前回の見積と図面が出ます。別々に保管した書類を一緒に探せるよう、検索画面の制作にAIを取り入れました。前回の見積に使った図面と最新の図面が違うときも、見積を出す前に気づけます。</p></li>
+<li id="inspection" class="project"><h3><a href="inspection.html">毎日の点検</a></h3><p class="project-summary">現場の札にスマホをかざすと、点検を記入する画面が開きます。紙の点検表を集める代わりに、事務所は一覧で報告を確認できます。事務所の一覧の制作にAIを使い、まだ届いていない報告と、異常があったという報告を分けて表示しました。</p></li>
+<li id="parts-shelf" class="project"><h3><a href="parts-shelf.html">修理部品の棚</a></h3><p class="project-summary">「細リング」と入れると、正式な名前を知らなくても部品がある棚の段まで分かります。職場の呼び名も登録できる検索画面を、AIの助けを借りて作りました。持ち出しと返却も記録できるので、棚にないときは誰が持ち出したかを確かめられます。</p></li>
+<li id="site-report" class="project"><h3><a href="site-report.html">現場写真の報告</a></h3><p class="project-summary">「作業前」「直した箇所」「作業後」。AIを使って作った撮影画面では、仕事に必要な写真を欄ごとに撮ります。空欄が残っていれば帰る前に気づけるので、その場で撮り足せます。撮った写真は仕事ごとにまとまり、報告書に使えます。</p></li>
 </ul>
 </section>
 <section id="kinia" class="home-section" aria-labelledby="kinia-title">
 <h2 id="kinia-title"><a href="common.html#kinia">家族の見守り Kinia</a></h2>
-<p class="project-summary">家族が帰宅すると、毎回「着いた？」と聞かなくてもスマホにお知らせが届きます。AIの助けを借りて、家族が選んだ場所への到着や、そこを出たことを伝えるアプリを作りました。詳しい居場所を見せるかは相手ごとに選べるので、帰宅のお知らせだけでも使えます。</p>
+<p class="project-summary">毎回「着いた？」と聞かなくても、家族が帰宅するとお知らせが届きます。登録した範囲に入ったときや出たときに知らせる仕組みを、開発にAIを取り入れて作りました。地図で詳しい居場所を共有するかは、相手ごとに選べます。</p>
 </section>
 <section id="approach" class="home-section" aria-labelledby="approach-title">
 <h2 id="approach-title">作るときに考えること</h2>

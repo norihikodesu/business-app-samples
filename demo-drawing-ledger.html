@@ -235,8 +235,23 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 .demo summary { cursor: pointer; padding-block: 4px; }
 .demo pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .demo #tags { flex-wrap: wrap; }
-.demo .inbox { grid-template-columns: minmax(0, 1fr); }
+.demo .inbox { grid-template-columns: minmax(0, 1fr) auto; }
 .demo .inbox .ic { display: none; }
+.demo .inbox [data-inbox] {
+  justify-self: start;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--strong-line);
+  background: var(--card);
+  color: var(--accent);
+}
+.demo .inbox [data-inbox]:enabled:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+@media (max-width: 560px) {
+  .demo .inbox { grid-template-columns: minmax(0, 1fr); }
+}
 .demo .demo-footer { border-top: 1px solid var(--line); }
 @media (max-width: 720px) {
   .intro-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -260,7 +275,13 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 @media print {
   .demo > :is(.site-masthead, .site-footer) { display: none; }
 }
-</style></head>
+</style><style>
+.heading-phrase { display: inline-block; max-inline-size: 100%; }
+@media (max-width: 350px) {
+  .article-head h1, .demo .page-heading h1 { font-size: 26px; }
+}
+</style>
+</head>
 <body class="demo">
 <header class="site-masthead"><div class="shell site-bar">
 <a class="site-name" href="index.html">アプリの制作ノート</a>
@@ -272,7 +293,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <div class="wrap">
 <header class="page-heading">
 <p class="article-kicker"><a href="drawing-ledger.html">図面と見積の説明</a> / 操作見本</p>
-<h1>型番ひとつで、前の見積と図面が見つかる</h1>
+<h1><span class="heading-phrase">前の見積と図面が</span><span class="heading-phrase">型番で見つかる</span></h1>
 <p>前回の見積と図面を探し、届いた見積書を図面と組にして残すところまで試せます。</p>
 <p class="start">検索欄に「KB-220」と入れてみてください。</p>
 <details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">画面の使い方と試せる範囲</summary>

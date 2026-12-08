@@ -262,7 +262,13 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 @media print {
   .demo > :is(.site-masthead, .site-footer) { display: none; }
 }
-</style></head>
+</style><style>
+.heading-phrase { display: inline-block; max-inline-size: 100%; }
+@media (max-width: 350px) {
+  .article-head h1, .demo .page-heading h1 { font-size: 26px; }
+}
+</style>
+</head>
 <body class="demo">
 <header class="site-masthead"><div class="shell site-bar">
 <a class="site-name" href="index.html">アプリの制作ノート</a>
@@ -274,7 +280,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <div class="wrap">
 <header class="page-heading">
 <p class="article-kicker"><a href="parts-shelf.html">修理部品の棚の説明</a> / 操作見本</p>
-<h1>いつもの呼び名で、部品の棚まで分かる</h1>
+<h1><span class="heading-phrase">いつもの呼び名で、</span><span class="heading-phrase">部品の棚まで分かる</span></h1>
 <p>呼び名で棚の場所を探し、持ち出しや返却を記録できます。見本のバーコードも読み取れます。</p>
 <p class="start">検索欄に「細リング」と入れてみてください。</p>
 <details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">画面の使い方と試せる範囲</summary>
@@ -352,7 +358,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button>
 <button type="button" class="btn sub" id="b-export">中身をコピー（JSON）</button>
 </div>
-<p class="note">バーコードはブラウザの中で読み、写真は外に送りません。この確認用の画面ではカメラを直接使えないため、写真のファイルか、画面に出した見本のバーコードから読みます。設計の説明は見本ページ<a href="parts-shelf.html">「修理部品の置き場所が分かる棚表」</a>にあります。</p>
+<p class="note">バーコードはブラウザの中で読み、写真は外に送りません。この確認用の画面ではカメラを直接使えないため、写真のファイルか、画面に出した見本のバーコードから読みます。詳しくは<a href="parts-shelf.html">修理部品の棚の説明</a>をご覧ください。</p>
 <p></p>
 </footer>
 </div>

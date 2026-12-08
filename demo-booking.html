@@ -269,7 +269,13 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 @media print {
   .demo > :is(.site-masthead, .site-footer) { display: none; }
 }
-</style></head>
+</style><style>
+.heading-phrase { display: inline-block; max-inline-size: 100%; }
+@media (max-width: 350px) {
+  .article-head h1, .demo .page-heading h1 { font-size: 26px; }
+}
+</style>
+</head>
 <body class="demo">
 <header class="site-masthead"><div class="shell site-bar">
 <a class="site-name" href="index.html">アプリの制作ノート</a>
@@ -281,7 +287,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <div class="wrap">
 <header class="page-heading">
 <p class="article-kicker"><a href="booking.html">予約の受付の説明</a> / 操作見本</p>
-<h1>空き時間を見て、お客さんが自分で予約</h1>
+<h1><span class="heading-phrase">空き時間を見て、</span><span class="heading-phrase">お客さんが自分で予約</span></h1>
 <p>画面を切り替えて、店の鍵を作るところから予約を受け、店内で一覧を見るところまで試せます。</p>
 <p class="start">まず「社内のパソコン」を開いて「鍵を作る」を押します。</p>
 </header>

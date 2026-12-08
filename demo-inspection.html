@@ -248,7 +248,13 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 @media print {
   .demo > :is(.site-masthead, .site-footer) { display: none; }
 }
-</style></head>
+</style><style>
+.heading-phrase { display: inline-block; max-inline-size: 100%; }
+@media (max-width: 350px) {
+  .article-head h1, .demo .page-heading h1 { font-size: 26px; }
+}
+</style>
+</head>
 <body class="demo">
 <header class="site-masthead"><div class="shell site-bar">
 <a class="site-name" href="index.html">アプリの制作ノート</a>
@@ -260,8 +266,8 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <div class="wrap">
 <header class="page-heading">
 <p class="article-kicker"><a href="inspection.html">毎日の点検の説明</a> / 操作見本</p>
-<h1>点検した場所と、まだの場所がすぐ分かる</h1>
-<p>札を読んで点検結果を残し、事務所の画面で届き方を確かめられます。</p>
+<h1><span class="heading-phrase">点検の報告を、</span><span class="heading-phrase">一覧で確かめる</span></h1>
+<p>札を読んで点検結果を残し、事務所の一覧で届いた報告や異常を確かめられます。</p>
 <p class="start">「持ち場に貼った札」から一つ押してみてください。</p>
 <details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">画面の使い方と試せる範囲</summary>
 <ol style="margin:8px 0;padding-left:1.3em">
@@ -298,7 +304,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <div class="panel" style="margin-bottom:10px"><p class="note" style="margin:0 0 6px"><b>持ち場に貼った札</b>（押すと、その札の絵を読み取り部品で読みます）</p><div id="tags" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px"></div></div>
 <p class="note" id="field-title"></p>
 <div class="list" id="field"></div>
-<div class="panel" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label class="btn sub" for="scan" id="scan-l" tabindex="0" role="button" style="flex-direction:row">札の写真から読む（手元に写真があるとき）</label><input type="file" id="scan" accept="image/*" hidden><span class="note" id="scan-note">読めないときは、下の一覧から持ち場を選びます。</span></div>
+<div class="panel" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label class="btn sub" for="scan" id="scan-l" tabindex="0" role="button" style="flex-direction:row">札の写真から読む</label><input type="file" id="scan" accept="image/*" hidden><span class="note" id="scan-note">読み取れないときは、上の一覧から持ち場を選べます。</span></div>
 </section>
 
 <section id="v-office" hidden>
@@ -315,7 +321,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 
 <footer class="demo-footer">
 <div class="acts"><button type="button" class="btn sub" id="b-reset">最初の状態に戻す</button></div>
-<p class="note">札はスマホのブラウザで開いた画面から読み取る想定です。アプリストアから入れるアプリは不要で、ホーム画面へのショートカット追加は任意です。この確認用の画面ではカメラを直接使えないため、写真のファイルか、画面に出した札の見本から読みます。設計の説明は見本ページ<a href="inspection.html">「今日の点検で、まだ記録がないもの」</a>にあります。</p>
+<p class="note">札はスマホのブラウザで開いた画面から読み取る想定です。アプリストアから入れるアプリは不要で、ホーム画面へのショートカット追加は任意です。この確認用の画面ではカメラを直接使えないため、写真のファイルか、画面に出した札の見本から読みます。詳しくは<a href="inspection.html">毎日の点検の説明</a>をご覧ください。</p>
 <p></p>
 </footer>
 </div>

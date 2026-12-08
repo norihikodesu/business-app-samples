@@ -116,7 +116,7 @@ a.action:focus-visible { outline-offset: 4px; }
 .article-flow details > summary { cursor: pointer; color: var(--accent); font-weight: 600; padding-block: 5px; }
 .article-flow details > :is(p, .market, ul) { margin-top: 8px; }
 .market .big > b { display: block; }
-.market .nb { font-weight: 650; }
+.article-flow .nb { font-weight: 650; white-space: nowrap; }
 .article-flow .back { margin-top: 24px; }
 .kinia-view { display: none; }
 .kinia-view:target { display: block; scroll-margin-block-start: 100px; }
@@ -179,6 +179,12 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
   .demo > :is(.site-masthead, .site-footer) { display: none; }
 }
 </style>
+<style>
+.heading-phrase { display: inline-block; max-inline-size: 100%; }
+@media (max-width: 350px) {
+  .article-head h1, .demo .page-heading h1 { font-size: 26px; }
+}
+</style>
 </head>
 <body class="reference">
 <header class="site-masthead"><div class="shell site-bar">
@@ -190,8 +196,8 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <main>
 <header class="article-head"><div class="reading">
 <p class="article-kicker">予約の受付</p>
-<h1>空き時間を見て、お客さんが自分で予約</h1>
-<p class="answer">AIを使って、お客さん用の予約画面と店内用の一覧を作りました。お客さんはスマホで空きを選んで予約でき、お店では電話のたびに台帳を開く手間が減ります。</p>
+<h1><span class="heading-phrase">空き時間を見て、</span><span class="heading-phrase">お客さんが自分で予約</span></h1>
+<p class="answer">作業中でも、お客さんがスマホで空き時間を見つけて自分で予約できます。電話で台帳を開く手間が減るよう、AIを活用して予約画面と店内で見る一覧をそろえました。入力された名前と電話番号は鍵をかけて送り、店内のパソコンで開きます。</p>
 <a class="action" href="demo-booking.html">操作見本を開く</a>
 </div></header>
 <div class="reading article-flow">
@@ -212,8 +218,8 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <p>操作見本では、お客さん側と店内側を同じ端末で切り替えます。実際に店で使うには、店内のパソコンと受付を分け、別の端末から同時に予約が入っても枠が重ならないことを確かめます。鍵をなくしたときに戻せるよう、合言葉つきの控えも用意します。</p>
 </section>
 <details><summary>外注の参考費用（他社公開資料）</summary>
-<div class="market"><div class="big"><b>外注先が公開している参考費用</b>出典が示す目安は小規模（表計算の置き換えなど、画面10程度）<span class="nb">100万〜300万円</span>、中規模<span class="nb">300万〜1,000万円</span>、大規模<span class="nb">1,000万円以上</span>。期間は、何を作るか決める作業から使い始めるまで<span class="nb">1〜3か月</span>、発注先選びから数えると<span class="nb">3〜6か月</span>が目安です（金額は税別、2026年10月時点の掲載）。条件で変わります。 <a href="https://overx.co.jp/cost-guide/">他社の公開資料を読む</a></div></div>
-<p>作った後に必要な修正や点検を任せる費用は、年に開発費の10〜15％ほどが目安です。</p>
+<div class="market"><div class="big">掲載の目安は小規模（表計算の置き換えなど、画面10程度）<span class="nb">100万〜300万円</span>、中規模<span class="nb">300万〜1,000万円</span>、大規模<span class="nb">1,000万円以上</span>。期間は、何を作るか決める作業から使い始めるまで<span class="nb">1〜3か月</span>、発注先選びから数えると<span class="nb">3〜6か月</span>が目安です（金額は税別、2026年10月時点の掲載）。条件で変わります。 <a href="https://overx.co.jp/cost-guide/">他社の公開資料を読む</a></div></div>
+<p>作った後に必要な修正や点検を任せる費用は、年に開発費の<span class="nb">10〜15％</span>ほどが目安です。</p>
 </details>
 <p class="back"><a href="index.html#work">仕事の見本一覧に戻る</a></p>
 </div>

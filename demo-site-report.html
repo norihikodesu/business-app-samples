@@ -262,7 +262,13 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 @media print {
   .demo > :is(.site-masthead, .site-footer) { display: none; }
 }
-</style></head>
+</style><style>
+.heading-phrase { display: inline-block; max-inline-size: 100%; }
+@media (max-width: 350px) {
+  .article-head h1, .demo .page-heading h1 { font-size: 26px; }
+}
+</style>
+</head>
 <body class="demo">
 <header class="site-masthead"><div class="shell site-bar">
 <a class="site-name" href="index.html">アプリの制作ノート</a>
@@ -274,7 +280,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <div class="wrap">
 <header class="page-heading">
 <p class="article-kicker"><a href="site-report.html">現場写真の報告の説明</a> / 操作見本</p>
-<h1>現場を離れる前に、足りない写真が分かる</h1>
+<h1><span class="heading-phrase">現場を離れる前に、</span><span class="heading-phrase">足りない写真が分かる</span></h1>
 <p>見本の写真を欄に入れ、撮り忘れの表示や事務所の報告書を試せます。</p>
 <p class="start">「現場のスマホ」で仕事を一つ開いてください。</p>
 <details class="panel" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">画面の使い方と試せる範囲</summary>

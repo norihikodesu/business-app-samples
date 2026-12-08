@@ -179,6 +179,12 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
   .demo > :is(.site-masthead, .site-footer) { display: none; }
 }
 </style>
+<style>
+.heading-phrase { display: inline-block; max-inline-size: 100%; }
+@media (max-width: 350px) {
+  .article-head h1, .demo .page-heading h1 { font-size: 26px; }
+}
+</style>
 </head>
 <body class="reference">
 <header class="site-masthead"><div class="shell site-bar">
@@ -191,17 +197,17 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <section class="kinia-view" id="kinia" aria-labelledby="kinia-title" tabindex="-1">
 <header class="article-head"><div class="reading">
 <p class="article-kicker">家族の見守りアプリ Kinia</p>
-<h1 id="kinia-title">「着いた？」の代わりに、スマホにお知らせ</h1>
-<p class="answer">AIの助けを借りて、家族の到着や出発をスマホに知らせるアプリを作りました。家の周りを登録しておくと、毎回「着いた？」と聞かなくても帰宅が分かります。</p>
+<h1 id="kinia-title"><span class="heading-phrase">帰宅したら、</span><span class="heading-phrase">スマホにお知らせ</span></h1>
+<p class="answer">帰りを待つ間に何度も連絡する手間を減らすため、登録した範囲に家族が入ったときや出たときに知らせるアプリを作りました。開発にはAIを使いました。帰宅のお知らせだけでも使えます。地図で詳しい居場所を共有するかは家族と決められます。</p>
 </div></header>
 <div class="reading article-flow">
 <section aria-labelledby="kinia-home">
-<h2 id="kinia-home">帰宅を知りたいとき</h2>
-<p>たとえば家の周りを登録しておくと、家族がその範囲に入ったときにお知らせを受け取れます。帰りを待つ間に、何度も「もう着いた？」と聞く手間が減ります。</p>
+<h2 id="kinia-home">お知らせを設定する</h2>
+<p>まず、知らせたい範囲を登録します。たとえば家の周りを選ぶと、帰宅ならその範囲に入ったとき、外出なら出たときに知らせるように設定できます。</p>
 </section>
 <section aria-labelledby="kinia-sharing">
 <h2 id="kinia-sharing">知りたい範囲を選ぶ</h2>
-<p>着いたときや出たときのお知らせを中心に使うことも、位置を地図で確かめることもできます。詳しい位置や移動の記録をお互いに見るには、双方が共有を選びます。</p><p>家族のスマホの電波や設定によって、お知らせが遅れることがあります。</p>
+<p>詳しい位置や移動の記録を、地図でお互いに見るには双方が共有を選びます。</p><p>家族のスマホの電波や設定によって、お知らせが遅れることがあります。</p>
 </section>
 <p class="back"><a href="https://kinia.io/">Kiniaの公式サイトを見る</a></p>
 <p class="back"><a href="index.html#kinia">制作ノートのKinia紹介に戻る</a></p>
@@ -210,7 +216,7 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <div class="common-view">
 <header class="article-head"><div class="reading">
 <p class="article-kicker">仕事のアプリの見本</p>
-<h1>4つの見本に共通する作り方</h1>
+<h1><span class="heading-phrase">4つの見本に</span><span class="heading-phrase">共通する作り方</span></h1>
 <p class="answer">AIを使って、現場のスマホで書いた記録を会社のパソコンで確認できる見本を作りました。紙の回収や転記の手間が減ります。誰が何を見られるか、記録が届かないときの扱いも紹介します。</p>
 </div></header>
 <div class="reading article-flow">

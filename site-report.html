@@ -116,7 +116,7 @@ a.action:focus-visible { outline-offset: 4px; }
 .article-flow details > summary { cursor: pointer; color: var(--accent); font-weight: 600; padding-block: 5px; }
 .article-flow details > :is(p, .market, ul) { margin-top: 8px; }
 .market .big > b { display: block; }
-.market .nb { font-weight: 650; }
+.article-flow .nb { font-weight: 650; white-space: nowrap; }
 .article-flow .back { margin-top: 24px; }
 .kinia-view { display: none; }
 .kinia-view:target { display: block; scroll-margin-block-start: 100px; }
@@ -179,6 +179,12 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
   .demo > :is(.site-masthead, .site-footer) { display: none; }
 }
 </style>
+<style>
+.heading-phrase { display: inline-block; max-inline-size: 100%; }
+@media (max-width: 350px) {
+  .article-head h1, .demo .page-heading h1 { font-size: 26px; }
+}
+</style>
 </head>
 <body class="reference">
 <header class="site-masthead"><div class="shell site-bar">
@@ -190,19 +196,19 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <main>
 <header class="article-head"><div class="reading">
 <p class="article-kicker">現場写真の報告</p>
-<h1>現場を離れる前に、足りない写真が分かる</h1>
-<p class="answer">AIを使って、「作業前」「直した箇所」「作業後」の欄から写真を撮る画面を作りました。帰る前に空欄が分かるので、写真の撮り忘れに気づいたらその場で撮り足せます。</p>
+<h1><span class="heading-phrase">現場を離れる前に、</span><span class="heading-phrase">足りない写真が分かる</span></h1>
+<p class="answer">帰ってから撮り忘れに気づくと、現場に戻る手間がかかります。撮影画面の開発にAIを使い、「作業前」「直した箇所」「作業後」の欄を仕事ごとに並べました。帰る前に空欄を見つけて撮り足せて、撮影した写真を報告書に使えます。</p>
 <a class="action" href="demo-site-report.html">操作見本を開く</a>
 </div></header>
 <div class="reading article-flow">
 <section aria-labelledby="h-scene">
 <h2 id="h-scene">こんな仕事で使う見本です</h2>
-<p>修理を終えて帰ったあと、報告に必要な写真がないと分かると、もう一度現場へ行く場合があります。撮るべき欄が、作業を終える前に分かるようにします。</p>
+<p>たとえば室外機の修理。担当者が作業の前後や交換した部品を撮り、事務所では届いた写真を見ながら依頼元に出す報告書をまとめます。</p>
 </section>
 <section aria-labelledby="h-flow">
 <h2 id="h-flow">使うときの流れ</h2>
 <ol>
-<li><b>担当の仕事を開く</b>室外機の修理なら「作業前」「直した箇所」「作業後」のような欄を用意します。</li>
+<li><b>担当の仕事を開く</b>事務所が仕事に合わせて撮影する欄を用意します。担当者はスマホで当日の仕事を開きます。</li>
 <li><b>欄を選んで撮る</b>撮影を始める欄を選ぶと、その仕事の所定の欄に写真が入ります。空欄を見て、帰る前に撮り足せます。</li>
 <li><b>写真を見て報告書にする</b>事務所は届いた写真を欄ごとに見て、必要なら撮り直しを依頼し、そろった写真を報告書にまとめます。</li>
 </ol>
@@ -212,8 +218,8 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <p>現場では、電波がなくても撮った欄と空欄が分かる作り方です。操作見本は事務所側に届く動きを同じ端末で試せます。実際に使う場合、急ぐ撮り直しは電話で伝えます。</p><p>記録の置き場所などは、<a href="common.html">4つの見本に共通する作り方</a>にまとめています。</p>
 </section>
 <details><summary>外注の参考費用（他社公開資料）</summary>
-<div class="market"><div class="big"><b>外注先が公開している参考費用</b>出典が示す目安は小規模（表計算の置き換えなど、画面10程度）<span class="nb">100万〜300万円</span>、中規模<span class="nb">300万〜1,000万円</span>、大規模<span class="nb">1,000万円以上</span>。期間は、何を作るか決める作業から使い始めるまで<span class="nb">1〜3か月</span>、発注先選びから数えると<span class="nb">3〜6か月</span>が目安です（金額は税別、2026年10月時点の掲載）。条件で変わります。 <a href="https://overx.co.jp/cost-guide/">他社の公開資料を読む</a></div></div>
-<p>作った後に必要な修正や点検を任せる費用は、年に開発費の10〜15％ほどが目安です。</p>
+<div class="market"><div class="big">掲載の目安は小規模（表計算の置き換えなど、画面10程度）<span class="nb">100万〜300万円</span>、中規模<span class="nb">300万〜1,000万円</span>、大規模<span class="nb">1,000万円以上</span>。期間は、何を作るか決める作業から使い始めるまで<span class="nb">1〜3か月</span>、発注先選びから数えると<span class="nb">3〜6か月</span>が目安です（金額は税別、2026年10月時点の掲載）。条件で変わります。 <a href="https://overx.co.jp/cost-guide/">他社の公開資料を読む</a></div></div>
+<p>作った後に必要な修正や点検を任せる費用は、年に開発費の<span class="nb">10〜15％</span>ほどが目安です。</p>
 </details>
 <p class="back"><a href="index.html#work">仕事の見本一覧に戻る</a></p>
 </div>

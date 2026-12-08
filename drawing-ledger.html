@@ -116,7 +116,7 @@ a.action:focus-visible { outline-offset: 4px; }
 .article-flow details > summary { cursor: pointer; color: var(--accent); font-weight: 600; padding-block: 5px; }
 .article-flow details > :is(p, .market, ul) { margin-top: 8px; }
 .market .big > b { display: block; }
-.market .nb { font-weight: 650; }
+.article-flow .nb { font-weight: 650; white-space: nowrap; }
 .article-flow .back { margin-top: 24px; }
 .kinia-view { display: none; }
 .kinia-view:target { display: block; scroll-margin-block-start: 100px; }
@@ -179,6 +179,12 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
   .demo > :is(.site-masthead, .site-footer) { display: none; }
 }
 </style>
+<style>
+.heading-phrase { display: inline-block; max-inline-size: 100%; }
+@media (max-width: 350px) {
+  .article-head h1, .demo .page-heading h1 { font-size: 26px; }
+}
+</style>
 </head>
 <body class="reference">
 <header class="site-masthead"><div class="shell site-bar">
@@ -190,8 +196,8 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <main>
 <header class="article-head"><div class="reading">
 <p class="article-kicker">図面と見積</p>
-<h1>型番ひとつで、前の見積と図面が見つかる</h1>
-<p class="answer">AIの助けを借りて、前回の見積と図面を一緒に探せる画面を作りました。製品の番号を入れると両方が出て、図面が前回から変わったときも見積前に気づけます。</p>
+<h1><span class="heading-phrase">前の見積と図面が</span><span class="heading-phrase">型番で見つかる</span></h1>
+<p class="answer">「前と同じもので」と頼まれたら、型番を入れて前回の見積と図面を開きます。別々だった書類を一度に探せるようにした画面は、AIを使って作りました。たとえば前回はB版、今はC版という違いも、新しい見積を出す前に確かめられます。</p>
 <a class="action" href="demo-drawing-ledger.html">操作見本を開く</a>
 </div></header>
 <div class="reading article-flow">
@@ -212,8 +218,8 @@ body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutte
 <p>操作見本は、用意した見積書の文字やファイル名から型番の候補を出します。手元の見積書や紙の図面から中身を読み取って整理する仕組みは、実際に入れる段階で確かめます。</p><p>記録の置き場所などは、<a href="common.html">4つの見本に共通する作り方</a>にまとめています。</p>
 </section>
 <details><summary>外注の参考費用（他社公開資料）</summary>
-<div class="market"><div class="big"><b>外注先が公開している参考費用</b>出典が示す目安は小規模（表計算の置き換えなど、画面10程度）<span class="nb">100万〜300万円</span>、中規模<span class="nb">300万〜1,000万円</span>、大規模<span class="nb">1,000万円以上</span>。期間は、何を作るか決める作業から使い始めるまで<span class="nb">1〜3か月</span>、発注先選びから数えると<span class="nb">3〜6か月</span>が目安です（金額は税別、2026年10月時点の掲載）。条件で変わります。 <a href="https://overx.co.jp/cost-guide/">他社の公開資料を読む</a></div></div>
-<p>作った後に必要な修正や点検を任せる費用は、年に開発費の10〜15％ほどが目安です。</p>
+<div class="market"><div class="big">掲載の目安は小規模（表計算の置き換えなど、画面10程度）<span class="nb">100万〜300万円</span>、中規模<span class="nb">300万〜1,000万円</span>、大規模<span class="nb">1,000万円以上</span>。期間は、何を作るか決める作業から使い始めるまで<span class="nb">1〜3か月</span>、発注先選びから数えると<span class="nb">3〜6か月</span>が目安です（金額は税別、2026年10月時点の掲載）。条件で変わります。 <a href="https://overx.co.jp/cost-guide/">他社の公開資料を読む</a></div></div>
+<p>作った後に必要な修正や点検を任せる費用は、年に開発費の<span class="nb">10〜15％</span>ほどが目安です。</p>
 </details>
 <p class="back"><a href="index.html#work">仕事の見本一覧に戻る</a></p>
 </div>
