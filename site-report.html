@@ -1,632 +1,225 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>現場写真の報告 | 業務アプリの見本とKinia</title>
-<meta content="撮り忘れに気づくのがいつも帰社後、という設備修理の会社のための現場報告の見本です。" name="description"/>
-<meta content="必要な写真がそろったか分かる現場報告｜業務アプリの見本" property="og:title"/>
-<meta content="撮り忘れに気づくのがいつも帰社後、という設備修理の会社のための現場報告の見本です。" property="og:description"/>
-<meta content="article" property="og:type"/>
-<style>
-:root{--dark:#1E2A33;--light:#F5F3EE;--ink:#1E2A33;--muted:#55616B;--line:#D9D5CC;--accent:#4A9FD8;--accent-ink:#1F6AA5;--accent-soft:#DCEBF7;--twait-bg:#DCEBF7;--twait-fg:#16507F}
-
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#F7F4EE;color:#26323B;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP",sans-serif;font-size:17px;line-height:1.95;letter-spacing:.03em}
-.col{max-width:700px;margin:0 auto;padding:0 22px}
-.wide{max-width:1000px;margin:0 auto;padding:0 22px}
-p{margin:0 0 1.1em}
-header{padding:64px 0 30px}
-.tag{margin:0 0 26px;font-size:13.5px;color:#7A6F62;letter-spacing:.08em}
-.tag b{color:var(--accent-ink);font-weight:700}
-.nb{display:inline-block}
-h1{margin:0 0 22px;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-weight:600;font-size:clamp(29px,6vw,42px);line-height:1.45;letter-spacing:.04em}
-.sub{margin:0;font-size:16px;color:#5B6670}
-.scene{padding-top:18px;padding-bottom:8px}
-.scene .say{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:21px;margin:0 0 1em}
-.sticky{position:relative;max-width:330px;margin:34px auto 38px;background:#FFF6C9;padding:22px 24px 20px;transform:none;
-  font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:17px;line-height:1.75;color:#3F3A2E;box-shadow:0 2px 0 #E9DDA0}
-.sticky:before{content:"";position:absolute;top:-11px;left:50%;width:84px;height:22px;margin-left:-42px;background:rgba(214,204,186,.75);transform:rotate(3deg)}
-.sticky s{color:#9A9077}
-.sticky small{display:block;margin-top:8px;font-size:13px;color:#8A8069;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP",sans-serif}
-.also{margin:8px 0 0;padding:0;list-style:none}
-.also li{position:relative;padding:0 0 0 1.2em;margin:0 0 .5em}
-.also li:before{content:"";position:absolute;left:0;top:.82em;width:.55em;height:2px;background:var(--accent)}
-section{padding:56px 0 8px}
-h2{margin:0 0 22px;font-size:clamp(22px,3.6vw,28px);line-height:1.55;letter-spacing:.03em}
-h2 span{background:transparent}
-.fig{margin:30px 0 30px;background:#ECE7DE;border-radius:14px;padding:26px 18px 16px}
-.fit{display:flex;justify-content:safe center;overflow-x:auto;width:100%;min-width:0}
-.fit .stage{flex-shrink:0}
-.fig-note{margin:12px 0 0;text-align:center;font-size:12.5px;color:#6B7178}
-.aside{border-left:3px solid var(--accent);padding:2px 0 2px 16px;color:#46525B;font-size:16px}
-.day{margin:26px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:12px;overflow:hidden;background:#fff}
-.day > div{padding:20px 22px 10px}
-.day .now{background:#EAE6DE}
-.day h3{margin:0 0 10px;font-size:14px;letter-spacing:.08em;color:#6B6358}
-.day .then h3{color:var(--accent-ink)}
-.day ul{margin:0;padding:0;list-style:none}
-.day li{margin:0 0 .75em;line-height:1.7}
-.small{font-size:14px;color:#6B7178}
-.flow{display:flex;align-items:stretch;gap:10px;margin:26px 0 24px}
-.flow .box{flex:1;background:#fff;border-radius:12px;padding:16px 18px;line-height:1.6}
-.flow .box.mid{background:#2B3842;color:#F1EEE7}
-.flow .box b{display:block;font-size:16px;margin-bottom:4px}
-.flow .box span{font-size:14.5px;color:#5E6870}
-.flow .box.mid span{color:#C9D1D6}
-.flow .ar{width:30px;height:20px;align-self:center;flex-shrink:0;color:var(--accent)}
-.inhouse{font-size:13.5px;color:#6B6358;margin:-8px 0 22px}
-.end{margin:64px 0 0;padding:40px 0 64px;border-top:1px solid #DDD6CA}
-.end p:last-child{margin:0;font-weight:700}
-@media (max-width:760px){
- body{font-size:16px}
- header{padding:44px 0 22px}
- .scene .say{font-size:18.5px;letter-spacing:0}
- section{padding:44px 0 4px}
- .day{grid-template-columns:1fr}
- .flow{flex-direction:column}
- .flow .ar{transform:rotate(90deg)}
- .fig{padding:20px 10px 12px;margin-left:-8px;margin-right:-8px}
-}
-
-
-.board{max-width:360px;margin:34px auto 38px;background:#FDFDFB;border:6px solid #C9C4BA;border-radius:6px;padding:18px 22px 14px;
-  font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:16.5px;line-height:1.9;color:#2F4A63}
-.board .q{color:#B5482A}
-.board small,.files small,.sheet small{display:block;margin-top:8px;font-size:13px;color:#8A8069;font-family:inherit}
-.files{max-width:380px;margin:34px auto 38px;background:#fff;border:1px solid #D4CEC3;border-radius:8px;padding:10px 0 12px;font-size:15px;line-height:1.6}
-.files .bar{padding:0 16px 8px;border-bottom:1px solid #E6E1D8;font-size:12.5px;color:#7A7368}
-.files .row{display:flex;gap:10px;padding:6px 16px;border-bottom:1px solid #F0ECE5}
-.files .row i{font-style:normal;width:14px;height:17px;flex-shrink:0;margin-top:3px;border:1.5px solid #9A9184;border-radius:2px}
-.files small{padding:0 16px}
-.sheet{max-width:360px;margin:34px auto 38px;background:#FFFEF8;padding:16px 20px 12px;transform:none;border:1px solid #E2DCCB;
-  box-shadow:0 2px 0 #E6DFCC;font-size:15px;line-height:1.6}
-.sheet table{width:100%;border-collapse:collapse}
-.sheet td{border-bottom:1px solid #DDD6C4;padding:7px 4px;vertical-align:top}
-.sheet td.ck{width:42px;text-align:center;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:18px;color:#2F4A63}
-.sheet .hand{display:block;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:13.5px;color:#B5482A}
-.sheet .ttl{font-weight:700;margin:0 0 6px;font-size:14px;color:#5B5346}
-.fig-cap{margin:0 0 12px;text-align:center;font-size:14px;font-weight:700;color:var(--accent-ink)}
-
-.fig-cap{margin:0 0 12px;text-align:center;font-size:14px;font-weight:700;color:var(--accent-ink)}
-.steps3{margin:22px 0 10px;padding:0;list-style:none;counter-reset:s}
-.steps3 li{counter-increment:s;position:relative;padding:0 0 0 46px;margin:0 0 14px;line-height:1.75}
-.steps3 li:before{content:counter(s);position:absolute;left:0;top:1px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#26323B;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
-.steps3 b{font-weight:700}
-.trouble{margin:18px 0 8px;background:#fff;border-radius:12px;padding:6px 22px}
-.trouble div{padding:14px 0;border-bottom:1px solid #ECE6DB}
-.trouble div:last-child{border-bottom:0}
-.trouble dt{font-weight:700;margin:0 0 2px}
-.trouble dd{margin:0;color:#46525B;font-size:16px;line-height:1.75}
-h3.mini{margin:34px 0 4px;font-size:18px}
-.day li b{font-weight:700}
-
-.cut{margin:18px 0 8px;display:grid;gap:10px}
-.cut .r{background:#fff;border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:7.5em 1fr 1.25fr;gap:4px 18px;align-items:start;line-height:1.65}
-.cut .k{font-weight:700}
-.cut .a{color:#6B6358;font-size:15px}
-.cut .b{font-size:15.5px}
-.cut .a:before,.cut .b:before{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#8A8276}
-.cut .a:before{content:"いま"}
-.cut .b:before{content:"取り入れた後";color:var(--accent-ink)}
-.cut .hd{display:none}
-.pipe{list-style:none;margin:22px 0 6px;padding:0;counter-reset:p}
-.pipe>li{counter-increment:p;position:relative;padding:0 0 18px 48px;line-height:1.75}
-.pipe>li:before{content:counter(p);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#26323B;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:1}
-.pipe>li:after{content:"";position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--accent-soft)}
-.pipe>li:last-child:after{display:none}
-.pipe b{display:block;font-weight:700}
-.pipe span{display:block;font-size:15.5px;color:#46525B}
-.fork{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}
-.fork div{background:#fff;border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.6;border-left:4px solid var(--accent)}
-.fork div.ng{border-left-color:#B9B2A6}
-.fork div b{display:inline;margin-right:.4em}
-.grade{margin:14px 0 0;background:#fff;border-radius:12px;padding:4px 20px}
-.grade div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #ECE6DB;font-size:15.5px;line-height:1.6}
-.grade div:last-child{border-bottom:0}
-.grade em{font-style:normal;font-weight:700;white-space:nowrap;padding:2px 10px;border-radius:99px;font-size:13.5px;align-self:center}
-.grade .l1{background:#E3F0E6;color:#2E6A3E}.grade .l2{background:#EEF0E0;color:#5A6420}
-.grade .l3{background:#F6EBD9;color:#8A5A12}.grade .l4{background:#F3E1DE;color:#8E3A2E}
-.escape{margin:12px 0 0;padding:12px 18px;border:2px solid var(--accent);border-radius:12px;font-size:15.5px;line-height:1.7;background:#FFFDF8}
-.escape b{font-weight:700}
-.ai{margin:24px 0 0;padding:16px 20px;border-radius:12px;background:var(--accent-soft);line-height:1.8}
-.ai b{display:block;font-size:13px;letter-spacing:.08em;color:var(--accent-ink)}
-@media (max-width:640px){
- .cut .r{grid-template-columns:1fr;gap:6px}
- .fork{grid-template-columns:1fr}
- .grade div{flex-direction:column;gap:4px}
- .grade em{align-self:flex-start}
-}
-
-.comic{list-style:none;margin:22px 0 6px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
-.comic li{grid-column:span 2}.comic li:nth-child(n+4){grid-column:span 3}.comic li:nth-child(n+4) svg{max-width:310px;margin:0 auto}
-.comic li{position:relative;background:#fff;border-radius:14px;padding:12px 10px 14px}
-.comic li:nth-child(2){}.comic li:nth-child(3){}.comic li:nth-child(4){}.comic li:nth-child(5){}
-
-@media (prefers-reduced-motion:reduce){.comic li{animation:none}}
-.comic svg{display:block;width:100%;height:auto}
-.comic p{margin:8px 4px 0;font-size:15px;line-height:1.55;font-weight:700}
-.comic .cn{position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#26323B;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.comic-note{margin:6px 0 18px;text-align:center;font-size:13px;color:#6B7178}
-@media (max-width:760px){.comic{grid-template-columns:1fr 1fr}.comic li,.comic li:nth-child(n+4){grid-column:auto}.comic li:last-child{grid-column:1/-1}.comic li:last-child svg{max-width:300px;margin:0 auto}}
-.techband{background:#26323B;color:#E9E5DC;margin:64px 0 0;padding:34px 0 44px}
-.techband .kick{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
-.techband h2{color:#F4F1EA;margin-top:0}
-.techband h2 span{background:transparent}
-.techband p{color:#D9DDE0}
-.techband h3.mini{color:#F4F1EA}
-.where{display:flex;gap:10px;align-items:stretch;margin:18px 0 8px}
-.where div{flex:1;border-radius:12px;padding:14px 16px;line-height:1.6;background:#34434E}
-.where div.mid{background:#F4F1EA;color:#26323B}
-.where div.out{background:transparent;border:2px dashed #7E8B94}
-.where b{display:block;font-size:16px;margin-bottom:4px}
-.where span{font-size:14px;color:#C3CBD0}.where div.mid span{color:#4E5A63}
-.where i{align-self:center;font-style:normal;color:var(--accent);font-weight:700}
-.oneline{margin:6px 0 0;padding:10px 14px;border-left:4px solid var(--accent);background:#2F3D47;font-size:15.5px}
-.tk{margin:16px 0 0;padding:0}
-.tk div{padding:14px 0;border-bottom:1px solid #3D4C57}
-.tk dt{font-weight:700;color:#F4F1EA;margin:0 0 4px}
-.tk dt small{font-weight:400;font-size:12.5px;color:#9FB0BA;margin-left:.6em}
-.tk dd{margin:0;font-size:15.5px;line-height:1.8;color:#D9DDE0}
-.tk code,.mono{font-family:Consolas,"BIZ UDGothic",monospace;font-size:.95em;background:#34434E;border-radius:4px;padding:1px 5px;color:#F4F1EA}
-.match{display:block;margin:12px 0 4px;background:#1E2830;border-radius:10px;padding:12px 16px;font-family:Consolas,"BIZ UDGothic",monospace;font-size:14px;line-height:1.9;color:#E9E5DC;overflow-x:auto;white-space:nowrap}
-.match em{font-style:normal;color:var(--accent)}
-@media (max-width:640px){.where{flex-direction:column}.where i{transform:rotate(90deg)}}
-
-.comic.c6 li,.comic.c6 li:nth-child(n+4){grid-column:span 2}
-.comic.c6 li:nth-child(n+4) svg{max-width:none}
-.comic li.first{background:#FFFDF8;border:2px dashed var(--accent)}
-.comic .tagfirst{position:absolute;right:10px;top:10px;font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:99px;padding:2px 10px}
-@media (max-width:760px){.comic.c6 li,.comic.c6 li:nth-child(n+4),.comic.c6 li:last-child{grid-column:auto}.comic.c6 li:last-child svg{max-width:none}.comic .tagfirst{font-size:10.5px;padding:1px 6px}}
-.vs .a:before{content:"エクセルと写真"}
-.vs .b:before{content:"この見本"}
-.need{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
-.need div{background:#fff;border-radius:12px;padding:14px 16px;line-height:1.6}
-.need b{display:block;font-size:12.5px;letter-spacing:.06em;color:var(--accent-ink)}
-.need span{font-size:15.5px;font-weight:700}
-.need small{display:block;font-size:13.5px;color:#5E6870;font-weight:400}
-.cost{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 8px}
-.cost div{background:#fff;border-radius:12px;padding:14px 18px;line-height:1.7;font-size:15px;border-top:4px solid var(--accent)}
-.cost div.self{border-top-color:#9AA5AD}
-.cost b{display:block;font-size:16px;margin-bottom:4px}
-.mini-grade{margin:12px 0 0;padding:0;list-style:none;background:#fff;border-radius:12px}
-.mini-grade li{display:flex;justify-content:space-between;gap:12px;padding:10px 18px;border-bottom:1px solid #ECE6DB;font-size:15px}
-.mini-grade li:last-child{border-bottom:0}
-.mini-grade em{font-style:normal;font-weight:700;font-size:13.5px;white-space:nowrap}
-@media (max-width:640px){.need,.cost{grid-template-columns:1fr}}
-
-.lane{margin:22px 0 0}
-.lane-h{display:inline-block;margin:0 0 10px;padding:3px 14px;border-radius:99px;background:#2B3842;color:#F4F1EA;font-size:14px;font-weight:700}
-.lane ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
-.lane li{position:relative;background:#fff;border-radius:14px;padding:12px 10px 14px}
-.lane li:not(:last-child):after{content:"→";position:absolute;right:-24px;top:42%;font-size:20px;font-weight:700;color:var(--accent)}
-.lane svg{display:block;width:100%;height:auto}
-.lane p{margin:8px 4px 0;font-size:15px;line-height:1.55;font-weight:700}
-.lane .cn{position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#26323B;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.branch{margin:10px 0 0;padding:10px 16px;border:2px dashed var(--accent);border-radius:12px;background:#FFFDF8;font-size:14.5px;line-height:1.7}
-.branch b{color:var(--accent-ink)}
-@media (max-width:760px){.lane ol{grid-template-columns:1fr 1fr;gap:12px}.lane li:after{display:none}.lane li:last-child{grid-column:1/-1}.lane li:last-child svg{max-width:300px;margin:0 auto}}
-.ba .a:before{content:"入れる前"}
-.ba .b:before{content:"入れた後"}
-.grp{margin:16px 0 4px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent-ink)}
-.judge,.market{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 6px}
-.judge div,.market div{background:#fff;border-radius:12px;padding:14px 18px;font-size:15px;line-height:1.7}
-.judge div{border-top:4px solid var(--accent)}.judge div.no{border-top-color:#9AA5AD}
-.market div.big{border-left:4px solid #9AA5AD}.market div.ours{border-left:4px solid var(--accent)}
-.judge b,.market b{display:block;font-size:15.5px;margin-bottom:4px}
-.judge ul{margin:0;padding-left:1.1em}
-.ts{display:flex;gap:8px;align-items:stretch;margin:16px 0 6px}
-.ts div{flex:1;background:#fff;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6}
-.ts div.cloud{border:2px dashed var(--accent);background:#FFFDF8}
-.ts div.home{background:#2B3842;color:#F1EEE7}
-.ts b{display:block;font-size:15.5px;margin-bottom:2px}
-.ts i{align-self:center;font-style:normal;font-weight:700;color:var(--accent);font-size:18px}
-.ts-del{margin:0;text-align:right;font-size:13.5px;color:var(--accent-ink);font-weight:700}
-.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 4px}
-.ops div{background:#fff;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6}
-.ops b{display:block;font-size:14px;color:var(--accent-ink);margin-bottom:2px}
-@media (max-width:640px){.judge,.market,.ops{grid-template-columns:1fr}.ts{flex-direction:column}.ts i{transform:rotate(90deg)}}
-
-
-.stage{--ink:#1E2A33;--muted:#55616B;--line:#D9D5CC;--paper:#FCFBF8;--dark:#1E2A33;color:var(--ink);line-height:1.4;text-align:left}
-.stage p{margin:0}
-.stage .device{width:1000px;box-sizing:border-box;background:var(--paper);border:12px solid #26333D;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;}
-.stage .device.phone{width:500px}
-.stage .device.wide{width:1080px}
-.stage .appbar{background:var(--dark);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.stage .appbar-t{font-size:26px;font-weight:700;color:#F1EEE7}
-.stage .appbar-s{font-size:24px;color:#AEB9C1}
-.stage .screen{padding:22px 26px;display:flex;flex-direction:column;gap:16px}
-.stage .split{display:flex}
-.stage .pane{flex:1;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
-.stage .pane.side{flex:0 0 400px;box-sizing:border-box;background:#F1EFEA;border-left:2px solid var(--line)}
-.stage .searchbox{display:flex;align-items:center;gap:14px;border:2px solid var(--line);background:#FFFFFE;border-radius:12px;padding:12px 18px}
-.stage .sicon{width:30px;height:30px;color:var(--muted);flex-shrink:0}
-.stage .q{font-size:28px;font-weight:700}
-.stage .hint{font-size:24px;color:var(--muted)}
-.stage .ui-row{display:flex;gap:16px}
-.stage .ui-card{flex:1;background:#FFFFFE;border:2px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.stage .ui-card.pick{border:3px solid var(--accent)}
-.stage .photo{height:120px;background:#E4E1DA;border-radius:8px;display:flex;align-items:center;justify-content:center}
-.stage .photo-t{font-size:24px;color:#5F686F}
-.stage .ui-b{font-size:26px;font-weight:700;line-height:1.4}
-.stage .ui-t{font-size:24px;color:var(--muted);line-height:1.45}
-.stage .loc{background:var(--accent-soft);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
-.stage .loc-t{font-size:28px;font-weight:700}
-.stage .btn{background:var(--dark);border-radius:12px;padding:14px;display:flex;justify-content:center}
-.stage .btn-t{font-size:26px;font-weight:700;color:#F1EEE7}
-.stage .btn2{background:#FFFFFE;border:2px solid var(--dark);border-radius:12px;padding:12px;display:flex;justify-content:center}
-.stage .btn2-t{font-size:24px;font-weight:700;color:var(--dark)}
-.stage .item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#FFFFFE;border:2px solid var(--line);border-radius:12px;padding:12px 16px}
-.stage .item.on{border:3px solid var(--accent)}
-.stage .item-b{display:flex;flex-direction:column;gap:2px}
-.stage .badge{font-size:24px;font-weight:700;padding:4px 14px;border-radius:40px;white-space:nowrap}
-.stage .b-ok{background:#DCEFE2;color:#1E5E36}
-.stage .b-warn{background:#FBE0CC;color:#8A3B0B}
-.stage .b-none{background:#E4E7EA;color:#36414A}
-.stage .alert{background:#FBE0CC;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px}
-.stage .aicon{width:30px;height:30px;color:#8A3B0B;flex-shrink:0}
-.stage .alert-t{font-size:24px;font-weight:700;color:#8A3B0B}
-.stage .tiles{display:flex;gap:12px}
-.stage .tile{flex:1;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column}
-.stage .tile-l{font-size:24px;font-weight:700}
-.stage .tile-n{font-size:40px;font-weight:700;line-height:1.2}
-.stage .t-wait{background:var(--twait-bg);color:var(--twait-fg)}
-.stage .t-warn{background:#FBE0CC;color:#8A3B0B}
-.stage .t-ok{background:#DCEFE2;color:#1E5E36}
-.stage .tbl{font-size:24px;width:100%;border-collapse:collapse;color:var(--ink)}
-.stage .tbl th{text-align:left;font-weight:700;color:var(--muted);padding:10px 8px;border-bottom:2px solid var(--line)}
-.stage .tbl td{padding:12px 8px;border-bottom:1px solid var(--line)}
-.stage .st-warn{color:#8A3B0B;font-weight:700}
-.stage .st-wait{color:#1F6AA5;font-weight:700}
-.stage .st-ok{color:#1E5E36;font-weight:700}
-.stage .hist{display:flex;gap:16px;align-items:center;background:#FFFFFE;border:2px solid var(--line);border-radius:12px;padding:12px 16px}
-.stage .hist.on{border:3px solid var(--accent)}
-.stage .thumb{width:120px;height:72px;flex-shrink:0}
-.stage .hist-b{flex:1;display:flex;flex-direction:column;gap:2px}
-.stage .hist-r{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.stage .case{background:var(--accent-soft);border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:2px}
-.stage .seg{display:flex;gap:10px}
-.stage .seg-b{flex:1;border:2px solid var(--line);background:#FFFFFE;border-radius:10px;padding:10px;display:flex;justify-content:center}
-.stage .seg-b.sel{border:3px solid #8A3B0B;background:#FBE0CC}
-.stage .memo{background:#FFFFFE;border:2px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
-
-
-.stage .t-pre{background:#ECEAE4;color:#55616B}
-.stage .st-pre{color:#55616B;font-weight:700}
-
-\n.ops > div,.tk dd,.lane li > p,.lane .branch,.v9-sync{overflow-wrap:anywhere;line-break:strict}\n
-/* Shared visual layer: neutral palette, sans type scale, 8px spacing units. */
-</style>
-<style id="site-v4">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>現場写真の報告 | アプリの制作ノート</title>
+<meta name="description" content="「作業前」「直した箇所」「作業後」の欄から写真を撮ると、最初から仕事ごとにまとまります。空欄を現場で見つけ、撮り足してから帰れます。">
+<style id="site-v5">
 :root {
   color-scheme: light;
-  --paper: #f8f7f3;
+  --paper: #fffefa;
+  --wash: #f4efe5;
   --card: #fff;
-  --ink: #242725;
-  --muted: #535955;
-  --line: #d2d4ca;
-  --accent: #205b4a;
-  --accent-ink: #205b4a;
-  --accent-soft: #e8eee7;
+  --ink: #292722;
+  --muted: #5f574b;
+  --line: #d1c6b6;
+  --strong-line: #897b6b;
+  --accent: #843a2c;
+  --accent-ink: var(--accent);
+  --accent-soft: #f4e6e0;
   --bg: var(--paper);
-  --font: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
-  --gutter: clamp(18px, 4.5vw, 52px);
-  --space: clamp(38px, 7vw, 76px);
+  --ok: #304d5a;
+  --okbg: #e9f0f3;
+  --warn: #843a2c;
+  --warnbg: #f4e6e0;
+  --wait: #6c4a13;
+  --waitbg: #f6edd7;
+  --sans: "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  --serif: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", "Noto Serif JP", serif;
+  --gutter: clamp(16px, 5vw, 56px);
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { min-width: 0; -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 16px/1.8 var(--font);
-  letter-spacing: .015em;
-}
-a { color: var(--accent); text-underline-offset: .25em; text-decoration-thickness: 1px; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.8 var(--sans); }
+h1, h2, h3 { margin-block: 0; color: var(--ink); }
+h1, :where(.home, .reference) h2, .project h3 { font-family: var(--serif); }
+h1 { font-size: clamp(29px, 4.5vw, 56px); line-height: 1.32; font-weight: 500; }
+h2 { font-size: clamp(23px, 3vw, 32px); line-height: 1.43; font-weight: 600; }
+h3 { line-height: 1.5; }
+p { margin: 0; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .25em; }
 a:hover { text-decoration-thickness: 2px; }
-:where(a, button, input, select, textarea, summary):focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-h1, h2, h3, h4 { font-family: var(--font); color: var(--ink); letter-spacing: 0; }
-h1 { margin: 0 0 20px; font-size: clamp(28px, 4.1vw, 46px); line-height: 1.3; font-weight: 750; }
-h2 { margin: 0 0 16px; font-size: clamp(22px, 2.7vw, 30px); line-height: 1.4; font-weight: 700; }
-h3 { line-height: 1.5; }
-p { margin-block: 0 1em; }
 :where(img, svg, canvas, video) { max-width: 100%; }
-.site-shell { width: min(100%, 1180px); padding-inline: var(--gutter); margin-inline: auto; }
-.site-masthead {
-  padding: 0;
-  border-top: 3px solid var(--accent);
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
-}
-.site-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 24px;
-  flex-wrap: wrap;
-  padding-block: 13px;
-}
-.site-name, .site-navigation a, .site-footer a { color: var(--accent); }
-.site-name { font-size: .9375rem; font-weight: 750; text-decoration: none; }
-.site-name:hover, .site-navigation a:hover { text-decoration-line: underline; }
-.site-navigation { display: flex; flex-wrap: wrap; gap: 2px clamp(12px, 2.6vw, 30px); }
-.site-navigation a {
-  display: inline-flex;
-  min-height: 32px;
-  align-items: center;
-  font-size: .875rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.site-footer {
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--muted);
-  font-size: .875rem;
-}
+[id] { scroll-margin-block-start: 1rem; }
+.shell { width: min(100%, 1200px); margin-inline: auto; padding-inline: var(--gutter); }
+.reading { width: min(100%, calc(730px + var(--gutter) * 2)); margin-inline: auto; padding-inline: var(--gutter); }
+.site-masthead { padding: 0; background: var(--paper); border-bottom: 1px solid var(--line); }
+.site-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding-block: 12px; }
+.site-name { color: var(--ink); font: 600 20px/1.45 var(--serif); text-decoration: none; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 15px; }
+.site-nav a { display: flex; align-items: center; min-height: 40px; color: var(--ink); text-decoration: none; }
+.site-name:hover, .site-nav a:hover { text-decoration: underline; }
+.site-footer { margin: 0; padding: 0; background: var(--wash); border-top: 1px solid var(--line); }
 .site-footer .site-bar { padding-block: 18px; }
-.home .home-intro { padding-block: var(--space) clamp(32px, 5.4vw, 64px); }
-.home-intro h1 { font-size: clamp(29px, 4.6vw, 54px); line-height: 1.24; margin-block: 0 23px; }
-.home-intro h1 span { display: block; }
-.home-intro h1 span:last-child { color: var(--accent); }
-.home-intro > p { max-width: 40em; margin-bottom: 0; }
-.home-section {
-  border-top: 1px solid var(--line);
-  padding-block: clamp(27px, 4.6vw, 48px);
+.site-footer .site-name { font-size: 17px; }
+
+.intro { background: var(--wash); border-bottom: 1px solid var(--line); }
+.intro-grid { display: grid; grid-template-columns: minmax(0, 1.34fr) minmax(0, .9fr); align-items: start; gap: clamp(28px, 5vw, 72px); padding-block: clamp(34px, 5.4vw, 72px); }
+.intro h1 { margin: 0 0 16px; }
+.intro h1 span { display: block; }
+.intro-text { max-width: 31em; font-size: clamp(16px, 1.5vw, 19px); }
+.index { padding-left: clamp(18px, 3vw, 36px); border-left: 1px solid var(--strong-line); }
+.index h2 { margin: 0 0 4px; font: 600 15px/1.5 var(--sans); }
+.index ul { list-style: none; margin: 0; padding: 0; }
+.index li + li { border-top: 1px solid var(--line); }
+.index a { display: flex; align-items: center; min-height: 38px; padding-block: 2px; font-size: 15px; }
+.work { padding-block: clamp(32px, 5vw, 62px) 0; }
+.work-head { margin-bottom: 20px; }
+.work-head h2 { margin-bottom: 6px; }
+.scope-note { color: var(--muted); font-size: 14px; }
+.project-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--strong-line); }
+.project {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
-  gap: 4px clamp(24px, 5vw, 64px);
-}
-.home-section h2 { align-self: start; }
-.home-section p:last-child { margin-bottom: 0; }
-.home .scope-note { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.7; max-width: 17em; }
-.project-list { margin: 0 0 17px; padding: 0; list-style: none; }
-.project-list li {
-  display: grid;
-  grid-template-columns: minmax(0, 11.5em) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 8px clamp(24px, 5vw, 66px);
   align-items: baseline;
-  gap: 2px 16px;
+  padding-block: clamp(19px, 3vw, 32px);
   border-bottom: 1px solid var(--line);
-  padding-block: 13px;
 }
-.project-list li:first-child { padding-top: 2px; }
-.project-list a { font-size: 1.0625rem; font-weight: 700; }
-.project-list p { color: var(--muted); font-size: .9375rem; }
-.work-note { font-size: .9375rem; }
-.contact-links { display: flex; flex-wrap: wrap; gap: 6px 32px; align-content: start; }
-.contact-links p { margin: 0; }
-.reference .col { max-width: calc(720px + 2 * var(--gutter)); padding-inline: var(--gutter); }
-.reference .wide { max-width: 1180px; padding-inline: var(--gutter); }
-.reference .page-heading { padding-block: var(--space) clamp(23px, 4vw, 42px); }
-.reference .page-heading h1 { font-size: clamp(28px, 3.6vw, 42px); text-wrap: balance; }
-.page-heading p { max-width: 43em; }
-.page-heading > :last-child, .page-heading .col > :last-child { margin-bottom: 0; }
-.reference .sub, .reference .small, .reference .scene .small { color: var(--muted); }
-.reference .page-heading p > a { font-weight: 650; }
-.reference .scene { padding-block: 20px; border-top: 1px solid var(--line); }
-.reference .scene .say { font: 650 1.15rem/1.65 var(--font); }
-.reference main > section {
-  border-top: 1px solid var(--line);
-  padding-block: clamp(28px, 5vw, 50px);
+.project h3 { font-weight: 600; font-size: clamp(21px, 2.45vw, 30px); }
+.project h3 a { display: inline-block; padding-block: 3px; }
+.project-summary { max-width: 39em; }
+.work-extra { margin-top: 16px; }
+.home-section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px clamp(24px, 5vw, 66px); align-items: baseline; padding-block: clamp(26px, 4.2vw, 50px); }
+#kinia.home-section { margin-top: 38px; border-block: 1px solid var(--strong-line); }
+#kinia.home-section h2 { font-size: clamp(26px, 3.4vw, 36px); }
+#kinia .project-summary + p { margin-top: 10px; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+
+.article-head { background: var(--wash); border-bottom: 1px solid var(--line); padding-block: clamp(27px, 5vw, 62px); }
+.article-head h1 { margin-block: 4px 13px; font-size: clamp(29px, 4.2vw, 48px); }
+.article-kicker { font-size: 15px; color: var(--muted); }
+.answer { max-width: 38em; font-size: clamp(17px, 1.6vw, 20px); }
+.action {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 6px 17px;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  font-size: 15px; text-decoration: none;
 }
-.reference main p:last-child { margin-bottom: 0; }
-.reference .techband { background: var(--accent-soft); color: var(--ink); }
-.reference .techband :is(h2, h3, p, dt, dd, code) { color: var(--ink); }
-.reference h2 span { background: none; }
-.reference :is(.tag, .eyebrow, .location, .project-kind) { display: none; }
-.reference :is(.lane, .lane li, .fig, .day, .flow .box, .ts div, .where div, .judge div, .market div, .cut .a, .cut .b, .ba .a, .ba .b) {
-  border-radius: 0;
-  box-shadow: none;
+.action:hover { text-decoration: underline; }
+a.action:focus-visible { outline-offset: 4px; }
+.article-head .action { margin-top: 18px; }
+.article-flow { padding-block: 12px clamp(35px, 6vw, 66px); }
+.article-flow > section { padding-block: clamp(22px, 4vw, 38px); border-bottom: 1px solid var(--line); }
+.article-flow h2 { margin-bottom: 12px; }
+.article-flow p + p { margin-top: 12px; }
+.article-flow :is(ol, ul) { margin: 0; padding-left: 1.4em; }
+.article-flow li + li { margin-top: 11px; }
+.article-flow li::marker { color: var(--accent); }
+.article-flow li > b { display: block; }
+.article-flow details { padding-block: 15px; border-bottom: 1px solid var(--line); }
+.article-flow details > summary { cursor: pointer; color: var(--accent); font-weight: 600; padding-block: 5px; }
+.article-flow details > :is(p, .market, ul) { margin-top: 8px; }
+.market .big > b { display: block; }
+.market .nb { font-weight: 650; }
+.article-flow .back { margin-top: 24px; }
+.kinia-view { display: none; }
+.kinia-view:target { display: block; scroll-margin-block-start: 100px; }
+.kinia-view:target + .common-view { display: none; }
+
+body.demo { font: 16px/1.65 var(--sans); }
+body.demo .wrap { max-width: 1120px; margin-inline: auto; padding: 0 var(--gutter) 38px; }
+.demo .page-heading { margin: 0 0 14px; padding: clamp(22px, 3.6vw, 44px) 0 16px; border-bottom: 1px solid var(--strong-line); }
+.demo .page-heading h1 { margin: 3px 0 8px; font-size: clamp(27px, 4.1vw, 41px); line-height: 1.35; }
+.demo .page-heading p { max-width: 46em; }
+.demo .page-heading > .start { margin-top: 6px; color: var(--muted); }
+.demo h2 { font: 650 clamp(19px, 2.5vw, 24px)/1.45 var(--sans); }
+.demo :is(button, input, select, textarea) { font-family: var(--sans); }
+.demo input:not([type=radio], [type=checkbox], [hidden]), .demo select, .demo textarea { max-width: 100%; border: 1px solid var(--strong-line); }
+.demo :is(.panel, .card, .row, .tab, .btn, .chip, .seg, .seg button, .tabs button, .tile,
+  .tri > div, .menu, .bk, .msg, .slot, input, select, textarea, .tag, .thumb, .dwg,
+  .rev, .offline, .phone, .inbox, .choice label, .rep, .ph, .big-ph, .cipher, .toast,
+  .hol span, .days label, .retake-note, .rep figure img, .qr, .big, .tri pre) {
+  border-radius: 0; box-shadow: none;
 }
-.reference .lane { padding: 14px 0; background: transparent; }
-.reference .lane + .lane { border-top: 1px solid var(--line); }
-.reference .lane .lane-h {
-  display: block;
-  margin: 0 0 12px;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  font: 700 .9375rem/1.5 var(--font);
-  color: var(--ink);
-}
-.reference .lane li { border-top: 1px solid var(--line); background: transparent; }
-.reference .lane .cn {
-  position: static;
-  display: block;
-  width: auto;
-  height: auto;
-  background: transparent;
-  color: var(--accent);
-  font-size: .875rem;
-}
-.reference .lane svg { max-height: 145px; }
-.reference svg { filter: grayscale(1); }
-.reference .fig { background: #efeee8; }
-.reference :is(.ts div.home, .ts div.cloud, .where div.mid, .where div.out, .flow .box.mid, .day .now, .cut .a, .cut .b) {
-  background: #eeeee7;
-  color: var(--ink);
-  border-color: var(--line);
-}
-.reference .flow .box.mid span, .reference .where div span { color: var(--muted); }
-.reference main > :last-child, .reference main > .col:has(> .end) { margin-bottom: 0; }
-.reference .end { margin-block: 32px 0; border-color: var(--line); padding-block: 22px; }
-body.demo .wrap { max-width: 1180px; padding: 0 var(--gutter) 38px; }
-.demo .page-heading { margin: 0 0 24px; padding-block: clamp(28px, 5vw, 51px) 0; }
-.demo .page-heading h1 { margin: 0 0 12px; font-size: clamp(27px, 4vw, 39px); line-height: 1.3; }
-.demo .page-heading p { color: var(--muted); font-size: 1rem; margin: 0; }
-.demo :is(button, input, select, textarea) { font-family: var(--font); }
-.demo input:not([type=radio], [type=checkbox]):not([hidden]), .demo select, .demo textarea {
-  max-width: 100%;
-  border-color: #818981;
-}
-.demo :is(.panel, .card, .row, .tab, .btn, .chip, .seg, .seg button, .tabs button, .tile, .tri > div, .menu, .bk, .msg, .slot, input, select, textarea) {
-  border-radius: 2px;
-  box-shadow: none;
-}
+.demo :is(.panel, .row, .tab, .seg, .tabs button, .tri > div, .menu, .bk, .slot, .chip) { border-width: 1px; }
 .demo :is(.tabs, .seg, .bar, .acts) { flex-wrap: wrap; }
 .demo :is(.btn, .tab, .chip, .seg button, .tabs button) { white-space: normal; }
+.demo .seg { overflow: visible; }
 .demo :is(.tab, .tabs button)[aria-selected="true"],
 .demo :is(.seg button, .chip, .slot)[aria-pressed="true"] {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
   box-shadow: inset 0 -2px var(--accent);
 }
-.demo .btn.acc { color: #fff; }
+.demo .btn.acc { background: var(--accent); color: #fff; }
 .demo .tab[aria-selected="true"] small { color: var(--accent); }
-.demo details { border: 1px solid var(--line); background: var(--card); padding: 12px 16px; }
+.demo details { border: 1px solid var(--line); background: var(--card); padding: 8px 12px; }
 .demo details[open] summary { margin-bottom: 8px; }
-.demo summary { cursor: pointer; }
+.demo summary { cursor: pointer; padding-block: 4px; }
 .demo pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .demo #tags { flex-wrap: wrap; }
 .demo .inbox { grid-template-columns: minmax(0, 1fr); }
 .demo .inbox .ic { display: none; }
 .demo .demo-footer { border-top: 1px solid var(--line); }
 @media (max-width: 720px) {
-  .home-section { grid-template-columns: 1fr; row-gap: 14px; }
-  .home-section h2 { margin-bottom: 0; }
-  .home .scope-note { max-width: none; margin-top: 8px; }
-  .reference .lane svg { max-height: 136px; }
+  .intro-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .index { border-left: 0; border-top: 1px solid var(--strong-line); padding: 10px 0 0; }
+  .index ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+  .index li:nth-child(2) { border-top: 0; }
+  .project, .home-section { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
-  .site-bar { display: block; padding-block: 10px; }
-  .site-navigation { margin-top: 3px; }
+  .site-bar { display: block; padding-block: 9px; }
+  .site-nav { gap: 0 15px; }
+  .site-nav a { min-height: 37px; font-size: 14px; }
   .site-footer .site-bar { display: flex; }
-  .home-intro h1 { overflow-wrap: anywhere; }
-  .project-list li { grid-template-columns: 1fr; padding-block: 10px; }
-  .project-list li:first-child { padding-top: 0; }
-  .reference .lane ol { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .reference .lane li { display: grid; grid-template-columns: 16px minmax(0, 86px) minmax(0, 1fr); align-items: center; gap: 9px; padding: 8px 0; }
-  .reference .lane li::after { display: none; }
-  .reference .lane li p { margin: 0; }
+  .intro-grid { padding-block: 28px 24px; }
+  .index a { min-height: 39px; font-size: 14px; }
   .demo .grid2, .demo .grid3 { grid-template-columns: minmax(0, 1fr); }
 }
-</style></head>
+@media (max-width: 350px) {
+  .intro h1 { font-size: 26px; }
+}
+@media print {
+  .demo > :is(.site-masthead, .site-footer) { display: none; }
+}
+</style>
+</head>
 <body class="reference">
-<header class="site-masthead">
-<div class="site-shell site-bar">
-<a class="site-name" href="index.html">業務アプリの見本とKinia</a>
-<nav class="site-navigation" aria-label="サイトナビゲーション">
-<a href="index.html#work">業務アプリ</a>
-<a href="index.html#approach">考え方</a>
-<a href="index.html#kinia">Kinia</a>
-<a href="index.html#contact">連絡先</a>
+<header class="site-masthead"><div class="shell site-bar">
+<a class="site-name" href="index.html">アプリの制作ノート</a>
+<nav class="site-nav" aria-label="サイト案内">
+<a href="index.html#work">仕事の見本</a><a href="common.html#kinia">Kinia</a><a href="index.html#contact">お問い合わせ</a>
 </nav>
-</div>
-</header>
-
-<header class="page-heading"><div class="col"><h1>案件ごとに現場写真を記録する</h1><p class="sub">作業ごとの写真欄から撮影し、空欄や撮り直しを事務所で確認する現場報告の見本です。</p><p><a href="demo-site-report.html">動くデモでは写真の登録から報告書の書き出しまで操作できます。</a></p></div></header>
+</div></header>
 <main>
-<div class="col scene">
-<p class="say">「みどり台ビルの室外機、終わりました」</p>
-<p>夕方、現場写真の振り分けに30分。直したあとの写真がないと気づき、行き直せば半日です。</p>
-
-<p class="small">この見本で想定している場面の例です。</p></div>
+<header class="article-head"><div class="reading">
+<p class="article-kicker">現場写真の報告</p>
+<h1>現場を離れる前に、足りない写真が分かる</h1>
+<p class="answer">AIを使って、「作業前」「直した箇所」「作業後」の欄から写真を撮る画面を作りました。帰る前に空欄が分かるので、写真の撮り忘れに気づいたらその場で撮り足せます。</p>
+<a class="action" href="demo-site-report.html">操作見本を開く</a>
+</div></header>
+<div class="reading article-flow">
+<section aria-labelledby="h-scene">
+<h2 id="h-scene">こんな仕事で使う見本です</h2>
+<p>修理を終えて帰ったあと、報告に必要な写真がないと分かると、もう一度現場へ行く場合があります。撮るべき欄が、作業を終える前に分かるようにします。</p>
+</section>
 <section aria-labelledby="h-flow">
-<div class="col">
-<h2 id="h-flow"><span>使うときの流れ</span></h2>
-<p>現場で写真をそろえ、事務所で確認して返します。</p>
-</div>
-<div class="wide">
-<div class="lane"><p class="lane-h">現場で</p>
+<h2 id="h-flow">使うときの流れ</h2>
 <ol>
-<li><span class="cn">1</span><svg aria-label="担当の案件を開く" role="img" viewbox="0 0 240 180"><defs></defs><rect fill="#26323B" height="164" rx="14" width="96" x="72" y="8"></rect>
-<rect fill="#F4F1EA" height="136" rx="4" width="82" x="79" y="22"></rect>
-<rect fill="#56636D" height="4" rx="2" width="24" x="108" y="13"></rect>
-<text fill="#26323B" font-family="inherit" font-size="10" font-weight="700" x="86" y="38">今日の案件</text><rect fill="#FFFFFF" height="30" rx="5" stroke="#C9C2B6" stroke-width="1.5" width="72" x="84" y="46"></rect><text fill="#26323B" font-family="inherit" font-size="9.5" font-weight="700" x="89" y="59">換気扇の交換</text><text fill="#6B7178" font-size="9.5" x="90" y="71">確定済み</text><rect fill="var(--accent-soft)" height="30" rx="5" stroke="var(--accent)" stroke-width="2.5" width="72" x="84" y="82"></rect><text fill="#26323B" font-family="inherit" font-size="9.5" font-weight="700" x="89" y="95">室外機の修理</text><text fill="#6B7178" font-size="9.5" x="90" y="107">みどり台ビル</text><rect fill="#FFFFFF" height="30" rx="5" stroke="#C9C2B6" stroke-width="1.5" width="72" x="84" y="118"></rect><text fill="#26323B" font-family="inherit" font-size="9.5" font-weight="700" x="89" y="131">給湯器の点検</text><text fill="#6B7178" font-size="9.5" x="90" y="143">これから</text><circle cx="146" cy="100" fill="none" opacity=".7" r="12" stroke="var(--accent)" stroke-width="2"></circle></svg><p>担当の案件を開く</p></li>
-<li><span class="cn">2</span><svg aria-label="該当の欄から撮影" role="img" viewbox="0 0 240 180"><defs></defs><rect fill="#26323B" height="164" rx="14" width="96" x="72" y="8"></rect>
-<rect fill="#F4F1EA" height="136" rx="4" width="82" x="79" y="22"></rect>
-<rect fill="#56636D" height="4" rx="2" width="24" x="108" y="13"></rect>
-<text fill="#26323B" font-family="inherit" font-size="10" font-weight="700" x="86" y="38">室外機の修理</text><rect fill="#FFFFFF" height="30" rx="5" stroke="#C9C2B6" stroke-width="1.5" width="72" x="84" y="46"></rect><text fill="#26323B" font-family="inherit" font-size="9.5" font-weight="700" x="89" y="59">作業前</text><text fill="#6B7178" font-size="9.5" x="90" y="71">✓ 撮った</text><rect fill="#FFFFFF" height="30" rx="5" stroke="#C9C2B6" stroke-width="1.5" width="72" x="84" y="82"></rect><text fill="#26323B" font-family="inherit" font-size="9.5" font-weight="700" x="89" y="95">直した箇所</text><text fill="#6B7178" font-size="9.5" x="90" y="107">✓ 撮った</text><rect fill="var(--accent-soft)" height="30" rx="5" stroke="var(--accent)" stroke-width="2.5" width="72" x="84" y="118"></rect><text fill="#26323B" font-family="inherit" font-size="9.5" font-weight="700" x="89" y="131">作業後</text><text fill="#6B7178" font-size="9.5" x="90" y="143">押して撮る</text><rect fill="#26323B" height="11" rx="2" width="16" x="134" y="126"></rect><circle cx="142" cy="131.5" fill="#F4F1EA" r="3"></circle></svg><p>該当の欄から撮影</p></li>
-<li><span class="cn">3</span><svg aria-label="空欄を見て報告" role="img" viewbox="0 0 240 180"><defs></defs><rect fill="#26323B" height="164" rx="14" width="96" x="72" y="8"></rect>
-<rect fill="#F4F1EA" height="136" rx="4" width="82" x="79" y="22"></rect>
-<rect fill="#56636D" height="4" rx="2" width="24" x="108" y="13"></rect>
-<rect fill="#CDBE9F" height="30" rx="3" width="22" x="84" y="36"></rect><rect fill="#CDBE9F" height="30" rx="3" width="22" x="109" y="36"></rect><rect fill="#CDBE9F" height="30" rx="3" width="22" x="134" y="36"></rect><text fill="#6B7178" font-size="9.5" text-anchor="middle" x="120" y="84">未送信</text><rect fill="#26323B" height="28" rx="5" width="72" x="84" y="94"></rect><text fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle" x="120" y="112">報告を出す</text><path d="M150 112 q10 4 14 18 l6 22 h-22 l-10 -26 q-2 -8 6 -8 z" fill="#F2D3B8" stroke="#26323B" stroke-width="2" transform="translate(0 -4)"></path></svg><p>空欄を見て報告</p></li>
+<li><b>担当の仕事を開く</b>室外機の修理なら「作業前」「直した箇所」「作業後」のような欄を用意します。</li>
+<li><b>欄を選んで撮る</b>撮影を始める欄を選ぶと、その仕事の所定の欄に写真が入ります。空欄を見て、帰る前に撮り足せます。</li>
+<li><b>写真を見て報告書にする</b>事務所は届いた写真を欄ごとに見て、必要なら撮り直しを依頼し、そろった写真を報告書にまとめます。</li>
 </ol>
-<p class="branch">空欄は現場で表示。欄は作業の種類ごとのひな形を選ぶだけ（1件10秒）。</p></div>
-<div class="lane"><p class="lane-h">事務所で</p>
-<ol>
-<li><span class="cn">4</span><svg aria-label="届いた報告を開く" role="img" viewbox="0 0 240 180"><defs></defs><rect fill="#26323B" height="128" rx="7" width="192" x="24" y="12"></rect>
-<rect fill="#F4F1EA" height="110" rx="3" width="178" x="31" y="20"></rect>
-<rect fill="#26323B" height="14" width="20" x="110" y="140"></rect><rect fill="#26323B" height="7" rx="3" width="68" x="86" y="154"></rect>
-<text fill="#26323B" font-family="inherit" font-size="11" font-weight="700" x="40" y="38">案件一覧</text><rect fill="var(--accent-soft)" height="20" rx="4" width="168" x="36" y="48"></rect><text fill="#26323B" font-size="10" font-weight="700" x="42" y="62">No.1128 室外機</text><text fill="#1F5D8C" font-size="9.5" font-weight="700" text-anchor="end" x="198" y="62">確認待ち</text><text fill="#6B7178" font-size="10" x="42" y="86">No.1127 換気扇</text><text fill="#6B7178" font-size="9.5" font-weight="700" text-anchor="end" x="198" y="86">確認済み</text><text fill="#6B7178" font-size="10" x="42" y="108">No.1126 給湯器</text><text fill="#6B7178" font-size="9.5" font-weight="700" text-anchor="end" x="198" y="108">確認済み</text></svg><p>届いた報告を開く</p></li>
-<li><span class="cn">5</span><svg aria-label="確認・撮り直しを指示" role="img" viewbox="0 0 240 180"><defs></defs><rect fill="#26323B" height="128" rx="7" width="192" x="24" y="12"></rect>
-<rect fill="#F4F1EA" height="110" rx="3" width="178" x="31" y="20"></rect>
-<rect fill="#26323B" height="14" width="20" x="110" y="140"></rect><rect fill="#26323B" height="7" rx="3" width="68" x="86" y="154"></rect>
-<text fill="#26323B" font-family="inherit" font-size="10.5" font-weight="700" x="40" y="38">No.1128 室外機</text>
-<rect fill="#CDBE9F" height="34" rx="3" width="48" x="40" y="46"></rect><rect fill="#CDBE9F" height="34" rx="3" width="48" x="96" y="46"></rect><rect fill="#CDBE9F" height="34" rx="3" width="48" x="152" y="46"></rect>
-<rect fill="#26323B" height="22" rx="5" width="76" x="40" y="92"></rect><text fill="#fff" font-size="10" font-weight="700" text-anchor="middle" x="78.0" y="107.0">確認した</text><rect fill="#FFFFFF" height="22" rx="5" stroke="#26323B" stroke-width="1.5" width="76" x="124" y="92"></rect><text fill="#26323B" font-size="10" font-weight="700" text-anchor="middle" x="162.0" y="107.0">撮り直し</text></svg><p>確認・撮り直しを指示</p></li>
-<li><span class="cn">6</span><svg aria-label="報告書を書き出す" role="img" viewbox="0 0 240 180"><defs></defs><rect fill="#26323B" height="128" rx="7" width="192" x="24" y="12"></rect>
-<rect fill="#F4F1EA" height="110" rx="3" width="178" x="31" y="20"></rect>
-<rect fill="#26323B" height="14" width="20" x="110" y="140"></rect><rect fill="#26323B" height="7" rx="3" width="68" x="86" y="154"></rect>
-<rect fill="#FFFFFF" height="74" rx="3" stroke="#26323B" stroke-width="1.8" width="56" x="92" y="26"></rect>
-<rect fill="#26323B" height="6" width="40" x="100" y="36"></rect><rect fill="#CDBE9F" height="14" width="18" x="100" y="48"></rect><rect fill="#CDBE9F" height="14" width="18" x="122" y="48"></rect>
-<rect fill="#C9C2B6" height="3" width="40" x="100" y="68"></rect><rect fill="#C9C2B6" height="3" width="34" x="100" y="76"></rect><rect fill="#C9C2B6" height="3" width="38" x="100" y="84"></rect>
-<text fill="#26323B" font-family="inherit" font-size="10" font-weight="700" text-anchor="middle" x="120" y="118">報告書.pdf</text></svg><p>報告書を書き出す</p></li>
-</ol>
-<p class="branch">撮り直しは次に開いたときに届く。欄なし写真は事務所が欄へ動かす。</p></div>
-<p class="comic-note">※ 見本のための絵です</p>
-</div>
 </section>
-<section aria-labelledby="h-ba">
-<div class="col">
-<h2 id="h-ba"><span>入れる前と、入れた後</span></h2>
-<p class="grp">ふだんの仕事</p>
-<div class="cut ba">
-<div class="r"><p class="k" style="margin:0">撮る・分ける</p><p class="a" style="margin:0">帰ってから振り分け。<b>30分</b></p><p class="b" style="margin:0">案件の欄から撮れば、もう分けてある（振り分け0分）</p></div>
-<div class="r"><p class="k" style="margin:0">撮り忘れ</p><p class="a" style="margin:0">事務所で気づき、行き直し<b>半日</b></p><p class="b" style="margin:0">現場で空欄に気づき、その場で撮る（1分）</p></div>
-<div class="r"><p class="k" style="margin:0">確認・撮り直し</p><p class="a" style="margin:0">一覧を見て電話で頼む</p><p class="b" style="margin:0">撮り直しの指示が、次にスマホを開いたときに届く</p></div>
-</div>
-<p class="small">※ 時間は、この見本で想定している場面の例です。</p>
-<p class="grp">保守のこと</p>
-<div class="cut ba">
-<div class="r"><p class="k" style="margin:0">控え</p><p class="a" style="margin:0">写真フォルダを誰かが手で複製</p><p class="b" style="margin:0">毎晩自動で1つ、週1回社長がもう1つ、鍵をかけた控えを作る</p></div>
-<div class="r"><p class="k" style="margin:0">壊れた・消えた</p><p class="a" style="margin:0">スマホやパソコンの中を探す</p><p class="b" style="margin:0">新しいパソコンへの戻しは作った人に頼み、件数が合ったら使い始める</p></div>
-<div class="r"><p class="k" style="margin:0">間違えた</p><p class="a" style="margin:0">どこへ動かしたか分からない</p><p class="b" style="margin:0">履歴から取り消し、訂正を書き足す（元の記録は残る）</p></div>
-<div class="r"><p class="k" style="margin:0">担当が代わった</p><p class="a" style="margin:0">フォルダの決まりを口で引き継ぐ</p><p class="b" style="margin:0">社長が画面で、見られる範囲とやりかけの仕事を次の人に移す</p></div>
-<div class="r"><p class="k" style="margin:0">機械を替えた</p><p class="a" style="margin:0">スマホの写真を移す</p><p class="b" style="margin:0">スマホは本人が登録し直し、PCは作った人が控えから戻す</p></div>
-</div>
-
-</div>
+<section aria-labelledby="h-limits">
+<h2 id="h-limits">実際に仕事で使う前に</h2>
+<p>現場では、電波がなくても撮った欄と空欄が分かる作り方です。操作見本は事務所側に届く動きを同じ端末で試せます。実際に使う場合、急ぐ撮り直しは電話で伝えます。</p><p>記録の置き場所などは、<a href="common.html">4つの見本に共通する作り方</a>にまとめています。</p>
 </section>
-<section aria-labelledby="h-value">
-<div class="col">
-<h2 id="h-value"><span>変える意味はあるか</span></h2>
-<p>写真を分ける手間と行き直しを減らします。現場と写真が少なければ手作業でも回ります。</p>
-<div class="judge"><div><b>変える意味がある会社</b>1人が1日に複数の現場を回る／撮り忘れの行き直しが月に1回以上ある</div><div class="no"><b>今のままで十分な会社</b>現場が1日1〜2件で、撮る写真が数枚</div></div>
-<div class="market">
-<div class="big"><b>開発を一から頼む場合</b>外注の公開目安は小規模（Excel置換など、画面10程度）<span class="nb">100万〜300万円</span>、中規模<span class="nb">300万〜1,000万円</span>、大規模<span class="nb">1,000万円以上</span>。期間は、何を作るか決める作業から使い始めるまで<span class="nb">1〜3か月</span>、発注先選びから数えると<span class="nb">3〜6か月</span>が目安です（金額は税別、2026年10月時点の掲載）。条件で変わります。 <a href="https://overx.co.jp/cost-guide/">出典</a></div>
-<div class="ours"><b>この見本の作り方だと</b>画面を必要な数枚に絞り、既製の部品を組み合わせ、正本は会社にある1台のパソコンに置きます。外との受け渡しは無料枠のある一時保管で、画面はブラウザなのでアプリの配布も要りません。設計の段階での見込みは、画面5〜6枚で、作る手間は1人で5〜7週間分（鍵の登録・止める画面・見張りなど共通の土台を含む）。外注の期間は専任の人が作る場合で、こちらは1人が平日の夜と週末に作るので、暦の上では4〜5か月かかります。違いは作ったあとで、外注では年に開発費の10〜15％ほどの保守費が毎年決まってかかるのが目安とされます。この作り方は毎月決まった支払いがなく、ふだんかかるのは電気代だけです。そのかわり、年に1〜2回の直し（1回1〜2日）と年1回の戻しの確認（半日）は、そのつど作った人に頼む作業として残ります。</div>
-</div>
-</div>
-</section>
-<section aria-labelledby="h-store"><div class="col"><h2 id="h-store"><span>記録の置き場所と、遅れ</span></h2><div aria-label="スマホが中身に鍵をかけて一時保管に置き、会社のパソコンが取りに行きます。" class="ts" role="img"><div><b>スマホ</b>案件・欄・写真に鍵をかけて送る</div><i aria-hidden="true">→</i><div class="cloud"><b>オンラインの一時保管</b>鍵のかかった中身を一時的に預かるだけ</div><i aria-hidden="true">→</i><div class="home"><b>会社のパソコン</b>自分から取りに行き、台帳に書き込む</div></div><p>撮り忘れに効くのは、現場のスマホで空欄が見えることです。送れていなくても、空欄はその場で分かります。事務所での確認と撮り直しの指示は、報告書をまとめるのを楽にするためのもので、急ぐ撮り直しは電話で伝えます。</p><p class="small">鍵のかけ方、スマホをなくしたとき・会社のパソコンが止まったときの動き、人の役割は、4つの見本に共通です。<a href="common.html">4つの見本に共通する作り方</a>にまとめています。</p></div></section>
-<section aria-labelledby="h-ops"><div class="col"><h2 id="h-ops"><span>この見本だけの工夫</span></h2><dl class="trouble"><div><dt>案件と欄のひな形</dt><dd>案件（客先・場所・日付・担当）は、今使っている予定表（表計算）から読み込むか、受付の電話のときに社内の画面で入れます（1件30秒ほど）。欄は「室外機の修理」なら「作業前・直した箇所・作業後」のように作業の種類ごとのひな形があり、案件ごとに選ぶだけです。</dd></div><div><dt>写真を私物のスマホに残さない</dt><dd>アプリの撮影ボタンで撮った写真は、写真アプリに保存しない作りにします（機種ごとに確かめます）。写真アプリから選んだ写真は、送った後に本人が消します。</dd></div><div><dt>撮影日時が欠けたとき</dt><dd>受け取った時刻で代わりに並べ、そのことを表示します。遅れて届いた分は事務所が判断します。</dd></div><div><dt>見られる範囲</dt><dd>現場の人は自分の担当分、事務所は担当範囲の写真を見て撮り直しを指示します。担当が替わったら、前の人への配布を止めます。</dd></div><div><dt>書き出し</dt><dd>事務所が中身を確かめてから、提出用のPDFを書き出します。</dd></div><div><dt>欄の外で撮った写真</dt><dd>事務所が欄へ動かします（1枚数秒）。このページでは外のAIは使いません。</dd></div></dl></div></section>
-<section aria-labelledby="h-tech" class="techband"><div class="col"><h2 id="h-tech"><span>開発者向けの細目（この見本の分）</span></h2><dl class="tk"><div><dt>配る範囲</dt><dd>その日の担当案件・欄・撮り直しの指示だけをスマホに配る。過去の案件と写真は、権限のある人が社内の画面から会社のパソコンの台帳で探す。</dd></div><div><dt>写真の大きさ</dt><dd>送る前にスマホの中で縮めてから鍵をかける。会社のパソコンが受け取ったら、一時保管からは消す。</dd></div><div><dt>同じ欄に2枚</dt><dd>案件と欄の番号でひも付ける。同じ欄に別々の写真が届いたら両方残し、事務所が使う方を決める。</dd></div></dl><p>暗号と鍵、社内の画面のHTTPS、iPhoneの決まりは<a href="common.html">4つの見本に共通する作り方</a>に書いています。</p></div></section>
-<section aria-labelledby="h-who"><div class="col"><h2 id="h-who"><span>この見本を作った人</span></h2><p>企業の端末とネットワークの仕組みを、会社員として設計・運用してきた個人です。経歴と考え方は<a href="common.html">4つの見本に共通する作り方</a>の末尾にあります。</p></div></section>
-<div class="col">
-
+<details><summary>外注の参考費用（他社公開資料）</summary>
+<div class="market"><div class="big"><b>外注先が公開している参考費用</b>出典が示す目安は小規模（表計算の置き換えなど、画面10程度）<span class="nb">100万〜300万円</span>、中規模<span class="nb">300万〜1,000万円</span>、大規模<span class="nb">1,000万円以上</span>。期間は、何を作るか決める作業から使い始めるまで<span class="nb">1〜3か月</span>、発注先選びから数えると<span class="nb">3〜6か月</span>が目安です（金額は税別、2026年10月時点の掲載）。条件で変わります。 <a href="https://overx.co.jp/cost-guide/">他社の公開資料を読む</a></div></div>
+<p>作った後に必要な修正や点検を任せる費用は、年に開発費の10〜15％ほどが目安です。</p>
+</details>
+<p class="back"><a href="index.html#work">仕事の見本一覧に戻る</a></p>
 </div>
 </main>
-<footer class="site-footer"><div class="site-shell site-bar"><a class="site-name" href="index.html">業務アプリの見本とKinia</a><a href="index.html#contact">連絡先</a></div></footer>
-<script>
-(function(){
-  function fit(){
-    document.querySelectorAll('.fit').forEach(function(box){
-      var st=box.querySelector('.stage');var w=+st.dataset.w;var max=+(st.dataset.max||0.8);
-      var s=Math.min(max,(box.clientWidth)/w);st.style.zoom=s;
-    });
-  }
-  window.addEventListener('resize',fit);fit();
-})();
-</script>
+<footer class="site-footer"><div class="shell site-bar">
+<a class="site-name" href="index.html">アプリの制作ノート</a><a href="index.html#contact">お問い合わせ</a>
+</div></footer>
 </body>
 </html>
